@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geresu Dhuki SACCO</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script>
+(function preTheme(){try{const t=localStorage.getItem("sacco.theme")||"light";if(t==="dark")document.documentElement.classList.add("theme-dark");else if(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("theme-dark");const l=localStorage.getItem("sacco.lang")||"en";document.documentElement.setAttribute("lang",l);if(l==="am")document.documentElement.setAttribute("data-ethiopic","true");}catch(e){}})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#0b5cab;--primary-dark:#073d75;--secondary:#0e7490;
+  --text:#172033;--text-soft:#344054;--muted:#6b7280;--muted-light:#98a2b3;
+  --border:#e5e7eb;--border-soft:#eef1f5;
+  --danger:#dc2626;--success:#067647;--warning:#b8860b;
+  --bg:#f4f7fb;--bg-soft:#fbfcfe;
+  --violet:#5b21b6;
+  --sh-sm:0 1px 2px rgba(20,40,70,.04),0 1px 3px rgba(20,40,70,.06);
+  --sh-md:0 4px 12px rgba(20,40,70,.06),0 2px 4px rgba(20,40,70,.04);
+  --sh-lg:0 12px 32px rgba(20,40,70,.08),0 4px 8px rgba(20,40,70,.04);
+  --r-lg:20px;--r-full:999px;
+  --sidebar-w:272px;--topbar-h:76px;
+}
+html.theme-dark,body.theme-dark{
+  --text:#e4e8f0;--text-soft:#c5cdd9;--muted:#94a3b8;--muted-light:#64748b;
+  --border:#1e293b;--border-soft:#1a2433;
+  --bg:#0b1220;--bg-soft:#111a2c;color-scheme:dark;
+}
+html,body{height:100%;}
+body{font-family:"Inter","Noto Sans Ethiopic",system-ui,sans-serif;
+  background:radial-gradient(circle at 10% 20%, rgba(11,92,171,.09), transparent 35%),
+             radial-gradient(circle at 90% 80%, rgba(25,169,116,.09), transparent 35%),var(--bg);
+  color:var(--text);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+html.theme-dark body{background:radial-gradient(circle at 10% 20%,rgba(11,92,171,.14),transparent 35%),radial-gradient(circle at 90% 80%,rgba(25,169,116,.14),transparent 35%),var(--bg);}
+body.lang-am{font-family:"Noto Sans Ethiopic","Inter",sans-serif;}
+img,svg{display:block;max-width:100%;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;background:none;border:none;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.02em;font-weight:800;}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+.hidden{display:none !important;}
+#loader{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9999;transition:opacity .3s;pointer-events:none;}
+#loader.hide{opacity:0;pointer-events:none;visibility:hidden;}
+.spin{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--topbar-h) 1fr;
+  grid-template-areas:"sidebar topbar" "sidebar main";min-height:100vh;
+  transition:grid-template-columns .25s cubic-bezier(.4,0,.2,1);}
+body.sidebar-collapsed .app{grid-template-columns:88px 1fr;}
+.sidebar{grid-area:sidebar;position:sticky;top:0;height:100vh;width:var(--sidebar-w);
+  background:linear-gradient(145deg,#073d75 0%,#0b5cab 55%,#0e7490 100%);
+  color:#fff;display:flex;flex-direction:column;overflow:hidden;
+  transition:width .25s cubic-bezier(.4,0,.2,1);z-index:30;}
+body.sidebar-collapsed .sidebar{width:88px;}
+html.theme-dark .sidebar{background:linear-gradient(145deg,#0b1220,#0f172a,#111a2c);}
+.sidebar::before{content:"";position:absolute;width:450px;height:450px;border-radius:50%;border:1px solid rgba(255,255,255,.10);right:-220px;top:-150px;pointer-events:none;}
+.sidebar__brand{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:22px;border-bottom:1px solid rgba(255,255,255,.10);min-height:var(--topbar-h);flex-shrink:0;}
+.sidebar__logo{width:46px;height:46px;flex-shrink:0;border-radius:14px;background:rgba(255,255,255,.97);box-shadow:0 10px 24px rgba(0,0,0,.18);display:grid;place-items:center;padding:5px;overflow:hidden;}
+.sidebar__logo img,.sidebar__logo svg{width:100%;height:100%;object-fit:contain;border-radius:9px;}
+.sidebar__identity{min-width:0;flex:1;opacity:1;transition:opacity .18s ease 60ms;white-space:nowrap;overflow:hidden;}
+body.sidebar-collapsed .sidebar__identity{opacity:0;pointer-events:none;}
+.sidebar__title{font-size:14px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar__subtitle{font-size:11px;opacity:.72;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar__collapse{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#fff;color:var(--primary-dark);border:3px solid var(--bg);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.15);z-index:10;cursor:pointer;}
+.sidebar__collapse i{font-size:10px;font-weight:900;transition:transform .25s;}
+body.sidebar-collapsed .sidebar__collapse i{transform:rotate(180deg);}
+.sidebar__nav{position:relative;z-index:2;flex:1;padding:20px 14px;overflow-y:auto;overflow-x:hidden;}
+.sidebar__nav::-webkit-scrollbar{width:4px;}
+.sidebar__nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px;}
+.sidebar__section{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);padding:18px 12px 8px;white-space:nowrap;overflow:hidden;transition:all .2s ease;}
+body.sidebar-collapsed .sidebar__section{height:6px;padding:0;opacity:0;margin-top:14px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:13px;padding:11px 13px;border-radius:12px;font-size:14px;font-weight:600;color:rgba(255,255,255,.78);margin-bottom:3px;transition:background .15s, color .15s;white-space:nowrap;cursor:pointer;position:relative;}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff;}
+.nav-item.is-active{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+.nav-item.is-active::before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:4px;height:24px;border-radius:0 4px 4px 0;background:#58e6a7;box-shadow:0 0 12px rgba(88,230,167,.6);}
+.nav-item i{width:20px;font-size:15px;flex-shrink:0;text-align:center;}
+.nav-item__label{flex:1;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s;}
+body.sidebar-collapsed .nav-item__label{opacity:0;pointer-events:none;}
+body.sidebar-collapsed .nav-item{justify-content:center;padding:12px;}
+body.sidebar-collapsed .nav-item:hover::after{content:attr(data-tooltip);position:absolute;left:calc(100% + 16px);top:50%;transform:translateY(-50%);background:var(--text);color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 10px 24px rgba(20,40,70,.2);z-index:100;pointer-events:none;}
+body.sidebar-collapsed .nav-item.is-active::before{left:0;height:28px;}
+.sidebar__footer{position:relative;z-index:2;padding:16px 20px;border-top:1px solid rgba(255,255,255,.10);flex-shrink:0;}
+.sidebar__logout{display:flex;align-items:center;gap:12px;width:100%;padding:10px 13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:rgba(255,255,255,.9);font-size:13.5px;font-weight:600;transition:all .15s;white-space:nowrap;}
+.sidebar__logout i{width:20px;font-size:15px;text-align:center;}
+.sidebar__logout:hover{background:rgba(220,60,60,.25);border-color:rgba(220,60,60,.5);color:#ff8a8a;}
+body.sidebar-collapsed .sidebar__logout{justify-content:center;padding:12px;}
+body.sidebar-collapsed .sidebar__logout span{display:none;}
+.topbar{grid-area:topbar;background:rgba(255,255,255,.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 28px;position:sticky;top:0;z-index:20;}
+html.theme-dark .topbar{background:rgba(15,23,42,.85);border-bottom-color:#1e293b;}
+.topbar__menu{display:none;width:42px;height:42px;border-radius:12px;color:var(--text);align-items:center;justify-content:center;cursor:pointer;}
+.topbar__menu:hover{background:var(--border-soft);}
+.topbar__spacer{flex:1;}
+.topbar__actions{display:flex;align-items:center;gap:8px;}
+.lang-toggle{display:flex;gap:2px;padding:3px;border-radius:var(--r-full);background:#f1f4f8;margin-right:6px;}
+html.theme-dark .lang-toggle{background:#1a2433;}
+.lang-toggle button{padding:6px 12px;border-radius:var(--r-full);font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;transition:.15s;font-family:inherit;letter-spacing:.04em;}
+.lang-toggle button:hover{color:var(--primary);}
+.lang-toggle button.is-active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 4px 10px rgba(11,92,171,.25);}
+.user-btn{display:flex;align-items:center;gap:11px;padding:4px 14px 4px 4px;border-radius:var(--r-full);background:var(--border-soft);cursor:pointer;transition:background .15s;position:relative;}
+.user-btn:hover{background:#e4e9f1;}
+html.theme-dark .user-btn{background:#1a2433;}
+.user-btn__avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;overflow:hidden;position:relative;flex-shrink:0;}
+.user-btn__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.user-btn__name{font-size:13px;font-weight:700;display:block;color:var(--text);}
+.user-btn__role{font-size:11px;color:var(--muted);font-weight:600;}
+.dropdown__panel{position:absolute;right:0;top:calc(100% + 12px);background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 60px rgba(20,40,70,.12);min-width:260px;padding:8px;z-index:50;}
+html.theme-dark .dropdown__panel{background:#0f172a;}
+.dropdown__header{padding:12px 14px;border-bottom:1px solid var(--border-soft);margin-bottom:6px;display:flex;align-items:center;gap:12px;}
+.dropdown__header strong{display:block;font-size:14px;font-weight:700;color:var(--text);}
+.dropdown__header span{font-size:12px;color:var(--muted);}
+.dropdown__item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:500;color:var(--text-soft);text-align:left;cursor:pointer;transition:background .15s;}
+.dropdown__item:hover{background:var(--border-soft);color:var(--text);}
+.dropdown__item i{width:17px;font-size:14px;text-align:center;}
+.dropdown__item--danger{color:var(--danger);}
+.main{grid-area:main;padding:32px;overflow-x:hidden;min-width:0;}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px;flex-wrap:wrap;}
+.page-head__title{font-size:32px;font-weight:800;letter-spacing:-1.2px;margin-bottom:6px;}
+.page-head__sub{font-size:15px;color:var(--muted);}
+.page-head__actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.breadcrumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 20px;margin-bottom:22px;box-shadow:var(--sh-sm);font-size:13px;font-weight:700;}
+html.theme-dark .breadcrumb{background:#111a2c;}
+.breadcrumb span.crumb{padding:6px 13px;border-radius:999px;background:var(--border-soft);color:var(--text-soft);}
+.breadcrumb span.crumb.is-active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;}
+.breadcrumb span.crumb.is-link{cursor:pointer;}
+.breadcrumb span.crumb.is-link:hover{background:#dbeafe;color:var(--primary);}
+.breadcrumb span.arrow{color:#cbd5e1;font-weight:400;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px;}
+.stat{position:relative;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh-sm);overflow:hidden;transition:.2s;}
+html.theme-dark .stat{background:#111a2c;}
+.stat:hover{box-shadow:var(--sh-lg);transform:translateY(-3px);}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--c1,var(--primary));border-radius:var(--r-lg) var(--r-lg) 0 0;}
+.stat--blue  {--c1:linear-gradient(90deg,#0b5cab,#0e7490);--ic:#eaf3fc;--ifc:#0b5cab;}
+.stat--green {--c1:linear-gradient(90deg,#19a974,#34c78e);--ic:#e7f7f0;--ifc:#128a5c;}
+.stat--red   {--c1:linear-gradient(90deg,#dc2626,#e74c5c);--ic:#fef3f2;--ifc:#b42318;}
+.stat--gold  {--c1:linear-gradient(90deg,#d4a017,#e8b84b);--ic:#fdf5e0;--ifc:#b8860b;}
+.stat--violet{--c1:linear-gradient(90deg,#5b21b6,#7c3aed);--ic:#f0eaff;--ifc:#5b21b6;}
+.stat__head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;}
+.stat__label{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em;}
+.stat__icon{width:42px;height:42px;border-radius:12px;background:var(--ic);color:var(--ifc);display:grid;place-items:center;flex-shrink:0;font-size:16px;}
+.stat__value{font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.1;color:var(--text);}
+.stat__hint{font-size:11.5px;color:var(--muted);margin-top:6px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;}
+html.theme-dark .card{background:#111a2c;}
+.card__head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border-soft);gap:16px;flex-wrap:wrap;}
+.card__title{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--text);}
+.card__sub{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:600;}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid var(--border-soft);background:var(--bg-soft);}
+html.theme-dark .toolbar{background:#0f172a;}
+.toolbar__search{position:relative;flex:1;min-width:200px;max-width:320px;}
+.toolbar__search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;}
+.toolbar__search input{width:100%;height:42px;padding:0 14px 0 38px;border:1px solid var(--border);border-radius:11px;background:#fff;font-size:13.5px;font-weight:600;transition:.15s;}
+html.theme-dark .toolbar__search input{background:#0f172a;}
+.toolbar__search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(11,92,171,.10);}
+.toolbar select{height:42px;padding:0 14px;border:1px solid var(--border);border-radius:11px;background:#fff;font-size:13px;font-weight:700;color:var(--text-soft);cursor:pointer;min-width:140px;font-family:inherit;}
+html.theme-dark .toolbar select{background:#0f172a;}
+.toolbar__right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.view-toggle{display:flex;gap:2px;padding:3px;border-radius:11px;background:#e8ecf1;}
+html.theme-dark .view-toggle{background:#1a2433;}
+.view-toggle button{padding:7px 12px;border-radius:9px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;}
+.view-toggle button:hover{color:var(--primary);}
+.view-toggle button.is-active{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(20,40,70,.08);}
+html.theme-dark .view-toggle button.is-active{background:#0f172a;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 20px;border-radius:13px;border:1px solid #d9dee7;background:#fff;color:var(--text-soft);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .15s;}
+html.theme-dark .btn{background:#0f172a;border-color:#1e293b;}
+.btn:hover{background:var(--bg-soft);border-color:#b9c7d9;}
+.btn i{font-size:14px;}
+.btn--primary{background:linear-gradient(135deg,#0b5cab,#0e7490);border:none;color:#fff;box-shadow:0 10px 22px rgba(11,92,171,.22);}
+.btn--primary:hover{background:linear-gradient(135deg,#073d75,#0b5cab);}
+.btn--danger{background:linear-gradient(135deg,#dc2626,#b42318);border:none;color:#fff;box-shadow:0 10px 22px rgba(220,38,38,.2);}
+.btn--success{background:linear-gradient(135deg,#128a5c,#19a974);border:none;color:#fff;box-shadow:0 10px 22px rgba(18,138,92,.2);}
+.btn--sm{height:42px;padding:0 16px;font-size:13px;border-radius:11px;}
+.btn:disabled{opacity:.6;cursor:not-allowed;}
+
+.loading-placeholder{padding:60px 24px;text-align:center;}
+.loading-placeholder__title{font-size:14px;font-weight:700;color:var(--text-soft);letter-spacing:.02em;}
+
+/* ---------- Grid cards ---------- */
+.penalties-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;padding:22px;}
+.penalty-card{position:relative;background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--sh-sm);overflow:hidden;transition:.2s;}
+html.theme-dark .penalty-card{background:#111a2c;}
+.penalty-card:hover{box-shadow:var(--sh-lg);transform:translateY(-3px);border-color:#f0c5c5;}
+.penalty-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#dc2626,#e74c5c);}
+.penalty-card--paid::before{background:linear-gradient(90deg,#19a974,#34c78e);}
+.penalty-card--payment-pending::before{background:linear-gradient(90deg,#d4a017,#e8b84b);}
+.penalty-card--payment-rejected::before{background:linear-gradient(90deg,#94a3b8,#64748b);}
+.penalty-card--exhausted{border-color:#fecdca;box-shadow:0 0 0 3px rgba(220,38,38,.10),var(--sh-md);}
+.penalty-card--exhausted::before{background:linear-gradient(90deg,#7f1d1d,#dc2626);}
+.penalty-card__head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;margin-top:12px;}
+.penalty-card__avatar{width:54px;height:54px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;font-size:18px;letter-spacing:-.5px;display:grid;place-items:center;overflow:hidden;position:relative;}
+.penalty-card__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.penalty-card__main{flex:1;min-width:0;}
+.penalty-card__code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#5b21b6;background:#f0eaff;padding:3px 9px;border-radius:6px;display:inline-block;margin-bottom:6px;}
+.penalty-card__name{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.2px;line-height:1.3;word-break:break-word;}
+.penalty-card__meta{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.penalty-card__actions{position:absolute;top:16px;right:16px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%;}
+.penalty-card__actions button{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:12px;color:var(--text-soft);background:#fff;border:1px solid var(--border);transition:.15s;}
+.penalty-card__actions button:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.penalty-card__actions button.danger:hover{background:var(--danger);border-color:var(--danger);}
+.penalty-card__actions button.approve:hover{background:var(--success);border-color:var(--success);}
+.penalty-card__actions button.pay:hover{background:#128a5c;border-color:#128a5c;}
+.penalty-card__actions button.reject:hover{background:var(--danger);border-color:var(--danger);}
+.penalty-card__amounts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#fef3f2,#fff);border:1px solid #fecdca;border-radius:12px;margin-bottom:14px;}
+html.theme-dark .penalty-card__amounts{background:linear-gradient(135deg,#2a0f0f,#0f172a);border-color:#7f1d1d;}
+.penalty-card__amount-block{min-width:0;}
+.penalty-card__amount-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+.penalty-card__amount-value{font-size:15px;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:-.3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.penalty-card__amount-value--amount{color:#b42318;}
+.penalty-card__amount-value--months{color:#b8860b;}
+.penalty-card__badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.penalty-card__foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border-soft);font-size:11.5px;color:var(--muted);flex-wrap:wrap;gap:6px;}
+.penalty-card__foot-item{display:flex;align-items:center;gap:5px;font-weight:700;min-width:0;overflow:hidden;}
+.penalty-card__foot-item i{font-size:11px;color:var(--muted);flex-shrink:0;}
+.penalty-card__foot-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.status-badge-corner{position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--r-full);font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;}
+.status-badge-corner::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.status-badge-corner--pending{background:#fdf5e0;color:#b8860b;}
+.status-badge-corner--paid{background:#ecfdf3;color:#067647;}
+/* ---------- Table ---------- */
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;min-width:1300px;}
+.tbl thead th{background:#f8fafc;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:13px 20px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+html.theme-dark .tbl thead th{background:#0f172a;}
+.tbl thead th.num{text-align:right;}
+.tbl tbody td{padding:14px 20px;border-bottom:1px solid var(--border-soft);font-size:13px;color:var(--text-soft);vertical-align:middle;}
+.tbl tbody tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover td{background:#f8fafc;}
+html.theme-dark .tbl tbody tr:hover td{background:#0f172a;}
+.tbl td.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;}
+.tbl .name{font-weight:800;color:var(--text);}
+.tbl .muted{font-size:11.5px;color:var(--muted);}
+.tbl .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:#5b21b6;font-size:11px;letter-spacing:.4px;background:#f0eaff;padding:3px 9px;border-radius:6px;display:inline-block;}
+.cust-cell{display:flex;align-items:center;gap:12px;}
+.cust-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;overflow:hidden;position:relative;}
+.cust-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;}
+.row-actions button{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--text-soft);background:var(--bg-soft);border:1px solid var(--border);transition:.15s;font-size:13px;}
+.row-actions button:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.row-actions button.danger:hover{background:var(--danger);border-color:var(--danger);}
+.row-actions button.approve:hover{background:var(--success);border-color:var(--success);}
+.row-actions button.pay:hover{background:#128a5c;border-color:#128a5c;}
+.row-actions button.reject:hover{background:var(--danger);border-color:var(--danger);}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:var(--r-full);font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;}
+.tag--green{background:#e7f7f0;color:#067647;}
+.tag--red{background:#fef3f2;color:#b42318;}
+.tag--gold{background:#fdf5e0;color:#b8860b;}
+.tag--blue{background:#eaf3fc;color:#0b5cab;}
+.tag--gray{background:#eef1f5;color:#566075;}
+.tag--violet{background:#f0eaff;color:#5b21b6;}
+.tag--critical{background:#7f1d1d;color:#fff;animation:criticalPulse 1.4s ease-in-out infinite;}
+.tag--auto{background:#0b5cab;color:#fff;}
+@keyframes criticalPulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+.empty{padding:56px 24px;text-align:center;}
+.empty i{font-size:44px;color:#cbd5e1;margin-bottom:14px;}
+.empty__title{font-size:16px;font-weight:800;margin-bottom:6px;}
+.empty__text{font-size:13.5px;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.6;}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-top:1px solid var(--border-soft);gap:14px;flex-wrap:wrap;}
+.pagination__info{font-size:12.5px;color:var(--muted);font-weight:600;}
+.pagination__controls{display:flex;gap:6px;align-items:center;}
+.pagination__controls button{height:34px;padding:0 12px;border:1px solid var(--border);background:#fff;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--text-soft);transition:.15s;min-width:34px;}
+html.theme-dark .pagination__controls button{background:#0f172a;}
+.pagination__controls button:hover:not(:disabled){background:var(--bg-soft);border-color:var(--primary);color:var(--primary);}
+.pagination__controls button:disabled{opacity:.4;cursor:not-allowed;}
+.pagination__controls button.is-current{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent;}
+.modal-backdrop{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;overflow-y:auto;}
+.modal-backdrop.hidden{display:none;}
+.modal{background:#fff;border-radius:var(--r-lg);box-shadow:0 30px 60px rgba(20,40,70,.12);width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column;margin:auto;}
+html.theme-dark .modal{background:#111a2c;}
+.modal--sm{max-width:460px;}
+.modal__head{padding:24px 28px;border-bottom:1px solid var(--border-soft);display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.modal__title{font-size:20px;font-weight:800;letter-spacing:-.4px;}
+.modal__sub{font-size:13.5px;color:var(--muted);margin-top:6px;}
+.modal__close{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);cursor:pointer;flex-shrink:0;}
+.modal__close:hover{background:var(--border-soft);}
+.modal__close i{font-size:16px;}
+.modal__body{padding:24px 28px;overflow-y:auto;flex:1;}
+.modal__foot{padding:18px 28px;border-top:1px solid var(--border-soft);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center;}
+.modal__foot .spacer{flex:1;}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;position:relative;}
+.field > label{font-size:13px;font-weight:700;color:var(--text-soft);}
+.field__required::after{content:" *";color:var(--danger);}
+.field input, .field select, .field textarea{width:100%;height:48px;padding:0 14px;border:1px solid #d9dee7;border-radius:11px;background:#fbfcfe;font-size:14px;font-family:inherit;color:var(--text);}
+html.theme-dark .field input,html.theme-dark .field select,html.theme-dark .field textarea{background:#0f172a;border-color:#1e293b;}
+.field textarea{height:auto;min-height:80px;padding:12px 14px;resize:vertical;}
+.field select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 14px center;}
+.field input:focus, .field select:focus, .field textarea:focus{outline:none;background:#fff;border-color:#70a8d9;box-shadow:0 0 0 4px rgba(11,92,171,.08);}
+html.theme-dark .field input:focus,html.theme-dark .field select:focus,html.theme-dark .field textarea:focus{background:#0f172a;}
+.field__hint{font-size:12px;color:var(--muted);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){ .field-row{grid-template-columns:1fr;} }
+.field input:disabled, .field select:disabled, .field textarea:disabled{background:#f8fafc;color:var(--text-soft);cursor:not-allowed;}
+html.theme-dark .field input:disabled,html.theme-dark .field select:disabled,html.theme-dark .field textarea:disabled{background:#0b1220;}
+.review{background:#f8fafc;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+html.theme-dark .review{background:#0f172a;}
+.review__row{display:flex;gap:14px;padding:11px 16px;border-bottom:1px solid #eef2f7;font-size:13px;}
+html.theme-dark .review__row{border-bottom-color:#1e293b;}
+.review__row:last-child{border-bottom:0;}
+.review__k{color:var(--muted);width:170px;flex-shrink:0;font-weight:700;font-size:12.5px;}
+.review__v{font-weight:600;word-break:break-word;flex:1;}
+.alert{display:flex;gap:12px;padding:13px 16px;border-radius:11px;font-size:13px;line-height:1.55;margin-bottom:18px;border:1px solid transparent;}
+.alert i{font-size:16px;flex-shrink:0;margin-top:2px;}
+.alert--error{background:#fef3f2;color:#b42318;border-color:#fecdca;}
+.alert--info{background:#eaf3fc;color:#0b5cab;border-color:#bdd7f2;}
+.alert--warning{background:#fdf5e0;color:#7a5210;border-color:#f0dcb0;}
+.alert--success{background:#ecfdf3;color:#067647;border-color:#abefc6;}
+.alert--critical{background:#fef2f2;color:#7f1d1d;border:2px solid #dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.10),0 6px 16px rgba(220,38,38,.15);}
+.alert--critical i{color:#dc2626;font-size:20px;}
+.alert.hidden{display:none;}
+.toasts{position:fixed;top:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:calc(100vw - 48px);}
+.toast{background:var(--text);color:#fff;padding:13px 18px;border-radius:12px;box-shadow:0 12px 32px rgba(20,40,70,.2);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:12px;pointer-events:auto;animation:toastIn .22s cubic-bezier(.4,0,.2,1);max-width:400px;}
+@keyframes toastIn{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:translateX(0);}}
+.toast--success,.toast.success{background:#067647;}
+.toast--error,.toast.error{background:#b42318;}
+.toast--warning,.toast.warning{background:#b8860b;}
+.toast--info{background:#0b5cab;}
+.toast i{font-size:16px;flex-shrink:0;}
+.overlay-mobile{display:none;position:fixed;inset:0;background:rgba(13,21,32,.45);z-index:25;}
+body.sb-open .overlay-mobile{display:block;}
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;backdrop-filter:blur(4px);}
+html.theme-dark .loading-overlay{background:rgba(11,18,32,.75);}
+.loading-overlay.active{display:flex;}
+/* ---------- Wizard (steps + Next/Back) ---------- */
+.steps{display:flex;align-items:center;padding:16px 28px;background:#f8fafc;border-bottom:1px solid var(--border-soft);overflow-x:auto;}
+html.theme-dark .steps{background:#0f172a;}
+.step{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.step__num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#e2e8f0;color:#94a3b8;flex-shrink:0;transition:.2s;}
+html.theme-dark .step__num{background:#1e293b;color:#64748b;}
+.step__label{font-size:12.5px;font-weight:700;color:#94a3b8;white-space:nowrap;transition:.2s;}
+.step.is-active .step__num{background:var(--primary);color:#fff;box-shadow:0 0 0 4px rgba(11,92,171,.14);}
+.step.is-active .step__label{color:var(--text);}
+.step.is-done .step__num{background:var(--success);color:#fff;}
+.step.is-done .step__label{color:var(--text-soft);}
+.step__line{flex:1;height:2px;background:#e2e8f0;margin:0 12px;min-width:16px;border-radius:2px;}
+html.theme-dark .step__line{background:#1e293b;}
+.wiz-step{display:none;}
+.wiz-step.is-on{display:block;animation:fadeUp .2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.step-header{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:800;margin-bottom:18px;color:var(--text);}
+.step-header__badge{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;flex-shrink:0;}
+.spinner-sm{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+/* ---------- Savings breakdown table ---------- */
+.sav-breakdown{width:100%;border-collapse:collapse;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.sav-breakdown td{padding:3px 0;vertical-align:middle;}
+.sav-breakdown .lbl{color:var(--text-soft);font-family:"Inter",sans-serif;font-weight:600;}
+.sav-breakdown .pos{color:#067647;}
+.sav-breakdown .neg{color:#b42318;}
+.sav-breakdown .amt{text-align:right;font-weight:800;}
+.sav-breakdown tr.total td{border-top:1px solid currentColor;padding-top:8px;font-size:13.5px;font-weight:800;}
+/* ---------- Savings warning banner ---------- */
+.savings-warning-banner{padding:16px 18px;border-radius:14px;margin-bottom:18px;border:2px solid #dc2626;background:linear-gradient(135deg,#fef2f2,#fff5f5);box-shadow:0 4px 12px rgba(220,38,38,.15);position:relative;overflow:hidden;}
+html.theme-dark .savings-warning-banner{background:linear-gradient(135deg,#2a0f0f,#1a0808);border-color:#b91c1c;}
+.savings-warning-banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#dc2626,#7f1d1d);}
+.savings-warning-banner__head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:900;color:#7f1d1d;font-size:14px;letter-spacing:-.2px;}
+html.theme-dark .savings-warning-banner__head{color:#fca5a5;}
+.savings-warning-banner__head i{font-size:20px;color:#dc2626;animation:criticalPulse 1.4s ease-in-out infinite;}
+.savings-warning-banner__list{margin:0;padding-left:20px;font-size:12.5px;line-height:1.9;color:#7f1d1d;font-weight:600;}
+html.theme-dark .savings-warning-banner__list{color:#fca5a5;}
+.savings-warning-banner__list strong{font-weight:900;}
+.savings-warning-banner__note{margin-top:8px;font-size:11.5px;font-weight:700;color:#b42318;font-style:italic;}
+html.theme-dark .savings-warning-banner__note{color:#fca5a5;}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr !important;grid-template-areas:"topbar" "main";}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w) !important;z-index:31;transform:translateX(-100%);transition:transform .28s;}
+  body.sb-open .sidebar{transform:translateX(0);}
+  body.sidebar-collapsed .sidebar{width:var(--sidebar-w) !important;}
+  body.sidebar-collapsed .sidebar__identity{opacity:1;pointer-events:auto;}
+  body.sidebar-collapsed .nav-item__label{opacity:1;pointer-events:auto;}
+  body.sidebar-collapsed .nav-item{justify-content:flex-start;padding:11px 13px;}
+  body.sidebar-collapsed .nav-item:hover::after{display:none;}
+  body.sidebar-collapsed .sidebar__logout{justify-content:flex-start;padding:10px 13px;}
+  body.sidebar-collapsed .sidebar__logout span{display:inline;}
+  .sidebar__collapse{display:none;}
+  .topbar__menu{display:inline-flex;}
+  .user-btn__name,.user-btn__role{display:none;}
+  .user-btn{padding:4px;}
+  .main{padding:18px;}
+  .page-head__title{font-size:24px;letter-spacing:-1px;}
+  .lang-toggle button{padding:5px 9px;font-size:10px;}
+  .toolbar__right{margin-left:0;width:100%;flex-wrap:wrap;}
+  .toolbar__right .btn{flex:1;}
+  .penalties-grid{grid-template-columns:1fr;padding:16px;}
+  .modal__head,.modal__body,.modal__foot{padding-left:18px;padding-right:18px;}
+  .steps{padding-left:14px;padding-right:14px;}
+}
+@media (max-width:640px){
+  .steps{padding:12px 16px;}
+  .step__label{display:none;}
+  .step.is-active .step__label{display:inline;}
+}
+@media (max-width:520px){
+  .page-head__title{font-size:20px;}
+  .stats{grid-template-columns:1fr;}
+  .toolbar{padding:14px 16px;}
+  .tbl thead th,.tbl tbody td{padding:11px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="spin"></div></div>
+<div class="overlay-mobile" id="overlayMobile"></div>
+<div class="toasts" id="toast-container"></div>
+<div class="loading-overlay" id="loadingOverlay"><div class="spin"></div><p style="color:var(--muted);font-weight:600;" id="loadingOverlayText">Loading penalties…</p></div>
+<div id="app"></div>
+
+<!-- VIEW PENALTY MODAL -->
+<div class="modal-backdrop hidden" id="viewPenaltyModal">
+  <div class="modal">
+    <div class="modal__head">
+      <div><div class="modal__title">Penalty Details</div></div>
+      <button class="modal__close" data-close-modal="viewPenaltyModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body" id="viewPenaltyContent"></div>
+    <div class="modal__foot"><button class="btn" data-close-modal="viewPenaltyModal">Close</button></div>
+  </div>
+</div>
+
+<!-- PAY PENALTY MODAL (3-step wizard) -->
+<div class="modal-backdrop hidden" id="payPenaltyModal">
+  <div class="modal">
+    <div class="modal__head">
+      <div><div class="modal__title">Pay Penalty</div><div class="modal__sub">Submit a payment for this penalty</div></div>
+      <button class="modal__close" data-close-modal="payPenaltyModal"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="steps" id="payWizSteps">
+      <div class="step is-active" data-step="0"><span class="step__num">1</span><span class="step__label">Details</span></div>
+      <div class="step__line"></div>
+      <div class="step" data-step="1"><span class="step__num">2</span><span class="step__label">Payment</span></div>
+      <div class="step__line"></div>
+      <div class="step" data-step="2"><span class="step__num">3</span><span class="step__label">Review</span></div>
+    </div>
+
+    <div class="modal__body">
+      <div class="alert alert--warning hidden" id="duplicateWarning"><i class="fas fa-exclamation-triangle"></i><div>This TT number and transfer date combination already exists. Please check.</div></div>
+
+      <div class="wiz-step is-on" data-step="0">
+        <div class="step-header"><span class="step-header__badge">1</span>Penalty details</div>
+        <div id="payCustomerPreview" style="display:flex;align-items:center;gap:14px;padding:14px;background:linear-gradient(135deg,#fef3f2,#fff);border:1px solid #fecdca;border-radius:12px;margin-bottom:16px;">
+          <div id="payCustAvatar" style="width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;"></div>
+          <div style="min-width:0;flex:1;">
+            <div id="payCustName" style="font-size:15px;font-weight:800;"></div>
+            <div id="payCustMeta" style="font-size:11.5px;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em;">Amount</div>
+            <div id="payCustAmount" style="font-size:16px;font-weight:800;font-family:ui-monospace,monospace;color:var(--danger);"></div>
+          </div>
+        </div>
+        <div class="field"><label>Amount (ETB)</label><div style="font-size:24px;font-weight:800;color:var(--danger);" id="payAmountDisplay">ETB 0.00</div></div>
+        <div class="field-row">
+          <div class="field"><label>Customer</label><input type="text" id="payMemberName" disabled></div>
+          <div class="field"><label>Loan ID</label><input type="text" id="payLoanId" disabled></div>
+        </div>
+        <div class="field"><label>Unpaid Months</label><input type="text" id="payUnpaidMonths" disabled></div>
+        <div class="field"><label>Recorded By (Submitted By)</label><input type="text" id="recordedBy" disabled></div>
+      </div>
+
+      <div class="wiz-step" data-step="1">
+        <div class="step-header"><span class="step-header__badge">2</span>Payment information</div>
+        <div class="alert alert--info hidden" id="savingsBalanceInfo"></div>
+        <div class="field"><label class="field__required">Payment Method / Transfer Type</label><select id="paymentMethod" required></select></div>
+        <div id="conditionalFields">
+          <div class="field-row">
+            <div class="field"><label class="field__required">TT Number</label><input type="text" id="ttNumber" placeholder="Enter TT number" /></div>
+            <div class="field"><label class="field__required">Transfer Date</label><input type="date" id="transferDate" /></div>
+          </div>
+          <div class="field">
+            <label class="field__required">Bank / Provider Name</label>
+            <select id="bankName"><option value="">-- Select Bank / Provider --</option></select>
+            <p class="field__hint" id="bankOtherHint" style="display:none;">Enter the bank or provider name manually below</p>
+            <input type="text" id="bankNameOther" placeholder="Enter other bank / provider name" style="display:none;margin-top:6px;" />
+          </div>
+        </div>
+        <div class="field"><label>Note (optional)</label><textarea id="payNote" placeholder="Optional note..."></textarea></div>
+      </div>
+
+      <div class="wiz-step" data-step="2">
+        <div class="step-header"><span class="step-header__badge">3</span>Review and submit</div>
+        <div id="payReviewContent"></div>
+        <div class="alert alert--info" style="margin-top:16px;"><i class="fas fa-info-circle"></i><div>After submitting, this payment will be <strong>pending</strong> until a manager approves it.</div></div>
+      </div>
+
+      <input type="hidden" id="payPenaltyId" />
+    </div>
+
+    <div class="modal__foot">
+      <button class="btn" data-close-modal="payPenaltyModal">Cancel</button>
+      <div class="spacer"></div>
+      <button class="btn" id="payWizPrev" disabled><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="btn btn--primary" id="payWizNext">Next <i class="fas fa-arrow-right"></i></button>
+      <button class="btn btn--success hidden" id="payWizSubmit"><span class="spinner-sm hidden"></span><span class="btn-label"><i class="fas fa-check"></i> Submit Payment</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- APPROVE PAYMENT MODAL -->
+<div class="modal-backdrop hidden" id="approvePaymentModal">
+  <div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">Approve Payment</div><div class="modal__sub">This will mark the penalty as PAID</div></div>
+      <button class="modal__close" data-close-modal="approvePaymentModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body">
+      <div class="review">
+        <div class="review__row"><span class="review__k">Customer</span><span class="review__v" id="approveMemberName">—</span></div>
+        <div class="review__row"><span class="review__k">Amount</span><span class="review__v" id="approveAmount" style="color:var(--danger);font-weight:800;">ETB 0.00</span></div>
+        <div class="review__row"><span class="review__k">Payment Method</span><span class="review__v" id="approveMethod">—</span></div>
+        <div class="review__row"><span class="review__k">TT Number</span><span class="review__v" id="approveTT">—</span></div>
+        <div class="review__row"><span class="review__k">Transfer Date</span><span class="review__v" id="approveTransferDate">—</span></div>
+        <div class="review__row"><span class="review__k">Submitted By</span><span class="review__v" id="approveSubmittedBy">—</span></div>
+      </div>
+      <div class="alert alert--success" style="margin-top:16px;"><i class="fas fa-info-circle"></i><div>Approving this payment will mark the penalty as PAID.</div></div>
+      <input type="hidden" id="approvePenaltyId" />
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-close-modal="approvePaymentModal">Cancel</button>
+      <button class="btn btn--success" id="confirmApproveBtn"><i class="fas fa-check"></i> Approve Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- REJECT PAYMENT MODAL -->
+<div class="modal-backdrop hidden" id="rejectPaymentModal">
+  <div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">Reject Payment</div></div>
+      <button class="modal__close" data-close-modal="rejectPaymentModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body">
+      <div class="review">
+        <div class="review__row"><span class="review__k">Customer</span><span class="review__v" id="rejectMemberName">—</span></div>
+        <div class="review__row"><span class="review__k">Amount</span><span class="review__v" id="rejectAmount" style="color:var(--danger);font-weight:800;">ETB 0.00</span></div>
+        <div class="review__row"><span class="review__k">Payment Method</span><span class="review__v" id="rejectMethod">—</span></div>
+        <div class="review__row"><span class="review__k">Submitted By</span><span class="review__v" id="rejectSubmittedBy">—</span></div>
+      </div>
+      <div class="field" style="margin-top:16px;"><label class="field__required">Rejection Reason</label><textarea id="rejectReason" rows="3" placeholder="Enter reason for rejection..."></textarea></div>
+      <input type="hidden" id="rejectPenaltyId" />
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-close-modal="rejectPaymentModal">Cancel</button>
+      <button class="btn btn--danger" id="confirmRejectBtn"><i class="fas fa-times"></i> Reject Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PENALTY MODAL -->
+<div class="modal-backdrop hidden" id="editPenaltyModal">
+  <div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">Edit Penalty</div></div>
+      <button class="modal__close" data-close-modal="editPenaltyModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body">
+      <input type="hidden" id="editPenaltyId" />
+      <div class="field"><label class="field__required">Amount (ETB)</label><input type="number" id="editAmount" required step="0.01" min="0" /></div>
+      <div class="field-row">
+        <div class="field"><label>Unpaid Months</label><input type="number" id="editUnpaidMonths" step="1" min="0" /></div>
+        <div class="field"><label>Monthly Payment (ETB)</label><input type="number" id="editMonthlyPayment" step="0.01" min="0" /></div>
+      </div>
+      <div class="field"><label>Description</label><textarea id="editDescription" rows="3"></textarea></div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-close-modal="editPenaltyModal">Cancel</button>
+      <button class="btn btn--primary" id="saveEditBtn"><i class="fas fa-save"></i> Update Penalty</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-backdrop hidden" id="deleteModal">
+  <div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">Delete Penalty</div><div class="modal__sub">This action cannot be undone.</div></div>
+      <button class="modal__close" data-close-modal="deleteModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body"><div class="alert alert--error"><i class="fas fa-exclamation-triangle"></i><div>Are you sure you want to permanently delete this penalty record?</div></div></div>
+    <div class="modal__foot">
+      <button class="btn" data-close-modal="deleteModal">Cancel</button>
+      <button class="btn btn--danger" id="confirmDeleteBtn"><i class="fas fa-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div class="modal-backdrop hidden" id="logoutModal">
+  <div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">Logout Confirmation</div></div>
+      <button class="modal__close" data-close-modal="logoutModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body"><p style="color:var(--text-soft);font-size:14px">Are you sure you want to log out?</p></div>
+    <div class="modal__foot">
+      <button class="btn" data-close-modal="logoutModal">Cancel</button>
+      <button class="btn btn--danger" id="confirmLogoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   FIREBASE
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBeQv8YLNfFFaTEZ6pxXaAy_K8n3u8V5X4",
+  authDomain: "geresu-dhuki-sacco-75329.firebaseapp.com",
+  projectId: "geresu-dhuki-sacco-75329",
+  storageBucket: "geresu-dhuki-sacco-75329.firebasestorage.app",
+  messagingSenderId: "431325504753",
+  appId: "1:431325504753:web:f7289fb88d74b82eb0b550"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+const LOGIN_URL = "../index.html";
+const LOGO_URL = "../images/logo.png";
+const LOGO_FALLBACK = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#0b5cab"/><text x="50" y="62" font-family="Georgia,serif" font-size="34" font-weight="900" fill="#f0c96a" text-anchor="middle">G</text></svg>`;
+const LOGO_HTML = `<img src="${LOGO_URL}" alt="SACCO" onerror="this.onerror=null;this.outerHTML=this.dataset.fb;" data-fb="${LOGO_FALLBACK.replace(/"/g,'&quot;')}">`;
+
+/* ============================================================
+   CACHE / SESSION
+   ============================================================ */
+const PROFILE_CACHE_KEY = 'sacco.profile';
+const SESSION_KEY = 'sacco.session';
+const DEFAULT_SESSION_MINUTES = 30;
+let SESSION_MINUTES = null;
+
+function readCachedProfile(){
+  try{
+    const r = sessionStorage.getItem(PROFILE_CACHE_KEY);
+    if(!r) return null;
+    const p = JSON.parse(r);
+    return (p && p.uid) ? p : null;
+  }catch(e){ return null; }
+}
+function writeCachedProfile(){
+  if(!currentUserUid) return;
+  try{
+    const payload = {
+      uid: currentUserUid,
+      role: currentUserRole || 'loading',
+      email: currentUserEmail || '',
+      name: currentUserDisplayName || 'User',
+      photoURL: currentUserPhotoURL || null,
+      districtId: '', districtName: '', branchId: '', branchName: ''
+    };
+    sessionStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(payload));
+  }catch(e){}
+}
+function clearCachedProfile(){
+  try{ sessionStorage.removeItem(PROFILE_CACHE_KEY); }catch(e){}
+}
+function readSession(){
+  try{
+    const r = sessionStorage.getItem(SESSION_KEY);
+    if(!r) return null;
+    const s = JSON.parse(r);
+    return (s && s.uid) ? s : null;
+  }catch(e){ return null; }
+}
+function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function getSessionMs(){
+  const s = readSession();
+  const mins = (SESSION_MINUTES != null && SESSION_MINUTES > 0)
+    ? SESSION_MINUTES
+    : ((s && s.minutes) || DEFAULT_SESSION_MINUTES);
+  return Math.max(1, mins) * 60000;
+}
+
+function hideLoaderNow(){
+  document.getElementById('loader')?.classList.add('hide');
+  document.getElementById('loadingOverlay')?.classList.remove('active');
+}
+
+/* ============================================================
+   PERMISSIONS
+   ============================================================ */
+const PERMISSIONS = {
+  viewPenalties:   ['super_admin','admin','manager','cashier','teller','accountant','auditor'],
+  payPenalty:      ['super_admin','admin','manager','cashier'],
+  approvePayment:  ['super_admin','admin','manager'],
+  rejectPayment:   ['super_admin','admin','manager'],
+  editPenalty:     ['super_admin','admin'],
+  deletePenalty:   ['super_admin','admin'],
+  testConnection:  ['super_admin','admin'],
+  refreshData:     ['super_admin','admin','manager','cashier','teller','accountant','auditor']
+};
+function can(action) {
+  if (!currentUserRole) return false;
+  if (currentUserRole === 'loading') return true;
+  if (currentUserRole === 'super_admin') return true;
+  return (PERMISSIONS[action] || []).includes(currentUserRole);
+}
+
+/* ============================================================
+   BANKS
+   ============================================================ */
+const BANKS_LIST = [
+  { value:'telebirr',    label:'📱 Tele Birr (Ethio Telecom)',         type:'mobile' },
+  { value:'mpesa',       label:'📱 M-Pesa (Safaricom Ethiopia)',       type:'mobile' },
+  { value:'amole',       label:'📱 Amole (Bank of Abyssinia)',         type:'mobile' },
+  { value:'hellocash',   label:'📱 HelloCash (Cooperative Bank of Oromia)', type:'mobile' },
+  { value:'kaaficash',   label:'📱 Kaafi Cash',                        type:'mobile' },
+  { value:'cbe_mbirr',   label:'📱 CBE Birr (Commercial Bank of Ethiopia)', type:'mobile' },
+  { value:'dashen_amole',label:'📱 Dashen Amole',                      type:'mobile' },
+  { value:'awash_wallet',label:'📱 Awash Wallet',                      type:'mobile' },
+  { value:'ebirr',       label:'📱 E-Birr',                            type:'mobile' },
+  { value:'maya',        label:'📱 Maya Cash',                         type:'mobile' },
+  { value:'coopay',      label:'📱 Coopay-Ebirr',                      type:'mobile' },
+  { value:'cbe',         label:'🏦 Commercial Bank of Ethiopia (CBE)', type:'bank' },
+  { value:'awash',       label:'🏦 Awash Bank',                        type:'bank' },
+  { value:'dashen',      label:'🏦 Dashen Bank',                       type:'bank' },
+  { value:'abyssinia',   label:'🏦 Bank of Abyssinia',                 type:'bank' },
+  { value:'wogagen',     label:'🏦 Wegagen Bank',                      type:'bank' },
+  { value:'united',      label:'🏦 United Bank',                       type:'bank' },
+  { value:'nib',         label:'🏦 Nib International Bank',            type:'bank' },
+  { value:'coop_oromia', label:'🏦 Cooperative Bank of Oromia',        type:'bank' },
+  { value:'oromia_intl', label:'🏦 Oromia International Bank',         type:'bank' },
+  { value:'lion',        label:'🏦 Lion International Bank',           type:'bank' },
+  { value:'zemen',       label:'🏦 Zemen Bank',                        type:'bank' },
+  { value:'bunna',       label:'🏦 Bunna International Bank',          type:'bank' },
+  { value:'berhan',      label:'🏦 Berhan International Bank',         type:'bank' },
+  { value:'abay',        label:'🏦 Abay Bank',                         type:'bank' },
+  { value:'addis',       label:'🏦 Addis International Bank',          type:'bank' },
+  { value:'debub',       label:'🏦 Debub Global Bank',                 type:'bank' },
+  { value:'enat',        label:'🏦 Enat Bank',                         type:'bank' },
+  { value:'amhara_bank', label:'🏦 Amhara Bank',                       type:'bank' },
+  { value:'tsehay',      label:'🏦 Tsehay Bank',                       type:'bank' },
+  { value:'gadaa',       label:'🏦 Gadaa Bank',                        type:'bank' },
+  { value:'siinqee',     label:'🏦 Siinqee Bank',                      type:'bank' },
+  { value:'hijra',       label:'🏦 Hijra Bank',                        type:'bank' },
+  { value:'shabelle',    label:'🏦 Shabelle Bank',                     type:'bank' },
+  { value:'ahadu',       label:'🏦 Ahadu Bank',                        type:'bank' },
+  { value:'tsedey',      label:'🏦 Tsedey Bank',                       type:'bank' },
+  { value:'zamzam',      label:'🏦 Zamzam Bank',                       type:'bank' },
+  { value:'sidama',      label:'🏦 Sidama Bank',                       type:'bank' },
+  { value:'oromia_bank', label:'🏦 Oromia Bank',                       type:'bank' },
+  { value:'other',       label:'➕ Other (Enter manually)',            type:'other' }
+];
+
+/* ============================================================
+   TRANSLATIONS — EN / AM / OM
+   ============================================================ */
+const translations = {
+  en: {
+    brandSub:'SACCO Management', logout:'Sign out', loading:'Loading…',
+    navSecOverview:'Overview', navSecNetwork:'Network', navSecOperations:'Operations',
+    navSecFinance:'Finance', navSecAdmin:'Administration',
+    navDashboard:'Dashboard', navDistricts:'Districts', navBranches:'Branches', navCustomers:'Customers',
+    navSavings:'Savings', navDeposits:'Deposits', navLoans:'Loans',
+    navWithdrawals:'Withdrawals', navDividends:'Dividends', navShares:'Shares',
+    navPenalties:'Penalties', navReports:'Reports', navAudit:'Audit Trail', navUsers:'Users', navSettings:'Settings',
+    role_super_admin:'Super Admin', role_admin:'Admin', role_manager:'Manager',
+    role_cashier:'Cashier', role_teller:'Teller', role_accountant:'Accountant',
+    role_auditor:'Auditor', role_member:'Member', role_viewer:'Viewer',
+    penaltiesTitle:'Penalty Management', penaltiesSub:'View and manage outstanding penalties',
+    breadcrumbHome:'Dashboard', breadcrumbPenalties:'Penalties',
+    refresh:'Refresh', totalPenalties:'Total Penalties', pendingPenalties:'Pending',
+    paidPenalties:'Paid', customersWithPenalties:'Customers with Penalties',
+    searchPlaceholder:'Search by customer name or loan ID…',
+    allStatus:'All Status', pendingStatus:'Pending', paidStatus:'Paid',
+    paymentPendingStatus:'Payment Pending', totalPenaltiesList:'Total Penalties: ',
+    noPenalties:'No penalties found', noPenaltiesText:'Try adjusting your search or filters.',
+    noMatch:'No matching penalties',
+    showing:'Showing', of:'of', penaltiesWord:'penalties',
+    customer:'Customer', loanId:'Loan ID', amount:'Amount',
+    unpaidMonths:'Unpaid Months', penaltyStatus:'Penalty Status',
+    paymentStatus:'Payment Status', submittedBy:'Submitted By',
+    approvedBy:'Approved By', createdDate:'Created', actions:'Actions',
+    view:'View', pay:'Pay', edit:'Edit', delete:'Delete',
+    approvePayment:'Approve Payment', rejectPayment:'Reject Payment',
+    viewGrid:'Grid', viewTable:'Table', reset:'Reset',
+    testConnection:'Test Connection', connectionSuccess:'✅ Connection successful!',
+    connectionFailed:'❌ Connection failed: ', penaltyRateLabel:'Penalty Rate:',
+    loadingPenalties:'Loading penalties…', paid:'Paid', pending:'Pending',
+    unauthorized:'You are not authorized to perform this action.',
+    deleteSuccess:'Penalty deleted successfully.', deleteError:'Error deleting penalty: ',
+    editSuccess:'Penalty updated successfully.', editError:'Error updating penalty: ',
+    cash:'Cash', bankTransfer:'Bank Transfer', mobileMoney:'Mobile Money',
+    payFromSavings:'Pay from Savings',
+    duplicateError:'Duplicate TT number and transfer date found!',
+    paymentApproved:'Payment Approved', paymentRejected:'Payment Rejected',
+    rejectReason:'Rejection Reason',
+    savingsAvailable:"Customer's Available Net Savings",
+    savingsSufficient:'✓ sufficient', savingsInsufficient:'⚠ insufficient',
+    savingsPaidAuto:'Penalty paid automatically from savings!',
+    savingsPaidPending:'Payment from savings submitted! Awaiting approval.',
+    insufficientSavings:'Insufficient savings',
+    monthlyPayment:'Monthly Payment', description:'Description',
+    paidAt:'Paid At', paymentNote:'Payment Note',
+    fullyPaidMsg:'Paid',
+    grossSavings:'Gross Savings',
+    dividends:'Dividends',
+    individualWithdrawals:'Individual Withdrawals',
+    customerLeavings:'Customer Leavings',
+    penaltiesFromSavings:'Penalties (from Savings)',
+    netSavings:'Net Available Savings',
+    required:'Required',
+    autoProcessed:'AUTO',
+    savingsExhausted:'Savings Exhausted',
+    autoProcessedBanner:'Auto-Processed from Savings',
+    autoProcessedBannerSub:'Penalties that were 2nd+ month overdue have been automatically deducted from savings and approved.',
+    savingsExhaustedBanner:'SAVINGS EXHAUSTED',
+    savingsExhaustedBannerSub:'The following customers\' savings have been fully depleted by auto-processed penalties:',
+    autoProcessedNote:'Please contact these customers to arrange further payments.'
+  }
+};
+
+translations.am = {
+  brandSub:'የሳኮ አስተዳደር', logout:'ውጣ', loading:'በመጫን ላይ…',
+  navSecOverview:'አጠቃላይ እይታ', navSecNetwork:'ኔትወርክ', navSecOperations:'ክንውኖች',
+  navSecFinance:'ፋይናንስ', navSecAdmin:'አስተዳደር',
+  navDashboard:'ዳሽቦርድ', navDistricts:'ወረዳዎች', navBranches:'ቅርንጫፎች', navCustomers:'ደንበኞች',
+  navSavings:'ቁጠባ', navDeposits:'ተቀማጭ', navLoans:'ብድር',
+  navWithdrawals:'መውጫዎች', navDividends:'ክፍፍል', navShares:'አክሲዮን',
+  navPenalties:'ቅጣቶች', navReports:'ሪፖርቶች', navAudit:'የምዝግብ ታሪክ',
+  navUsers:'ተጠቃሚዎች', navSettings:'ቅንብሮች',
+  role_super_admin:'ዋና አስተዳዳሪ', role_admin:'አስተዳዳሪ', role_manager:'ሥራ አስኪያጅ',
+  role_cashier:'ገንዘብ ተቀባይ', role_teller:'ተራኪ', role_accountant:'ሒሳብ ሹም',
+  role_auditor:'ኦዲተር', role_member:'አባል', role_viewer:'ተመልካች',
+  penaltiesTitle:'የቅጣት አስተዳደር', penaltiesSub:'ያልተከፈሉ ቅጣቶችን ይመልከቱ እና ያስተዳድሩ',
+  breadcrumbHome:'ዳሽቦርድ', breadcrumbPenalties:'ቅጣቶች',
+  refresh:'አድስ', totalPenalties:'ጠቅላላ ቅጣቶች', pendingPenalties:'በመጠበቅ ላይ',
+  paidPenalties:'ተከፍሏል', customersWithPenalties:'ቅጣት ያላቸው ደንበኞች',
+  searchPlaceholder:'በደንበኛ ስም ወይም በብድር መታወቂያ ይፈልጉ…',
+  allStatus:'ሁሉም ሁኔታዎች', pendingStatus:'በመጠበቅ ላይ', paidStatus:'ተከፍሏል',
+  paymentPendingStatus:'ክፍያ በመጠበቅ ላይ', totalPenaltiesList:'ጠቅላላ ቅጣቶች: ',
+  noPenalties:'ምንም ቅጣቶች አልተገኙም', noPenaltiesText:'ፍለጋዎን ወይም ማጣሪያዎን ያስተካክሉ።',
+  noMatch:'ተመሳሳይ ቅጣቶች አልተገኙም',
+  showing:'በማሳየት ላይ', of:'ከ', penaltiesWord:'ቅጣቶች',
+  customer:'ደንበኛ', loanId:'የብድር መታወቂያ', amount:'መጠን',
+  unpaidMonths:'ያልተከፈሉ ወራት', penaltyStatus:'የቅጣት ሁኔታ',
+  paymentStatus:'የክፍያ ሁኔታ', submittedBy:'ያስገባው',
+  approvedBy:'ያጸደቀው', createdDate:'የተፈጠረበት', actions:'ተግባራት',
+  view:'ተመልከት', pay:'ክፈል', edit:'አስተካክል', delete:'ሰርዝ',
+  approvePayment:'ክፍያ አጽድቅ', rejectPayment:'ክፍያ ውድቅ አድርግ',
+  viewGrid:'ፍርግርግ', viewTable:'ሠንጠረዥ', reset:'እንደነበር',
+  testConnection:'ግንኙነት ሞክር', connectionSuccess:'✅ ግንኙነት ተሳክቷል!',
+  connectionFailed:'❌ ግንኙነት አልተሳካም: ', penaltyRateLabel:'የቅጣት መጠን:',
+  loadingPenalties:'ቅጣቶችን በመጫን ላይ…', paid:'ተከፍሏል', pending:'በመጠበቅ ላይ',
+  unauthorized:'ይህን ተግባር ለማከናወን ፈቃድ የለዎትም።',
+  deleteSuccess:'ቅጣቱ በተሳካ ሁኔታ ተሰርዟል።', deleteError:'ቅጣቱን በመሰረዝ ላይ ስህተት: ',
+  editSuccess:'ቅጣቱ በተሳካ ሁኔታ ተሻሽሏል።', editError:'ቅጣቱን በማሻሻል ላይ ስህተት: ',
+  cash:'ጥሬ ገንዘብ', bankTransfer:'የባንክ ዝውውር', mobileMoney:'ሞባይል ገንዘብ',
+  payFromSavings:'ከቁጠባ ክፈል',
+  duplicateError:'ተመሳሳይ TT ቁጥር እና የዝውውር ቀን ተገኝቷል!',
+  paymentApproved:'ክፍያ ጸድቋል', paymentRejected:'ክፍያ ውድቅ ተደርጓል',
+  rejectReason:'የውድቅ ምክንያት',
+  savingsAvailable:'የደንበኛ አሁን ያለ የተጣራ ቁጠባ',
+  savingsSufficient:'✓ በቂ ነው', savingsInsufficient:'⚠ በቂ አይደለም',
+  savingsPaidAuto:'ቅጣቱ ከቁጠባ በራስ-ሰር ተከፍሏል!',
+  savingsPaidPending:'ከቁጠባ ክፍያ ገብቷል! ማጽደቅ በመጠበቅ ላይ።',
+  insufficientSavings:'ቁጠባ አይበቃም',
+  monthlyPayment:'ወርሃዊ ክፍያ', description:'መግለጫ',
+  paidAt:'የተከፈለበት', paymentNote:'የክፍያ ማስታወሻ',
+  fullyPaidMsg:'ተከፍሏል',
+  grossSavings:'ጠቅላላ ቁጠባ',
+  dividends:'ክፍፍል',
+  individualWithdrawals:'የግል መውጫዎች',
+  customerLeavings:'የደንበኛ መውጣት',
+  penaltiesFromSavings:'ቅጣቶች (ከቁጠባ)',
+  netSavings:'የተጣራ ቁጠባ',
+  required:'የሚያስፈልግ',
+  autoProcessed:'ራስ-ሰር',
+  savingsExhausted:'ቁጠባ አልቋል',
+  autoProcessedBanner:'ከቁጠባ በራስ-ሰር ተከፍሏል',
+  autoProcessedBannerSub:'ከ2ኛ ወር በላይ የዘገዩ ቅጣቶች ከቁጠባ በራስ-ሰር ተቀንሰው ጸድቀዋል።',
+  savingsExhaustedBanner:'ቁጠባ አልቋል',
+  savingsExhaustedBannerSub:'የሚከተሉት ደንበኞች ቁጠባ በራስ-ሰር በተከፈሉ ቅጣቶች ሙሉ በሙሉ አልቋል፦',
+  autoProcessedNote:'እባክዎ ተጨማሪ ክፍያ ለማዘጋጀት እነዚህን ደንበኞች ያግኙ።'
+};
+
+translations.om = {
+  brandSub:'Bulchiinsa SACCO', logout:"Ba'i", loading:"Fe'aa jira…",
+  navSecOverview:'Aguuggama', navSecNetwork:'Networkii', navSecOperations:'Hojimaata',
+  navSecFinance:'Faayinaansii', navSecAdmin:'Bulchiinsa',
+  navDashboard:'Daashboordii', navDistricts:'Aanaalee', navBranches:'Dameewwan', navCustomers:'Maamiltoota',
+  navSavings:'Qusannaa', navDeposits:'Kaasaa', navLoans:'Liqii',
+  navWithdrawals:'Baasii', navDividends:'Qooda', navShares:'Hirmaata',
+  navPenalties:'Adaba', navReports:'Gabaasa', navAudit:'Seenaa Galmee',
+  navUsers:'Fayyadamtoota', navSettings:"Qindaa'ina",
+  role_super_admin:'Bulchaa Olaanaa', role_admin:'Bulchaa', role_manager:'Gaggeessaa',
+  role_cashier:'Maallaqa Fudhatu', role_teller:'Teeksaa', role_accountant:'Herregaa',
+  role_auditor:'Oditera', role_member:'Miseensa', role_viewer:'Ilaaltuu',
+  penaltiesTitle:'Bulchiinsa Adabaa', penaltiesSub:'Adaboota hafe ilaaliitii bulchi',
+  breadcrumbHome:'Daashboordii', breadcrumbPenalties:'Adaba',
+  refresh:'Haaraa', totalPenalties:'Adaboota Waliigalaa', pendingPenalties:'Eegamaa',
+  paidPenalties:'Kaffalame', customersWithPenalties:'Maamillee Adabaa Qaban',
+  searchPlaceholder:'Maqaa maamilaa ykn ID liqiin barbaadi…',
+  allStatus:'Haala Hunda', pendingStatus:'Eegamaa', paidStatus:'Kaffalame',
+  paymentPendingStatus:'Kaffaltiin Eegamaa', totalPenaltiesList:'Adaboota Waliigalaa: ',
+  noPenalties:'Adabni hin argamne', noPenaltiesText:'Barbaacha ykn filtarii kee sirreessi.',
+  noMatch:'Adaba walsimu hin argamne',
+  showing:'Agarsiisaa', of:'keessaa', penaltiesWord:'adaboota',
+  customer:'Maamila', loanId:'ID Liqii', amount:'Qaba',
+  unpaidMonths:"Ji'oota Hin Kaffalamne", penaltyStatus:'Haala Adabaa',
+  paymentStatus:'Haala Kaffaltii', submittedBy:'Ergame',
+  approvedBy:'Mirkaneesse', createdDate:'Uumame', actions:'Gocha',
+  view:'Ilaali', pay:'Kaffali', edit:'Jijjiiri', delete:'Haqi',
+  approvePayment:'Kaffaltii Mirkaneessi', rejectPayment:'Kaffaltii Didi',
+  viewGrid:'Grid', viewTable:'Gabatee', reset:'Deebisi',
+  testConnection:'Walqunnamtii Qori', connectionSuccess:"✅ Walqunnamtiin milkaa'e!",
+  connectionFailed:'❌ Walqunnamtiin hin milkoofne: ', penaltyRateLabel:'Sadarkaa Adabaa:',
+  loadingPenalties:"Adaboota fe'aa jira…", paid:'Kaffalame', pending:'Eegamaa',
+  unauthorized:'Gocha kana raawwachuuf hayyamni hin qabdu.',
+  deleteSuccess:"Adabni milkaa'inaan haqame.", deleteError:'Adaba haquu irratti dogoggora: ',
+  editSuccess:"Adabni milkaa'inaan haaromfame.", editError:'Adaba haaromsuu irratti dogoggora: ',
+  cash:'Saaphanaa', bankTransfer:'Sochoosa Baankii', mobileMoney:'Maallaqa Moobayilaa',
+  payFromSavings:'Kusaa irraa Kaffali',
+  duplicateError:'Lakkoofsa TT fi guyyaa sochoosaa walfakkaatu argame!',
+  paymentApproved:"Kaffaltiin Mirkanaa'e", paymentRejected:'Kaffaltiin Diidame',
+  rejectReason:'Sababa Didii',
+  savingsAvailable:'Qusannaa Qulqulluu Maamilaa',
+  savingsSufficient:'✓ gaha', savingsInsufficient:'⚠ hin gahu',
+  savingsPaidAuto:'Adabni kusaa irraa ofumaan kaffalame!',
+  savingsPaidPending:'Kaffaltiin kusaa irraa ergame! Mirkaneessa eegaa jira.',
+  insufficientSavings:'Qusannaan hin gahu',
+  monthlyPayment:"Kaffaltii Ji'aa", description:'Ibsa',
+  paidAt:'Yeroo Kaffalame', paymentNote:'Yaadannoo Kaffaltii',
+  fullyPaidMsg:'Kaffalame',
+  grossSavings:'Qusannaa Waliigalaa',
+  dividends:'Qooda',
+  individualWithdrawals:'Baasii Dhuunfaa',
+  customerLeavings:"Ba'uu Maamilaa",
+  penaltiesFromSavings:'Adaba (Qusannaa irraa)',
+  netSavings:'Qusannaa Qulqulluu',
+  required:'Barbaachisu',
+  autoProcessed:'AUTO',
+  savingsExhausted:'Qusannaan Dhume',
+  autoProcessedBanner:'Kusaa irraa ofumaan kaffalame',
+  autoProcessedBannerSub:"Adabni ji'a 2ffaa fi isaa ol ture kusaa irraa ofumaan hir'atee mirkanaa'e.",
+  savingsExhaustedBanner:'QUSANNAAN DHUME',
+  savingsExhaustedBannerSub:"Maamiltoonni armaan gadii qusannaan isaanii adaba ofumaan kaffalameen guutummaatti dhumeera:",
+  autoProcessedNote:'Maaloo maamiltoota kana quunnamaa kaffaltii dabalataa qindeessuuf.'
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentLang = 'en';
+let currentUserRole = 'loading';
+let currentUserDisplayName = 'User';
+let currentUserEmail = '';
+let currentUserPhotoURL = '';
+let currentUserUid = '';
+let allPenalties = [];
+let customersMap = {};
+let currentPage = 1;
+const pageSize = 10;
+let searchQuery = '';
+let filterStatus = 'all';
+let currentView = 'grid';
+let filteredPenalties = [];
+let loansPenaltyRate = 0.05;
+let allowPenaltyFromSavings = true;
+let autoApprovePenaltyFromSavings = false;
+let pendingPayId = null;
+let pendingDeleteId = null;
+let pendingApproveId = null;
+let pendingRejectId = null;
+
+/* Auto-process state */
+let autoProcessResult = { processed: 0, flagged: [], processedIds: [] };
+let exhaustedMembers = new Set();
+let autoProcessedMembers = new Set();
+
+const PAY_WIZ_STEPS = 3;
+let payWizStep = 0;
+
+let _refreshTimer = null;
+function scheduleRefresh(){
+  if(_refreshTimer) return;
+  _refreshTimer = setTimeout(() => {
+    _refreshTimer = null;
+    if (document.getElementById('app')?.innerHTML) {
+      renderShell();
+      renderMain({ skipLoad: true });
+      renderContent();
+    }
+  }, 250);
+}
+
+const t = (key, vars) => {
+  let s = (translations[currentLang] && translations[currentLang][key]) || translations.en[key] || key;
+  if (vars) Object.keys(vars).forEach(k => { s = s.replace('{'+k+'}', vars[k]); });
+  return s;
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const esc = (s) => (s == null ? '' : String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = (n) => (n || '?').trim().split(/\s+/).slice(0,2).map(s => s[0]).join('').toUpperCase();
+const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+const money = (v) => 'ETB ' + num(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const moneyShort = (v) => { const n = num(v); if (!n) return 'ETB 0'; if (n >= 1e9) return 'ETB ' + (n/1e9).toFixed(2) + 'B'; if (n >= 1e6) return 'ETB ' + (n/1e6).toFixed(2) + 'M'; if (n >= 1e3) return 'ETB ' + (n/1e3).toFixed(1) + 'K'; return 'ETB ' + n.toLocaleString(); };
+const fmtNum2 = (v) => num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toDateSafe = (v) => { if (!v) return null; if (v instanceof Date) return isNaN(v) ? null : v; if (typeof v.toDate === 'function') { try { return v.toDate(); } catch(e){} } if (typeof v === 'object' && v.seconds != null) return new Date(v.seconds*1000); if (typeof v === 'number') { const d = new Date(v); return isNaN(d) ? null : d; } const d = new Date(v); return isNaN(d) ? null : d; };
+const fmtDate = (v) => { const d = toDateSafe(v); return d ? d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' }) : '—'; };
+const fmtDateTime = (v) => { const d = toDateSafe(v); return d ? d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '—'; };
+
+function toast(msg, type = 'success') {
+  const wrap = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast toast--' + type;
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+  el.innerHTML = `<i class="fas ${icons[type] || 'fa-info-circle'}"></i><span>${esc(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3800);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function userAvatarHTML(size = 38) {
+  const name = currentUserDisplayName || 'U';
+  const url = (currentUserPhotoURL || '').trim();
+  const fs = Math.round(size * 0.35);
+  const baseStyle = `width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;font-size:${fs}px;display:grid;place-items:center;overflow:hidden;position:relative;flex-shrink:0;`;
+  if (url) {
+    return `<div style="${baseStyle}"><img src="${esc(url)}" alt="${esc(name)}" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(name))}';" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>`;
+  }
+  return `<div style="${baseStyle}">${esc(initials(name))}</div>`;
+}
+function customerAvatarHTML(memberId, fallbackName, size = 40) {
+  const c = getCustomerRecord(memberId);
+  const url = (c && c.photoURL) || '';
+  const name = (c && c.name) || fallbackName || '?';
+  const fs = Math.round(size * 0.32);
+  const baseStyle = `width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;font-size:${fs}px;display:grid;place-items:center;overflow:hidden;position:relative;flex-shrink:0;`;
+  if (url) {
+    return `<div class="cust-avatar" style="${baseStyle}"><img src="${esc(url)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(name))}';" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;"></div>`;
+  }
+  return `<div class="cust-avatar" style="${baseStyle}">${esc(initials(name))}</div>`;
+}
+function customerAvatarCardHTML(memberId, fallbackName, size = 54) {
+  const c = getCustomerRecord(memberId);
+  const url = (c && c.photoURL) || '';
+  const name = (c && c.name) || fallbackName || '?';
+  const fs = Math.round(size * 0.32);
+  const baseStyle = `width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;font-size:${fs}px;display:grid;place-items:center;overflow:hidden;position:relative;flex-shrink:0;`;
+  if (url) {
+    return `<div class="penalty-card__avatar" style="${baseStyle}"><img src="${esc(url)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(name))}';"></div>`;
+  }
+  return `<div class="penalty-card__avatar" style="${baseStyle}">${esc(initials(name))}</div>`;
+}
+
+/* ============================================================
+   BANK DROPDOWN
+   ============================================================ */
+function populateBankDropdown(transferType) {
+  const bankSelect = document.getElementById('bankName');
+  if (!bankSelect) return;
+  const currentVal = bankSelect.value;
+  bankSelect.innerHTML = '<option value="">-- Select Bank / Provider --</option>';
+  const filtered = BANKS_LIST.filter(b => {
+    if (transferType === 'mobile') return b.type === 'mobile' || b.type === 'other';
+    if (transferType === 'bank') return b.type === 'bank' || b.type === 'other';
+    return true;
+  });
+  filtered.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.value;
+    opt.textContent = b.label;
+    bankSelect.appendChild(opt);
+  });
+  if ([...bankSelect.options].some(o => o.value === currentVal)) bankSelect.value = currentVal;
+}
+function handleBankOtherToggle() {
+  const bankSelect = document.getElementById('bankName');
+  const bankOther = document.getElementById('bankNameOther');
+  const bankOtherHint = document.getElementById('bankOtherHint');
+  if (!bankSelect || !bankOther) return;
+  if (bankSelect.value === 'other') {
+    bankOther.style.display = 'block';
+    bankOther.required = true;
+    if (bankOtherHint) bankOtherHint.style.display = 'block';
+    bankOther.focus();
+  } else {
+    bankOther.style.display = 'none';
+    bankOther.required = false;
+    bankOther.value = '';
+    if (bankOtherHint) bankOtherHint.style.display = 'none';
+  }
+}
+function getFinalBankName() {
+  const bankSelect = document.getElementById('bankName');
+  const bankOther = document.getElementById('bankNameOther');
+  if (!bankSelect) return '';
+  if (bankSelect.value === 'other') return (bankOther?.value || '').trim();
+  const selectedOpt = bankSelect.options[bankSelect.selectedIndex];
+  return selectedOpt ? selectedOpt.textContent.replace(/^[📱🏦➕]\s*/, '').trim() : '';
+}
+
+/* ============================================================
+   LANGUAGE
+   ============================================================ */
+function setLanguage(lang) {
+  if (!translations[lang]) return;
+  currentLang = lang;
+  const tr = translations[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (tr[key] !== undefined) {
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        if (el.type !== 'file' && el.placeholder !== undefined) el.placeholder = tr[key];
+      } else { el.innerHTML = tr[key]; }
+    }
+  });
+  document.querySelectorAll('.lang-toggle button').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.lang === lang);
+  });
+  try { localStorage.setItem('sacco.lang', lang); } catch (e) {}
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('lang-am', lang === 'am');
+  buildPaymentMethodOptions();
+  renderShell();
+  if (document.getElementById('mainContent')) renderMain({ skipLoad: true });
+  renderContent();
+}
+function initLanguage() {
+  const saved = localStorage.getItem('sacco.lang') || (navigator.language || 'en').slice(0,2);
+  currentLang = ['en','am','om'].includes(saved) ? saved : 'en';
+  document.documentElement.lang = currentLang;
+  document.body.classList.toggle('lang-am', currentLang === 'am');
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+function roleLabel(r) {
+  const map = { super_admin:'role_super_admin', admin:'role_admin', manager:'role_manager', cashier:'role_cashier', teller:'role_teller', accountant:'role_accountant', auditor:'role_auditor', member:'role_member', viewer:'role_viewer' };
+  return map[r] ? t(map[r]) : (r || '').replace(/_/g,' ');
+}
+const NAV = [
+  { section:'Overview', items:[{ key:'dashboard', label:'navDashboard', icon:'fa-th-large', href:'dashboard.html', roles:['*'] }]},
+  { section:'Network', items:[
+    { key:'districts', label:'navDistricts', icon:'fa-map-marked-alt', href:'districts.html', roles:['super_admin','admin','auditor'] },
+    { key:'branches',  label:'navBranches',  icon:'fa-code-branch',    href:'branches.html',  roles:['super_admin','admin','auditor','manager','cashier','teller','accountant'] }
+  ]},
+  { section:'Operations', items:[
+    { key:'customers', label:'navCustomers', icon:'fa-users',        href:'customers.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor'] },
+    { key:'savings',   label:'navSavings',   icon:'fa-piggy-bank',   href:'savings.html',   roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] },
+    { key:'loans',     label:'navLoans',     icon:'fa-file-invoice', href:'loans.html',     roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] },
+    { key:'shares',    label:'navShares',    icon:'fa-chart-pie',    href:'share.html',     roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] }
+  ]},
+  { section:'Finance', items:[
+    { key:'deposits',    label:'navDeposits',    icon:'fa-hand-holding-usd', href:'deposits.html',    roles:['super_admin','admin','manager','cashier','teller','accountant','auditor'] },
+    { key:'withdrawals', label:'navWithdrawals', icon:'fa-money-bill-wave',  href:'withdrawals.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor'] },
+    { key:'dividends',   label:'navDividends',   icon:'fa-gift',             href:'dividends.html',   roles:['super_admin','admin','manager','accountant','auditor'] },
+    { key:'penalties',   label:'navPenalties',   icon:'fa-exclamation-triangle', href:'penalties.html', roles:['super_admin','admin','manager','cashier'] }
+  ]},
+  { section:'Administration', items:[
+    { key:'reports', label:'navReports', icon:'fa-chart-bar',      href:'reports.html', roles:['super_admin','admin','manager','accountant','auditor'] },
+    { key:'audit',   label:'navAudit',   icon:'fa-clipboard-list', href:'audit.html',   roles:['super_admin','admin','auditor'] },
+    { key:'users',   label:'navUsers',   icon:'fa-user-cog',       href:'users.html',   roles:['super_admin','admin'] },
+    { key:'settings',label:'navSettings',icon:'fa-cog',            href:'settings.html',roles:['*'] }
+  ]}
+];
+const NAV_SEC_KEY = { 'Overview':'navSecOverview', 'Network':'navSecNetwork', 'Operations':'navSecOperations', 'Finance':'navSecFinance', 'Administration':'navSecAdmin' };
+const canSeeNav = (item, role) => item.roles.includes('*') || item.roles.includes(role) || role === 'super_admin' || role === 'loading';
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+function renderShell() {
+  const navHtml = NAV.map(g => {
+    const items = g.items.filter(it => canSeeNav(it, currentUserRole));
+    if (!items.length) return '';
+    const secLabel = t(NAV_SEC_KEY[g.section] || g.section);
+    return `<div class="sidebar__section">${esc(secLabel)}</div>` +
+      items.map(it => {
+        const active = it.key === 'penalties' ? ' is-active' : '';
+        const lbl = t(it.label);
+        return `<a class="nav-item${active}" href="${it.href}" data-tooltip="${esc(lbl)}"><i class="fas ${it.icon}"></i><span class="nav-item__label">${esc(lbl)}</span></a>`;
+      }).join('');
+  }).join('');
+  const avatarHtml = userAvatarHTML(38);
+  document.getElementById('app').innerHTML = `
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+          <div class="sidebar__logo">${LOGO_HTML}</div>
+          <div class="sidebar__identity">
+            <div class="sidebar__title" title="GERESU DHUKI SACCO">GERESU DHUKI <span style="color:#f0d68a">SACCO</span></div>
+            <div class="sidebar__subtitle">${esc(t('brandSub'))}</div>
+          </div>
+          <button class="sidebar__collapse" id="sbCollapseBtn"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar__nav">${navHtml}</nav>
+        <div class="sidebar__footer">
+          <button class="sidebar__logout" id="sbLogout"><i class="fas fa-sign-out-alt"></i><span>${esc(t('logout'))}</span></button>
+        </div>
+      </aside>
+      <header class="topbar">
+        <button class="topbar__menu" id="btnMenu"><i class="fas fa-bars"></i></button>
+        <div class="topbar__spacer"></div>
+        <div class="topbar__actions">
+          <div class="lang-toggle">
+            <button data-lang="en" class="${currentLang==='en'?'is-active':''}">EN</button>
+            <button data-lang="am" class="${currentLang==='am'?'is-active':''}">አማ</button>
+            <button data-lang="om" class="${currentLang==='om'?'is-active':''}">OM</button>
+          </div>
+          <div class="user-btn" id="userBtn">
+            ${avatarHtml}
+            <div>
+              <span class="user-btn__name">${esc(currentUserDisplayName || 'User')}</span>
+              <span class="user-btn__role">${esc(roleLabel(currentUserRole))}</span>
+            </div>
+            <div class="dropdown__panel hidden" id="userMenu">
+              <div class="dropdown__header">
+                ${userAvatarHTML(36)}
+                <div>
+                  <strong>${esc(currentUserDisplayName || 'User')}</strong>
+                  <span>${esc(currentUserEmail || '')} · ${esc(roleLabel(currentUserRole))}</span>
+                </div>
+              </div>
+              <button class="dropdown__item dropdown__item--danger" id="menuLogout"><i class="fas fa-sign-out-alt"></i><span>${esc(t('logout'))}</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="main" id="mainContent"></main>
+    </div>
+  `;
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+  document.getElementById('sbCollapseBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const c = !document.body.classList.contains('sidebar-collapsed');
+    document.body.classList.toggle('sidebar-collapsed', c);
+    try { localStorage.setItem('sacco.sidebar', c ? 'collapsed' : 'expanded'); } catch(e){}
+  });
+  document.getElementById('btnMenu')?.addEventListener('click', () => document.body.classList.toggle('sb-open'));
+  document.getElementById('overlayMobile')?.addEventListener('click', () => document.body.classList.remove('sb-open'));
+  document.getElementById('sbLogout')?.addEventListener('click', showLogoutModal);
+  document.getElementById('menuLogout')?.addEventListener('click', showLogoutModal);
+  const ub = document.getElementById('userBtn');
+  ub?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('userMenu')?.classList.toggle('hidden'); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#userBtn')) document.getElementById('userMenu')?.classList.add('hidden'); });
+  try { if (localStorage.getItem('sacco.sidebar') === 'collapsed') document.body.classList.add('sidebar-collapsed'); } catch(e){}
+}
+
+/* ============================================================
+   MAIN RENDER — includes auto-process warning banner
+   ============================================================ */
+function renderMain(opts = {}) {
+  const host = document.getElementById('mainContent');
+  if (!host) return;
+
+  const totalAmount = allPenalties.reduce((s, p) => s + (num(p.amount) || 0), 0);
+  const pendingCount = allPenalties.filter(p => p.status === 'pending' && !p.payment_status).length;
+  const paymentPendingCount = allPenalties.filter(p => p.payment_status === 'pending').length;
+  const paidCount = allPenalties.filter(p => p.status === 'paid').length;
+  const uniqueCustomers = new Set(allPenalties.map(p => p.memberId)).size;
+
+  host.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-head__title">${esc(t('penaltiesTitle'))}</h1>
+        <p class="page-head__sub">${esc(t('penaltiesSub'))}</p>
+      </div>
+      <div class="page-head__actions">
+        ${can('testConnection') ? `<button class="btn btn--sm" id="testConnBtn"><i class="fas fa-plug"></i> ${esc(t('testConnection'))}</button>` : ''}
+        ${can('refreshData') ? `<button class="btn btn--primary btn--sm" id="refreshBtn"><i class="fas fa-sync-alt"></i> ${esc(t('refresh'))}</button>` : ''}
+      </div>
+    </div>
+    <div class="breadcrumb">
+      <span class="crumb is-link" onclick="window.location.href='dashboard.html'"><i class="fas fa-home" style="margin-right:6px;"></i>${esc(t('breadcrumbHome'))}</span>
+      <span class="arrow">›</span>
+      <span class="crumb is-active">${esc(t('breadcrumbPenalties'))}</span>
+      <span style="margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)">
+        <i class="fas fa-exclamation-triangle" style="color:var(--warning);"></i>
+        ${esc(t('penaltyRateLabel'))} <strong id="penaltyRateDisplay">${(loansPenaltyRate * 100).toFixed(1)}%</strong>
+      </span>
+    </div>
+    ${renderAutoProcessBanners()}
+    <section class="stats">
+      <div class="stat stat--red">
+        <div class="stat__head"><div class="stat__label">${esc(t('totalPenalties'))}</div><div class="stat__icon"><i class="fas fa-exclamation-triangle"></i></div></div>
+        <div class="stat__value" style="font-size:20px;">${esc(moneyShort(totalAmount))}</div>
+        <div class="stat__hint">${allPenalties.length} ${esc(t('penaltiesWord'))}</div>
+      </div>
+      <div class="stat stat--gold">
+        <div class="stat__head"><div class="stat__label">${esc(t('pendingPenalties'))}</div><div class="stat__icon"><i class="fas fa-hourglass-half"></i></div></div>
+        <div class="stat__value">${pendingCount + paymentPendingCount}</div>
+        <div class="stat__hint">${pendingCount} ${esc(t('pending'))} · ${paymentPendingCount} ${esc(t('paymentPendingStatus'))}</div>
+      </div>
+      <div class="stat stat--green">
+        <div class="stat__head"><div class="stat__label">${esc(t('paidPenalties'))}</div><div class="stat__icon"><i class="fas fa-check-circle"></i></div></div>
+        <div class="stat__value">${paidCount}</div>
+        <div class="stat__hint">${esc(t('paid'))}</div>
+      </div>
+      <div class="stat stat--blue">
+        <div class="stat__head"><div class="stat__label">${esc(t('customersWithPenalties'))}</div><div class="stat__icon"><i class="fas fa-users"></i></div></div>
+        <div class="stat__value">${uniqueCustomers}</div>
+        <div class="stat__hint">${esc(t('customer'))}s</div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card__head">
+        <div>
+          <div class="card__title">${esc(t('totalPenaltiesList'))} ${allPenalties.length}</div>
+          <div class="card__sub">${esc(t('penaltiesSub'))}</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar__search"><i class="fas fa-search"></i><input type="search" id="searchInput" placeholder="${esc(t('searchPlaceholder'))}" value="${esc(searchQuery)}"></div>
+        <select id="statusFilter">
+          <option value="all" ${filterStatus==='all'?'selected':''}>${esc(t('allStatus'))}</option>
+          <option value="pending" ${filterStatus==='pending'?'selected':''}>${esc(t('pendingStatus'))}</option>
+          <option value="paid" ${filterStatus==='paid'?'selected':''}>${esc(t('paidStatus'))}</option>
+          <option value="payment_pending" ${filterStatus==='payment_pending'?'selected':''}>${esc(t('paymentPendingStatus'))}</option>
+        </select>
+        <div class="toolbar__right">
+          <div class="view-toggle">
+            <button data-view="grid" class="${currentView==='grid'?'is-active':''}"><i class="fas fa-th-large"></i> ${esc(t('viewGrid'))}</button>
+            <button data-view="table" class="${currentView==='table'?'is-active':''}"><i class="fas fa-list"></i> ${esc(t('viewTable'))}</button>
+          </div>
+          <button class="btn btn--sm" id="clearFiltersBtn"><i class="fas fa-undo"></i> ${esc(t('reset'))}</button>
+        </div>
+      </div>
+      <div id="contentHost"></div>
+    </section>
+  `;
+
+  document.getElementById('refreshBtn')?.addEventListener('click', refreshPage);
+  document.getElementById('testConnBtn')?.addEventListener('click', testConnection);
+  document.getElementById('clearFiltersBtn')?.addEventListener('click', () => {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = 'all';
+    searchQuery = ''; filterStatus = 'all'; currentPage = 1;
+    applySearch();
+  });
+  const si = document.getElementById('searchInput');
+  si?.addEventListener('input', debounce(() => { searchQuery = si.value.toLowerCase().trim(); applySearch(); }, 220));
+  document.getElementById('statusFilter')?.addEventListener('change', (e) => { filterStatus = e.target.value; applySearch(); });
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentView = btn.dataset.view;
+      currentPage = 1;
+      renderMain({ skipLoad: true });
+    });
+  });
+
+  renderContent();
+}
+
+/* ============================================================
+   AUTO-PROCESS WARNING BANNERS
+   ============================================================ */
+function renderAutoProcessBanners() {
+  const flagged = autoProcessResult.flagged || [];
+  if (!flagged.length && autoProcessResult.processed === 0) return '';
+
+  const exhausted = flagged.filter(f => f.reason === 'savings_exhausted');
+  const insufficient = flagged.filter(f => f.reason === 'insufficient');
+
+  let html = '';
+
+  if (exhausted.length > 0) {
+    html += `
+      <div class="savings-warning-banner">
+        <div class="savings-warning-banner__head">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>🚨 ${esc(t('savingsExhaustedBanner'))} — ${exhausted.length} ${exhausted.length === 1 ? 'customer' : 'customers'}</span>
+        </div>
+        <div style="font-size:12.5px;line-height:1.7;font-weight:600;color:#7f1d1d;margin-bottom:8px;">
+          ${esc(t('savingsExhaustedBannerSub'))}
+        </div>
+        <ul class="savings-warning-banner__list">
+          ${exhausted.map(e => `<li><strong>${esc(e.customerName)}</strong> — ${esc(t('netSavings'))}: <strong style="color:#dc2626;">ETB ${fmtNum2(e.newBalance)}</strong></li>`).join('')}
+        </ul>
+        <div class="savings-warning-banner__note">${esc(t('autoProcessedNote'))}</div>
+      </div>`;
+  }
+
+  if (insufficient.length > 0) {
+    html += `
+      <div class="alert alert--warning" style="margin-bottom:16px;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">⚠️ Insufficient Savings — 2nd+ Month Overdue Penalty (${insufficient.length})</div>
+          <ul style="margin:6px 0 0 20px;font-size:12.5px;line-height:1.7;">
+            ${insufficient.map(e => `<li><strong>${esc(e.customerName)}</strong> — required ${esc(money(e.amount))}, available ${esc(money(e.balance))}</li>`).join('')}
+          </ul>
+        </div>
+      </div>`;
+  }
+
+  if (autoProcessResult.processed > 0) {
+    html += `
+      <div class="alert alert--info" style="margin-bottom:16px;">
+        <i class="fas fa-robot"></i>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:3px;">🤖 ${esc(t('autoProcessedBanner'))} — ${autoProcessResult.processed}</div>
+          <div style="font-size:12px;">${esc(t('autoProcessedBannerSub'))}</div>
+        </div>
+      </div>`;
+  }
+
+  return html;
+}
+
+/* ============================================================
+   CONTENT
+   ============================================================ */
+function renderContent() {
+  const host = document.getElementById('contentHost');
+  if (!host) return;
+
+  let list = [...allPenalties];
+  if (searchQuery) {
+    list = list.filter(p =>
+      (p.customerName || '').toLowerCase().includes(searchQuery) ||
+      (p.loanId && String(p.loanId).toLowerCase().includes(searchQuery)) ||
+      (p.memberId && String(p.memberId).toLowerCase().includes(searchQuery))
+    );
+  }
+  if (filterStatus !== 'all') {
+    if (filterStatus === 'pending') list = list.filter(p => p.status === 'pending' && !p.payment_status);
+    else if (filterStatus === 'payment_pending') list = list.filter(p => p.payment_status === 'pending');
+    else list = list.filter(p => p.status === filterStatus);
+  }
+  filteredPenalties = list;
+
+  if (!list.length) {
+    const isFiltered = searchQuery || filterStatus !== 'all';
+    host.innerHTML = `<div class="empty"><i class="fas ${isFiltered?'fa-search':'fa-exclamation-triangle'}"></i><div class="empty__title">${isFiltered?esc(t('noMatch')):esc(t('noPenalties'))}</div><div class="empty__text">${isFiltered?esc(t('noPenaltiesText')):''}</div></div>`;
+    return;
+  }
+
+  const pages = Math.max(1, Math.ceil(list.length / pageSize));
+  if (currentPage > pages) currentPage = pages;
+  const start = (currentPage - 1) * pageSize;
+  const pageList = list.slice(start, start + pageSize);
+
+  if (currentView === 'table') {
+    host.innerHTML = renderTableView(pageList, start) + renderPagination(list.length, pages, start, pageList.length);
+  } else {
+    host.innerHTML = `<div class="penalties-grid">${pageList.map(p => renderCardView(p)).join('')}</div>` + renderPagination(list.length, pages, start, pageList.length);
+  }
+
+  host.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => handleAction(btn.dataset.action, btn.dataset.id));
+  });
+  host.querySelectorAll('[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => { const p = Number(btn.dataset.page); if (p >= 1 && p <= pages) { currentPage = p; renderContent(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+  });
+}
+
+function isExhausted(memberId) {
+  const id = extractIdFromAny(memberId) || memberId;
+  return exhaustedMembers.has(id);
+}
+function isAutoProcessed(p) {
+  return p && p.auto_processed === true;
+}
+
+function renderCardView(p) {
+  const customerName = p.customerName || 'Unknown';
+  const penaltyStatusLabel = p.status === 'paid' ? t('paid') : t('pending');
+  let paymentLabel = '', paymentCls = '', cardCls = '';
+  if (p.payment_status === 'pending') { paymentLabel = t('paymentPendingStatus'); paymentCls = 'tag--gold'; cardCls = 'penalty-card--payment-pending'; }
+  else if (p.payment_status === 'approved') { paymentLabel = t('paymentApproved'); paymentCls = 'tag--green'; }
+  else if (p.payment_status === 'rejected') { paymentLabel = t('paymentRejected'); paymentCls = 'tag--red'; cardCls = 'penalty-card--payment-rejected'; }
+  if (p.status === 'paid') cardCls = 'penalty-card--paid';
+
+  const exhausted = isExhausted(p.memberId);
+  if (exhausted) cardCls += ' penalty-card--exhausted';
+
+  const cornerCls = p.status === 'paid' ? 'status-badge-corner--paid' : 'status-badge-corner--pending';
+  const cornerHtml = `<span class="status-badge-corner ${cornerCls}">${esc(penaltyStatusLabel)}</span>`;
+
+  const autoProc = isAutoProcessed(p);
+
+  let actions = '';
+  if (can('viewPenalties')) actions += `<button title="${esc(t('view'))}" data-action="view" data-id="${esc(p.id)}"><i class="fas fa-eye"></i></button>`;
+  if (p.status === 'pending' && !p.payment_status && can('payPenalty')) actions += `<button title="${esc(t('pay'))}" data-action="pay" data-id="${esc(p.id)}" class="pay"><i class="fas fa-money-bill-wave"></i></button>`;
+  if (p.payment_status === 'pending' && can('approvePayment')) actions += `<button title="${esc(t('approvePayment'))}" data-action="approve" data-id="${esc(p.id)}" class="approve"><i class="fas fa-check-circle"></i></button>`;
+  if (p.payment_status === 'pending' && can('rejectPayment')) actions += `<button title="${esc(t('rejectPayment'))}" data-action="reject" data-id="${esc(p.id)}" class="reject"><i class="fas fa-times-circle"></i></button>`;
+  if (can('editPenalty')) actions += `<button title="${esc(t('edit'))}" data-action="edit" data-id="${esc(p.id)}"><i class="fas fa-pen"></i></button>`;
+  if (can('deletePenalty')) actions += `<button title="${esc(t('delete'))}" data-action="delete" data-id="${esc(p.id)}" class="danger"><i class="fas fa-trash"></i></button>`;
+
+  const submittedBy = p.payment_submitted_by || '—';
+
+  return `
+    <div class="penalty-card ${cardCls}">
+      ${cornerHtml}
+      <div class="penalty-card__head">
+        ${customerAvatarCardHTML(p.memberId, customerName, 54)}
+        <div class="penalty-card__main">
+          <div class="penalty-card__code">${p.loanId ? esc(String(p.loanId).slice(0,10)) : '— no loan —'}</div>
+          <div class="penalty-card__name">${esc(customerName)}</div>
+          <div class="penalty-card__meta">
+            ${p.memberId ? `<span><i class="fas fa-id-badge" style="font-size:10px;margin-right:3px;"></i>${esc(String(p.memberId).slice(0,10))}</span>` : ''}
+            ${p.createdAt ? `<span>· ${esc(fmtDate(p.createdAt))}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="penalty-card__actions">${actions}</div>
+      <div class="penalty-card__amounts">
+        <div class="penalty-card__amount-block">
+          <div class="penalty-card__amount-label">${esc(t('amount'))}</div>
+          <div class="penalty-card__amount-value penalty-card__amount-value--amount">${esc(money(p.amount))}</div>
+        </div>
+        <div class="penalty-card__amount-block">
+          <div class="penalty-card__amount-label">${esc(t('unpaidMonths'))}</div>
+          <div class="penalty-card__amount-value penalty-card__amount-value--months">${num(p.unpaidMonths)} mo</div>
+        </div>
+      </div>
+      <div class="penalty-card__badges">
+        <span class="tag ${p.status === 'paid' ? 'tag--green' : 'tag--gold'}">${esc(penaltyStatusLabel)}</span>
+        ${paymentLabel ? `<span class="tag ${paymentCls}">${esc(paymentLabel)}</span>` : ''}
+        ${autoProc ? `<span class="tag tag--auto"><i class="fas fa-robot" style="font-size:9px;"></i> ${esc(t('autoProcessed'))}</span>` : ''}
+        ${exhausted ? `<span class="tag tag--critical"><i class="fas fa-exclamation-circle" style="font-size:9px;"></i> ${esc(t('savingsExhausted'))}</span>` : ''}
+      </div>
+      <div class="penalty-card__foot">
+        <div class="penalty-card__foot-item"><i class="fas fa-user-edit"></i><span>${esc(submittedBy)}</span></div>
+        <div class="penalty-card__foot-item"><i class="fas fa-percent"></i>${((p.penaltyRate || loansPenaltyRate) * 100).toFixed(1)}%</div>
+      </div>
+    </div>`;
+}
+
+function renderTableView(pageList, start) {
+  return `
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>#</th>
+          <th>${esc(t('customer'))}</th>
+          <th>${esc(t('loanId'))}</th>
+          <th class="num">${esc(t('amount'))}</th>
+          <th class="num">${esc(t('unpaidMonths'))}</th>
+          <th>${esc(t('penaltyStatus'))}</th>
+          <th>${esc(t('paymentStatus'))}</th>
+          <th>${esc(t('submittedBy'))}</th>
+          <th>${esc(t('approvedBy'))}</th>
+          <th>${esc(t('createdDate'))}</th>
+          <th class="num">${esc(t('actions'))}</th>
+        </tr></thead>
+        <tbody>${pageList.map((p, i) => renderTableRow(p, start + i + 1)).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderTableRow(p, idx) {
+  const penaltyStatusCls = p.status === 'paid' ? 'tag--green' : 'tag--gold';
+  const penaltyStatusLabel = p.status === 'paid' ? t('paid') : t('pending');
+  let paymentCls = '', paymentLabel = '';
+  if (p.payment_status === 'pending') { paymentCls = 'tag--gold'; paymentLabel = t('paymentPendingStatus'); }
+  else if (p.payment_status === 'approved') { paymentCls = 'tag--green'; paymentLabel = t('paymentApproved'); }
+  else if (p.payment_status === 'rejected') { paymentCls = 'tag--red'; paymentLabel = t('paymentRejected'); }
+  const submittedBy = p.payment_submitted_by || '—';
+  const approvedBy = p.approvedBy || p.paidBy || '—';
+  const dateStr = fmtDate(p.createdAt);
+  const customerName = p.customerName || 'Unknown';
+  const autoProc = isAutoProcessed(p);
+  const exhausted = isExhausted(p.memberId);
+
+  let actions = '';
+  if (can('viewPenalties')) actions += `<button title="${esc(t('view'))}" data-action="view" data-id="${esc(p.id)}"><i class="fas fa-eye"></i></button>`;
+  if (p.status === 'pending' && !p.payment_status && can('payPenalty')) actions += `<button title="${esc(t('pay'))}" data-action="pay" data-id="${esc(p.id)}" class="pay"><i class="fas fa-money-bill-wave"></i></button>`;
+  if (p.payment_status === 'pending' && can('approvePayment')) actions += `<button title="${esc(t('approvePayment'))}" data-action="approve" data-id="${esc(p.id)}" class="approve"><i class="fas fa-check-circle"></i></button>`;
+  if (p.payment_status === 'pending' && can('rejectPayment')) actions += `<button title="${esc(t('rejectPayment'))}" data-action="reject" data-id="${esc(p.id)}" class="reject"><i class="fas fa-times-circle"></i></button>`;
+  if (can('editPenalty')) actions += `<button title="${esc(t('edit'))}" data-action="edit" data-id="${esc(p.id)}"><i class="fas fa-pen"></i></button>`;
+  if (can('deletePenalty')) actions += `<button title="${esc(t('delete'))}" data-action="delete" data-id="${esc(p.id)}" class="danger"><i class="fas fa-trash"></i></button>`;
+
+  return `<tr>
+    <td class="muted">${idx}</td>
+    <td>
+      <div class="cust-cell">
+        ${customerAvatarHTML(p.memberId, customerName, 40)}
+        <div>
+          <div class="name">${esc(customerName)}${autoProc ? ' <span class="tag tag--auto" style="margin-left:4px;font-size:8px;padding:2px 6px;">AUTO</span>' : ''}${exhausted ? ' <span class="tag tag--critical" style="margin-left:4px;font-size:8px;padding:2px 6px;">EXHAUSTED</span>' : ''}</div>
+          <div class="muted">${p.memberId ? esc(String(p.memberId).slice(0,10)) : '—'}</div>
+        </div>
+      </div>
+    </td>
+    <td>${p.loanId ? `<span class="code">${esc(String(p.loanId).slice(0,8))}</span>` : '<span class="muted">—</span>'}</td>
+    <td class="num" style="color:var(--danger);font-weight:800;">${esc(money(p.amount))}</td>
+    <td class="num">${num(p.unpaidMonths)}</td>
+    <td><span class="tag ${penaltyStatusCls}">${esc(penaltyStatusLabel)}</span></td>
+    <td>${paymentLabel ? `<span class="tag ${paymentCls}">${esc(paymentLabel)}</span>` : '<span class="muted">—</span>'}</td>
+    <td>${esc(submittedBy)}</td>
+    <td>${esc(approvedBy)}</td>
+    <td>${esc(dateStr)}</td>
+    <td class="num"><div class="row-actions">${actions}</div></td>
+  </tr>`;
+}
+
+function renderPagination(total, pages, start, shown) {
+  if (total <= pageSize) return `<div class="pagination"><div class="pagination__info">${esc(t('showing'))} <strong>${total}</strong> ${esc(t('penaltiesWord'))}</div></div>`;
+  const range = []; const startPage = Math.max(1, currentPage - 2); const endPage = Math.min(pages, startPage + 4);
+  for (let i = startPage; i <= endPage; i++) range.push(i);
+  return `<div class="pagination">
+    <div class="pagination__info">${esc(t('showing'))} <strong>${start+1}–${start+shown}</strong> ${esc(t('of'))} <strong>${total}</strong> ${esc(t('penaltiesWord'))}</div>
+    <div class="pagination__controls">
+      <button data-page="${currentPage-1}" ${currentPage===1?'disabled':''}><i class="fas fa-chevron-left"></i></button>
+      ${range.map(p => `<button data-page="${p}" class="${p===currentPage?'is-current':''}">${p}</button>`).join('')}
+      <button data-page="${currentPage+1}" ${currentPage===pages?'disabled':''}><i class="fas fa-chevron-right"></i></button>
+    </div></div>`;
+}
+
+let _debTimer;
+function debounce(fn, ms) { return function (...a) { clearTimeout(_debTimer); _debTimer = setTimeout(() => fn.apply(this, a), ms); }; }
+
+/* ============================================================
+   ACTION HANDLER
+   ============================================================ */
+function handleAction(action, id) {
+  if (action === 'view')    return viewPenalty(id);
+  if (action === 'pay')     return openPayModal(id);
+  if (action === 'approve') return openApproveModal(id);
+  if (action === 'reject')  return openRejectModal(id);
+  if (action === 'edit')    return openEditPenaltyModal(id);
+  if (action === 'delete')  return showDeleteModal(id);
+}
+
+/* ============================================================
+   DATA LOADING
+   ============================================================ */
+async function loadSettings() {
+  try {
+    const snap = await db.collection('settings').doc('system').get();
+    if (snap.exists) {
+      const d = snap.data();
+      loansPenaltyRate = d.loansPenaltyRate !== undefined ? num(d.loansPenaltyRate) / 100 : (num(d.penaltyRate) || 5) / 100;
+      if (d.allowPenaltyFromSavings !== undefined) allowPenaltyFromSavings = !!d.allowPenaltyFromSavings;
+      if (d.autoApprovePenaltyFromSavings !== undefined) autoApprovePenaltyFromSavings = !!d.autoApprovePenaltyFromSavings;
+      let m = DEFAULT_SESSION_MINUTES;
+      if (d.sessionTimeout != null) m = Number(d.sessionTimeout);
+      if (!isFinite(m) || m < 1) m = DEFAULT_SESSION_MINUTES;
+      if (m > 1440) m = 1440;
+      SESSION_MINUTES = Math.round(m);
+      try {
+        const s = readSession();
+        if (s) { s.minutes = SESSION_MINUTES; sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+      }catch(e){}
+    } else {
+      SESSION_MINUTES = DEFAULT_SESSION_MINUTES;
+    }
+  } catch (e) {
+    console.warn('settings', e.message);
+    if (SESSION_MINUTES == null) SESSION_MINUTES = DEFAULT_SESSION_MINUTES;
+  }
+}
+
+async function loadCustomers() {
+  try {
+    const snap = await db.collection('customers').get();
+    customersMap = {};
+    snap.forEach(doc => {
+      const d = doc.data();
+      const name = d.fullName || d.name
+        || [d.firstNameEn, d.middleNameEn, d.lastNameEn].filter(Boolean).join(' ').trim()
+        || [d.firstNameAm, d.lastNameAm].filter(Boolean).join(' ').trim()
+        || [d.firstName, d.lastName].filter(Boolean).join(' ').trim()
+        || 'Unknown';
+      const photoURL = d.photoURL || d.photo || d.avatar || d.image || '';
+      const rec = { name, photoURL, data: d };
+
+      customersMap[doc.id] = rec;
+      if (d.memberNumber)  customersMap[d.memberNumber]  = rec;
+      if (d.memberId)      customersMap[d.memberId]      = rec;
+      if (d.customerId)    customersMap[d.customerId]    = rec;
+      if (d.customerCode)  customersMap[d.customerCode]  = rec;
+      if (d.email)         customersMap[d.email]         = rec;
+      if (d.phone)         customersMap[d.phone]         = rec;
+      if (name && name !== 'Unknown') customersMap[name] = rec;
+    });
+  } catch (e) { console.warn('customers', e.message); }
+}
+
+function getCustomerRecord(memberId) {
+  if (!memberId) return null;
+  const id = extractIdFromAny(memberId);
+  return (id && customersMap[id]) || customersMap[memberId] || null;
+}
+function extractIdFromAny(val) {
+  if (!val) return null;
+  if (typeof val === 'string') return val.includes('/') ? val.split('/').pop() : val;
+  if (typeof val === 'object') {
+    if (val.id) return val.id;
+    if (val._key) return val._key;
+    if (val.path) return val.path.split('/').pop();
+  }
+  return null;
+}
+function getCustomerName(memberId) {
+  const id = extractIdFromAny(memberId);
+  if (id && customersMap[id]) return customersMap[id].name || 'Unknown';
+  if (id) return String(id).length > 12 ? String(id).substring(0,10) + '…' : id;
+  return 'Unknown';
+}
+
+async function loadPenalties() {
+  try {
+    const snap = await db.collection('transactions').where('type', '==', 'penalty').get();
+    allPenalties = [];
+    snap.forEach(doc => {
+      const d = doc.data();
+      const memberId = d.memberId || d.customerId;
+      allPenalties.push({ id: doc.id, ...d, customerName: getCustomerName(memberId), memberId });
+    });
+    allPenalties.sort((a, b) => (toDateSafe(b.createdAt)?.getTime()||0) - (toDateSafe(a.createdAt)?.getTime()||0));
+
+    // ⚡ Auto-process 2nd+ month overdue penalties from savings
+    await autoProcessSecondMonthPenalties();
+
+    scheduleRefresh();
+  } catch (e) {
+    console.error(e);
+    toast('Error loading penalties: ' + e.message, 'error');
+    scheduleRefresh();
+  }
+}
+
+/* ============================================================
+   AUTO-PROCESS 2ND+ MONTH OVERDUE PENALTIES FROM SAVINGS
+   ------------------------------------------------------------
+   Logic:
+   1. Group all penalties by customerId + loanId
+   2. Sort each group by createdAt (ascending)
+   3. For every penalty from index 1 onwards (i.e. 2nd, 3rd, ... overdue):
+      - If status still pending & no payment_status:
+        - Read customer's net available savings
+        - If balance >= amount → DEDUCT from savings & AUTO-APPROVE
+        - After deduction, if new balance ≈ 0 → flag as "savings_exhausted"
+        - If balance < amount → flag as "insufficient" (cannot auto-process)
+   4. Populate autoProcessResult and exhaustedMembers set
+   ============================================================ */
+async function autoProcessSecondMonthPenalties() {
+  autoProcessResult = { processed: 0, flagged: [], processedIds: [] };
+  exhaustedMembers = new Set();
+  autoProcessedMembers = new Set();
+
+  if (!allowPenaltyFromSavings) return autoProcessResult;
+
+  // Group pending unpaid penalties by customer+loan
+  const byKey = {};
+  for (const p of allPenalties) {
+    if (p.status === 'paid' || p.payment_status) continue;
+    if (p.auto_processed) continue; // already processed
+    const memberId = extractIdFromAny(p.memberId) || p.memberId || '';
+    if (!memberId) continue;
+    const key = `${memberId}__${p.loanId || 'none'}`;
+    if (!byKey[key]) byKey[key] = [];
+    byKey[key].push(p);
+  }
+
+  // For each group with 2+ penalties, process all except the first (index >= 1)
+  for (const [key, penalties] of Object.entries(byKey)) {
+    penalties.sort((a, b) => (toDateSafe(a.createdAt)?.getTime() || 0) - (toDateSafe(b.createdAt)?.getTime() || 0));
+    if (penalties.length < 2) continue;
+
+    for (let i = 1; i < penalties.length; i++) {
+      const p = penalties[i];
+      if (p.status === 'paid' || p.payment_status || p.auto_processed) continue;
+
+      const amount = num(p.amount);
+      if (amount <= 0) continue;
+
+      try {
+        const balanceBefore = await getCustomerAvailableSavings(p.memberId);
+
+        if (balanceBefore >= amount) {
+          // ── Auto-deduct + auto-approve ──
+          const now = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('transactions').doc(p.id).update({
+            status: 'paid',
+            payment_status: 'approved',
+            payment_method: 'savings',
+            paidFrom: 'savings',
+            paymentSource: 'savings',
+            payment_note: `Auto-paid from savings — 2nd+ month overdue (month ${i + 1} in group)`,
+            paidBy: 'SYSTEM (Auto)',
+            paidAt: now,
+            approvedBy: 'SYSTEM (Auto)',
+            approvedAt: now,
+            payment_submitted_by: 'SYSTEM (Auto)',
+            payment_submitted_at: now,
+            auto_processed: true,
+            auto_processed_at: now,
+            auto_processed_reason: 'second_month_overdue'
+          });
+
+          await db.collection('audit').add({
+            action: 'auto_penalty_from_savings',
+            collection: 'transactions',
+            documentId: p.id,
+            details: `Penalty auto-paid from savings (2nd+ month overdue). Balance before: ${balanceBefore}, amount: ${amount}`,
+            timestamp: now,
+            userEmail: 'system',
+            userRole: 'system',
+            userName: 'Auto-Processor'
+          });
+
+          // In-place update so allPenalties reflects the new state
+          p.status = 'paid';
+          p.payment_status = 'approved';
+          p.payment_method = 'savings';
+          p.paidFrom = 'savings';
+          p.paymentSource = 'savings';
+          p.payment_note = `Auto-paid from savings — 2nd+ month overdue (month ${i + 1} in group)`;
+          p.paidBy = 'SYSTEM (Auto)';
+          p.approvedBy = 'SYSTEM (Auto)';
+          p.payment_submitted_by = 'SYSTEM (Auto)';
+          p.auto_processed = true;
+
+          autoProcessResult.processed++;
+          autoProcessResult.processedIds.push(p.id);
+          autoProcessedMembers.add(extractIdFromAny(p.memberId) || p.memberId);
+
+          // Check savings exhausted (re-read so we catch concurrent penalties)
+          const balanceAfter = await getCustomerAvailableSavings(p.memberId);
+          if (balanceAfter <= 0.01) {
+            const id = extractIdFromAny(p.memberId) || p.memberId;
+            if (!exhaustedMembers.has(id)) {
+              exhaustedMembers.add(id);
+              autoProcessResult.flagged.push({
+                memberId: p.memberId,
+                customerName: p.customerName || getCustomerName(p.memberId),
+                reason: 'savings_exhausted',
+                newBalance: balanceAfter
+              });
+            }
+          }
+        } else {
+          // ── Insufficient savings — flag with warning ──
+          autoProcessResult.flagged.push({
+            memberId: p.memberId,
+            customerName: p.customerName || getCustomerName(p.memberId),
+            reason: 'insufficient',
+            amount,
+            balance: balanceBefore
+          });
+        }
+      } catch (err) {
+        console.warn('[auto-process] failed for', p.id, err);
+      }
+    }
+  }
+
+  return autoProcessResult;
+}
+
+function applySearch() {
+  currentPage = 1;
+  renderContent();
+}
+
+async function refreshPage() {
+  if (!can('refreshData')) { toast(t('unauthorized'), 'error'); return; }
+  try {
+    await Promise.all([loadCustomers(), loadSettings()]);
+    await loadPenalties();
+    toast('Refreshed successfully.', 'success');
+  } catch (e) { toast('Error refreshing: ' + e.message, 'error'); }
+}
+
+async function testConnection() {
+  if (!can('testConnection')) { toast(t('unauthorized'), 'error'); return; }
+  try {
+    await db.collection('customers').limit(1).get();
+    toast(t('connectionSuccess'), 'success');
+  } catch (e) { toast(t('connectionFailed') + e.message, 'error'); }
+}
+
+/* ============================================================
+   NET SAVINGS
+   ============================================================ */
+async function getCustomerSavingsBreakdown(customerId) {
+  const ZERO = { gross:0, dividends:0, withdrawals:0, leavings:0, penaltiesFromSavings:0, net:0 };
+  try {
+    const id = extractIdFromAny(customerId) || customerId;
+    if (!id) return ZERO;
+
+    const SAVINGS_TYPES = ['savings','saving','deposit','deposits','individual_savings','individual_deposit','savings_deposit','member_savings','member_deposit'];
+    const DIVIDEND_TYPES = ['profit_share','profit_distribution','interest_income','interest_paid','share_profit','annual_dividend','dividend_payment'];
+    const WITHDRAWAL_TYPES = ['withdrawal','withdrawals','withdraw','individual_withdrawal','individual_withdrawals','savings_withdrawal','savings_withdrawals','savings_withdraw','member_withdrawal','member_withdrawals','account_withdrawal'];
+    const LEAVING_TYPES = ['leaving','customer_leaving','member_leaving','customer_leavings','member_leavings','exit','member_exit','customer_exit','savings_closure','clear_savings','withdraw_all','close_account','account_closure','refund','savings_refund','refund_savings','final_settlement','settlement'];
+    const PENALTY_TYPES = ['penalty','penalties','loan_penalty','penalty_payment'];
+
+    const SAVINGS_PAY_SOURCES = ['savings','saving','from_savings','savings_account','member_savings','sacco_savings','from_saving','account'];
+    const GOOD_STATUSES = ['approved','paid','done','completed'];
+
+    const [byCustId, byMemberId] = await Promise.all([
+      db.collection('transactions').where('customerId','==',id).get(),
+      db.collection('transactions').where('memberId','==',id).get()
+    ]);
+
+    const seen = new Set();
+    const txList = [];
+    const push = (doc) => { if (seen.has(doc.id)) return; seen.add(doc.id); txList.push({ id: doc.id, ...doc.data() }); };
+    byCustId.forEach(push);
+    byMemberId.forEach(push);
+
+    let gross = 0, dividends = 0, withdrawals = 0, leavings = 0, penaltiesFromSavings = 0;
+
+    txList.forEach(tx => {
+      const ty  = String(tx.type   || '').toLowerCase().trim();
+      const st  = String(tx.status || '').toLowerCase().trim();
+      const amt = num(tx.amount);
+      if (amt <= 0) return;
+
+      const rawSrc = tx.paymentMethod || tx.paymentSource || tx.paidFrom || tx.source || tx.fundingSource || tx.method || tx.paymentType || '';
+      const src = String(rawSrc).toLowerCase().trim();
+      const paidFromSavings = src ? SAVINGS_PAY_SOURCES.includes(src) : true;
+
+      if (SAVINGS_TYPES.includes(ty))    { if (st === '' || GOOD_STATUSES.includes(st)) gross += amt; return; }
+      if (DIVIDEND_TYPES.includes(ty))   { if (st === '' || GOOD_STATUSES.includes(st)) dividends += amt; return; }
+      if (WITHDRAWAL_TYPES.includes(ty)) { if (GOOD_STATUSES.includes(st)) withdrawals += amt; return; }
+      if (LEAVING_TYPES.includes(ty))    { if (GOOD_STATUSES.includes(st)) leavings += amt; return; }
+      if (PENALTY_TYPES.includes(ty))    { if (GOOD_STATUSES.includes(st) && paidFromSavings) penaltiesFromSavings += amt; return; }
+    });
+
+    const net = gross + dividends - withdrawals - leavings - penaltiesFromSavings;
+    const r2 = (v) => Math.round(v * 100) / 100;
+
+    return {
+      gross: r2(gross), dividends: r2(dividends), withdrawals: r2(withdrawals),
+      leavings: r2(leavings), penaltiesFromSavings: r2(penaltiesFromSavings),
+      net: r2(Math.max(0, net))
+    };
+  } catch (e) {
+    console.error('getCustomerSavingsBreakdown error:', e);
+    return ZERO;
+  }
+}
+
+async function getCustomerAvailableSavings(customerId) {
+  const b = await getCustomerSavingsBreakdown(customerId);
+  return b.net;
+}
+
+/* ============================================================
+   MODAL HELPERS
+   ============================================================ */
+function openModal(id) { const el = document.getElementById(id); el?.classList.remove('hidden'); }
+function closeModal(id) { const el = document.getElementById(id); el?.classList.add('hidden'); }
+document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.add('hidden'); }));
+
+/* ============================================================
+   VIEW MODAL
+   ============================================================ */
+function viewPenalty(id) {
+  if (!can('viewPenalties')) { toast(t('unauthorized'), 'error'); return; }
+  const p = allPenalties.find(x => x.id === id);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+
+  const c = getCustomerRecord(p.memberId);
+  const custPhoto = (c && c.photoURL) || '';
+  const custName  = (c && c.name) || p.customerName || 'Unknown';
+  const custCode  = (c && (c.data?.customerId || c.data?.memberNumber || c.data?.customerCode)) || '';
+  const custPhone = (c && (c.data?.phone || '')) || '';
+
+  const penaltyStatusLabel = p.status === 'paid' ? t('paid') : t('pending');
+  const penaltyStatusCls   = p.status === 'paid' ? 'tag--green' : 'tag--gold';
+  let payStatus = '', payCls = '';
+  if (p.payment_status === 'pending')      { payStatus = t('paymentPendingStatus'); payCls = 'tag--gold'; }
+  else if (p.payment_status === 'approved'){ payStatus = t('paymentApproved');      payCls = 'tag--green'; }
+  else if (p.payment_status === 'rejected'){ payStatus = t('paymentRejected');      payCls = 'tag--red'; }
+  const methodLabel = p.payment_method === 'savings' ? '💾 ' + t('payFromSavings') : (p.payment_method || '—');
+
+  const autoBanner = isAutoProcessed(p) ? `
+    <div style="padding:10px 14px;background:linear-gradient(135deg,#eaf3fc,#fff);border:1px solid #bdd7f2;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+      <i class="fas fa-robot" style="color:#0b5cab;font-size:16px;"></i>
+      <div style="font-size:12.5px;color:#0b5cab;font-weight:700;">
+        ${esc(t('autoProcessedBanner'))} — 2nd+ month overdue penalty automatically deducted from savings & approved.
+      </div>
+    </div>` : '';
+
+  const exhaustedBanner = isExhausted(p.memberId) ? `
+    <div style="padding:10px 14px;background:#fef2f2;border:2px solid #dc2626;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+      <i class="fas fa-exclamation-circle" style="color:#dc2626;font-size:16px;"></i>
+      <div style="font-size:12.5px;color:#7f1d1d;font-weight:800;">
+        🚨 ${esc(t('savingsExhaustedBanner'))} — ${esc(t('netSavings'))}: ETB 0.00
+      </div>
+    </div>` : '';
+
+  const previewHtml = `
+    <div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,#fef3f2,#fff);border:1px solid #fecdca;border-radius:14px;margin-bottom:14px;">
+      <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;">
+        ${custPhoto ? `<img src="${esc(custPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(custName))}';">` : esc(initials(custName))}
+      </div>
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:17px;font-weight:800;color:var(--text);">${esc(custName)}</div>
+        ${custCode ? `<div style="font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;margin-top:3px;">${esc(custCode)}</div>` : ''}
+        ${custPhone ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;"><i class="fas fa-phone" style="font-size:10px;margin-right:4px;"></i>${esc(custPhone)}</div>` : ''}
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em;">${esc(t('amount'))}</div>
+        <div style="font-size:20px;font-weight:800;font-family:ui-monospace,monospace;color:var(--danger);">${esc(money(p.amount))}</div>
+        <div style="margin-top:6px;"><span class="tag ${penaltyStatusCls}">${esc(penaltyStatusLabel)}</span></div>
+      </div>
+    </div>
+    ${autoBanner}
+    ${exhaustedBanner}`;
+
+  document.getElementById('viewPenaltyContent').innerHTML = previewHtml + `
+    <div class="review">
+      <div class="review__row"><span class="review__k">Penalty ID</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(p.id.slice(0,12))}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('customer'))}</span><span class="review__v">${esc(custName)}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('loanId'))}</span><span class="review__v" style="font-family:ui-monospace,monospace">${p.loanId ? esc(String(p.loanId).slice(0,10)) : '—'}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('amount'))}</span><span class="review__v" style="color:var(--danger);font-weight:800">${esc(money(p.amount))}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('unpaidMonths'))}</span><span class="review__v">${num(p.unpaidMonths)}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('monthlyPayment'))}</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(money(p.monthlyPayment))}</span></div>
+      <div class="review__row"><span class="review__k">Penalty Rate</span><span class="review__v">${((p.penaltyRate || loansPenaltyRate) * 100).toFixed(1)}%</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('penaltyStatus'))}</span><span class="review__v"><span class="tag ${penaltyStatusCls}">${esc(penaltyStatusLabel)}</span></span></div>
+      ${payStatus ? `<div class="review__row"><span class="review__k">${esc(t('paymentStatus'))}</span><span class="review__v"><span class="tag ${payCls}">${esc(payStatus)}</span></span></div>` : ''}
+      <div class="review__row"><span class="review__k">${esc(t('submittedBy'))}</span><span class="review__v">${esc(p.payment_submitted_by || '—')}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('approvedBy'))}</span><span class="review__v">${esc(p.approvedBy || p.paidBy || '—')}</span></div>
+      <div class="review__row"><span class="review__k">${esc(t('createdDate'))}</span><span class="review__v">${esc(fmtDateTime(p.createdAt))}</span></div>
+      ${p.description ? `<div class="review__row"><span class="review__k">${esc(t('description'))}</span><span class="review__v">${esc(p.description)}</span></div>` : ''}
+      ${p.payment_method ? `<div class="review__row"><span class="review__k">Payment Method</span><span class="review__v">${esc(methodLabel)}</span></div>` : ''}
+      ${p.ttNumber ? `<div class="review__row"><span class="review__k">TT Number</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(p.ttNumber)}</span></div>` : ''}
+      ${p.transferDate ? `<div class="review__row"><span class="review__k">Transfer Date</span><span class="review__v">${esc(fmtDate(p.transferDate))}</span></div>` : ''}
+      ${p.bankName ? `<div class="review__row"><span class="review__k">Bank / Provider</span><span class="review__v">${esc(p.bankName)}</span></div>` : ''}
+      ${p.paidAt ? `<div class="review__row"><span class="review__k">${esc(t('paidAt'))}</span><span class="review__v">${esc(fmtDateTime(p.paidAt))}</span></div>` : ''}
+      ${p.payment_note ? `<div class="review__row"><span class="review__k">${esc(t('paymentNote'))}</span><span class="review__v">${esc(p.payment_note)}</span></div>` : ''}
+      ${p.rejection_reason ? `<div class="review__row"><span class="review__k">${esc(t('rejectReason'))}</span><span class="review__v" style="color:var(--danger);font-weight:700">${esc(p.rejection_reason)}</span></div>` : ''}
+    </div>`;
+
+  openModal('viewPenaltyModal');
+}
+
+/* ============================================================
+   PAY MODAL — 3-step wizard
+   ============================================================ */
+function buildPaymentMethodOptions() {
+  const select = document.getElementById('paymentMethod');
+  if (!select) return;
+  const cur = select.value;
+  select.innerHTML = '';
+  if (can('payPenalty') && ['super_admin','admin','manager'].includes(currentUserRole)) {
+    const o = document.createElement('option'); o.value = 'cash'; o.textContent = t('cash'); select.appendChild(o);
+  }
+  const o1 = document.createElement('option'); o1.value = 'bank'; o1.textContent = t('bankTransfer'); select.appendChild(o1);
+  const o2 = document.createElement('option'); o2.value = 'mobile'; o2.textContent = t('mobileMoney'); select.appendChild(o2);
+  if (allowPenaltyFromSavings) {
+    const o3 = document.createElement('option'); o3.value = 'savings'; o3.textContent = '💾 ' + t('payFromSavings'); select.appendChild(o3);
+  }
+  if ([...select.options].some(o => o.value === cur)) select.value = cur;
+  else select.value = ['super_admin','admin','manager'].includes(currentUserRole) ? 'cash' : 'bank';
+  toggleConditionalFields();
+}
+function toggleConditionalFields() {
+  const method = document.getElementById('paymentMethod')?.value;
+  const cond = document.getElementById('conditionalFields');
+  const savingsInfo = document.getElementById('savingsBalanceInfo');
+  if (!cond) return;
+  if (method === 'cash' || method === 'savings') cond.style.display = 'none';
+  else { cond.style.display = 'block'; populateBankDropdown(method); handleBankOtherToggle(); }
+  if (savingsInfo) {
+    if (method === 'savings') savingsInfo.classList.remove('hidden');
+    else { savingsInfo.classList.add('hidden'); savingsInfo.innerHTML = ''; }
+  }
+}
+
+async function refreshSavingsBalance() {
+  const method = document.getElementById('paymentMethod').value;
+  const info   = document.getElementById('savingsBalanceInfo');
+  if (!info || method !== 'savings') return;
+
+  const p = allPenalties.find(x => x.id === pendingPayId);
+  if (!p) return;
+
+  info.classList.remove('hidden');
+  info.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Loading…`;
+
+  try {
+    const b = await getCustomerSavingsBreakdown(p.memberId);
+    const need = num(p.amount);
+    const ok = b.net >= need;
+    const exhausted = b.net <= 0.01;
+
+    info.className = 'alert ' + (ok ? 'alert--success' : (exhausted ? 'alert--error' : 'alert--error'));
+    if (exhausted) {
+      info.style.borderWidth = '2px';
+      info.style.borderColor = '#dc2626';
+      info.style.boxShadow = '0 0 0 3px rgba(220,38,38,.15)';
+    } else {
+      info.style.borderWidth = '';
+      info.style.borderColor = '';
+      info.style.boxShadow = '';
+    }
+    info.innerHTML = `
+      <i class="fas fa-piggy-bank"></i>
+      <div style="width:100%;">
+        <div style="font-weight:800;margin-bottom:6px;">${esc(t('savingsAvailable'))}${exhausted ? ` <span class="tag tag--critical" style="font-size:8.5px;margin-left:6px;">${esc(t('savingsExhausted'))}</span>` : ''}</div>
+        <table class="sav-breakdown">
+          <tr><td class="lbl pos">+ ${esc(t('grossSavings'))}</td><td class="amt pos">${fmtNum2(b.gross)}</td></tr>
+          <tr><td class="lbl neg">− ${esc(t('individualWithdrawals'))}</td><td class="amt neg">${fmtNum2(b.withdrawals)}</td></tr>
+          <tr><td class="lbl neg">− ${esc(t('customerLeavings'))}</td><td class="amt neg">${fmtNum2(b.leavings)}</td></tr>
+          <tr><td class="lbl neg">− ${esc(t('penaltiesFromSavings'))}</td><td class="amt neg">${fmtNum2(b.penaltiesFromSavings)}</td></tr>
+          <tr class="total"><td class="lbl">= ${esc(t('netSavings'))}</td><td class="amt" style="color:${exhausted ? '#dc2626' : 'inherit'};">${fmtNum2(b.net)}</td></tr>
+        </table>
+        <div style="margin-top:8px;font-weight:800;color:${ok ? '#067647' : '#b42318'};">
+          ${ok ? '✓ ' + esc(t('savingsSufficient')) : (exhausted ? '🚨 ' + esc(t('savingsExhaustedBanner')) : '⚠ ' + esc(t('savingsInsufficient')))}
+          ${!ok ? `<span style="font-weight:600;"> · ${esc(t('required'))}: ${fmtNum2(need)}</span>` : ''}
+        </div>
+      </div>`;
+  } catch (e) {
+    info.className = 'alert alert--error';
+    info.innerHTML = `<i class="fas fa-exclamation-circle"></i><div>Error loading savings</div>`;
+  }
+}
+
+function showPayWizStep(n) {
+  payWizStep = Math.max(0, Math.min(PAY_WIZ_STEPS - 1, n));
+  document.querySelectorAll('#payPenaltyModal .wiz-step').forEach((el, i) => {
+    el.classList.toggle('is-on', i === payWizStep);
+  });
+  document.querySelectorAll('#payWizSteps .step').forEach((el, i) => {
+    el.classList.toggle('is-active', i === payWizStep);
+    el.classList.toggle('is-done', i < payWizStep);
+    const numEl = el.querySelector('.step__num');
+    if (numEl) numEl.textContent = i < payWizStep ? '✓' : (i + 1);
+  });
+  const prev = document.getElementById('payWizPrev');
+  const next = document.getElementById('payWizNext');
+  const submit = document.getElementById('payWizSubmit');
+  prev.disabled = payWizStep === 0;
+  if (payWizStep === PAY_WIZ_STEPS - 1) {
+    next.classList.add('hidden');
+    submit.classList.remove('hidden');
+    renderPayReview();
+  } else {
+    next.classList.remove('hidden');
+    submit.classList.add('hidden');
+  }
+}
+
+function renderPayReview() {
+  const p = allPenalties.find(x => x.id === pendingPayId);
+  if (!p) return;
+  const method = document.getElementById('paymentMethod').value;
+  const methodLabel = method === 'cash' ? t('cash')
+                    : method === 'bank' ? t('bankTransfer')
+                    : method === 'mobile' ? t('mobileMoney')
+                    : method === 'savings' ? '💾 ' + t('payFromSavings')
+                    : method;
+  const showBank = method === 'bank' || method === 'mobile';
+  const bank = showBank ? getFinalBankName() : '';
+  const tt = showBank ? document.getElementById('ttNumber').value.trim() : '';
+  const td = showBank ? document.getElementById('transferDate').value : '';
+  const note = document.getElementById('payNote').value.trim();
+
+  document.getElementById('payReviewContent').innerHTML = `
+    <div class="review">
+      <div class="review__row"><span class="review__k">Customer</span><span class="review__v">${esc(p.customerName || 'Unknown')}</span></div>
+      <div class="review__row"><span class="review__k">Loan ID</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(p.loanId ? String(p.loanId).slice(0,10) : '—')}</span></div>
+      <div class="review__row"><span class="review__k">Amount</span><span class="review__v" style="color:var(--danger);font-weight:800">${esc(money(p.amount))}</span></div>
+      <div class="review__row"><span class="review__k">Unpaid Months</span><span class="review__v">${num(p.unpaidMonths)}</span></div>
+      <div class="review__row"><span class="review__k">Payment Method</span><span class="review__v">${esc(methodLabel)}</span></div>
+      ${bank ? `<div class="review__row"><span class="review__k">Bank / Provider</span><span class="review__v">${esc(bank)}</span></div>` : ''}
+      ${tt ? `<div class="review__row"><span class="review__k">TT Number</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(tt)}</span></div>` : ''}
+      ${td ? `<div class="review__row"><span class="review__k">Transfer Date</span><span class="review__v">${esc(fmtDate(td))}</span></div>` : ''}
+      <div class="review__row"><span class="review__k">Submitted By</span><span class="review__v">${esc(currentUserDisplayName || 'Admin')}</span></div>
+      ${note ? `<div class="review__row"><span class="review__k">Note</span><span class="review__v">${esc(note)}</span></div>` : ''}
+    </div>`;
+}
+
+async function validatePayStep(step) {
+  if (step === 0) return true;
+  if (step === 1) {
+    const method = document.getElementById('paymentMethod').value;
+    if (!method) { toast('Please select a payment method.', 'warning'); return false; }
+    if (method === 'savings') {
+      const p = allPenalties.find(x => x.id === pendingPayId);
+      if (!p) return false;
+      const bal = await getCustomerAvailableSavings(p.memberId);
+      if (bal < num(p.amount)) {
+        toast(`❌ ${t('insufficientSavings')}. Available: ${money(bal)}, Required: ${money(p.amount)}`, 'error');
+        return false;
+      }
+      return true;
+    }
+    if (method !== 'cash') {
+      const tt = document.getElementById('ttNumber').value.trim();
+      const td = document.getElementById('transferDate').value;
+      const bank = getFinalBankName();
+      if (!tt)   { toast('TT number is required.', 'warning'); return false; }
+      if (!td)   { toast('Transfer date is required.', 'warning'); return false; }
+      if (!bank) { toast('Please select a bank or provider.', 'warning'); return false; }
+
+      const p = allPenalties.find(x => x.id === pendingPayId);
+      if (p) {
+        const dup = await checkDuplicateTT(p.memberId, tt, td, pendingPayId);
+        if (dup) {
+          document.getElementById('duplicateWarning').classList.remove('hidden');
+          toast(t('duplicateError'), 'error');
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+  return true;
+}
+
+function openPayModal(id) {
+  if (!can('payPenalty')) { toast(t('unauthorized'), 'error'); return; }
+  const user = auth.currentUser;
+  if (!user) { toast('Please sign in to pay penalties.', 'warning'); return; }
+  const p = allPenalties.find(x => x.id === id);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+  if (p.status === 'paid') { toast('This penalty is already paid.', 'warning'); return; }
+  if (p.payment_status) { toast('A payment has already been submitted for this penalty.', 'warning'); return; }
+
+  pendingPayId = id;
+
+  const c = getCustomerRecord(p.memberId);
+  const custPhoto = (c && c.photoURL) || '';
+  const custName  = (c && c.name) || p.customerName || 'Unknown';
+  const custCode  = (c && (c.data?.customerId || c.data?.memberNumber)) || '';
+  const custPhone = (c && c.data?.phone) || '';
+
+  const avEl = document.getElementById('payCustAvatar');
+  if (avEl) {
+    avEl.innerHTML = custPhoto
+      ? `<img src="${esc(custPhoto)}" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(custName))}';">`
+      : esc(initials(custName));
+  }
+  document.getElementById('payCustName').textContent = custName;
+  document.getElementById('payCustMeta').innerHTML =
+    [custCode && `<span style="font-family:ui-monospace,monospace;">${esc(custCode)}</span>`,
+     custPhone && `<span><i class="fas fa-phone" style="font-size:9px;margin-right:3px;"></i>${esc(custPhone)}</span>`]
+    .filter(Boolean).join(' · ') || '&nbsp;';
+  document.getElementById('payCustAmount').textContent = money(p.amount);
+
+  document.getElementById('payPenaltyId').value = id;
+  document.getElementById('payAmountDisplay').textContent = money(p.amount);
+  document.getElementById('payMemberName').value = p.customerName || 'Unknown';
+  document.getElementById('payLoanId').value = p.loanId ? String(p.loanId).slice(0,8) : '—';
+  document.getElementById('payUnpaidMonths').value = p.unpaidMonths || 0;
+  document.getElementById('recordedBy').value = currentUserDisplayName || 'Admin';
+  document.getElementById('ttNumber').value = '';
+  document.getElementById('transferDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('bankName').innerHTML = '<option value="">-- Select Bank / Provider --</option>';
+  document.getElementById('bankNameOther').value = '';
+  document.getElementById('bankNameOther').style.display = 'none';
+  document.getElementById('bankOtherHint').style.display = 'none';
+  document.getElementById('payNote').value = '';
+  document.getElementById('duplicateWarning').classList.add('hidden');
+
+  buildPaymentMethodOptions();
+  const isAdminManager = ['super_admin','admin','manager'].includes(currentUserRole);
+  document.getElementById('paymentMethod').value = isAdminManager ? 'cash' : 'bank';
+  toggleConditionalFields();
+
+  showPayWizStep(0);
+  openModal('payPenaltyModal');
+}
+
+document.getElementById('payWizNext')?.addEventListener('click', async () => {
+  const ok = await validatePayStep(payWizStep);
+  if (!ok) return;
+  showPayWizStep(payWizStep + 1);
+});
+document.getElementById('payWizPrev')?.addEventListener('click', () => {
+  if (payWizStep > 0) showPayWizStep(payWizStep - 1);
+});
+document.getElementById('payWizSubmit')?.addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const sp = btn.querySelector('.spinner-sm');
+  const lbl = btn.querySelector('.btn-label');
+  btn.disabled = true;
+  sp.classList.remove('hidden');
+  lbl.style.opacity = '.6';
+  try {
+    await confirmPayPenalty();
+  } finally {
+    btn.disabled = false;
+    sp.classList.add('hidden');
+    lbl.style.opacity = '1';
+  }
+});
+document.querySelectorAll('[data-close-modal="payPenaltyModal"]').forEach(b => {
+  b.addEventListener('click', () => { payWizStep = 0; });
+});
+
+async function confirmPayPenalty() {
+  if (!can('payPenalty')) { toast(t('unauthorized'), 'error'); return; }
+  if (!pendingPayId) { toast('No penalty selected.', 'error'); return; }
+  const p = allPenalties.find(x => x.id === pendingPayId);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+  if (p.status === 'paid' || p.payment_status) { toast('This penalty already has a payment.', 'warning'); return; }
+  const method = document.getElementById('paymentMethod').value;
+  const note = document.getElementById('payNote').value.trim();
+  if (!method) { toast('Please select a payment method.', 'warning'); return; }
+
+  if (method === 'savings') {
+    const need = num(p.amount);
+    const bal = await getCustomerAvailableSavings(p.memberId);
+    if (bal < need) { toast(`❌ ${t('insufficientSavings')}. Available: ${money(bal)}, Required: ${money(need)}`, 'error'); return; }
+    try {
+      const user = auth.currentUser;
+      const submittedBy = user?.displayName || user?.email || currentUserDisplayName || 'System';
+      const now = firebase.firestore.FieldValue.serverTimestamp();
+      if (autoApprovePenaltyFromSavings) {
+        await db.collection('transactions').doc(pendingPayId).update({
+          status:'paid', payment_status:'approved', payment_method:'savings',
+          paidFrom:'savings', paymentSource:'savings',
+          payment_note: note || 'Paid automatically from customer savings',
+          paidBy: submittedBy, paidAt: now, approvedBy: submittedBy, approvedAt: now,
+          payment_submitted_by: submittedBy, payment_submitted_at: now
+        });
+        await db.collection('audit').add({ action:'payment_from_savings', collection:'transactions', documentId: pendingPayId, details:`Penalty paid automatically from savings by ${submittedBy}`, timestamp: now, userEmail: user?.email || 'system', userName: submittedBy });
+        toast('✅ ' + t('savingsPaidAuto'), 'success');
+      } else {
+        await db.collection('transactions').doc(pendingPayId).update({ payment_status:'pending', payment_method:'savings', paidFrom:'savings', paymentSource:'savings', payment_note: note || 'Requested to pay from savings', payment_submitted_by: submittedBy, payment_submitted_at: now });
+        await db.collection('audit').add({ action:'payment_submitted', collection:'transactions', documentId: pendingPayId, details:`Penalty payment from savings submitted by ${submittedBy}`, timestamp: now, userEmail: user?.email || 'system', userName: submittedBy });
+        toast('✅ ' + t('savingsPaidPending'), 'success');
+      }
+      closeModal('payPenaltyModal'); await loadPenalties();
+    } catch (e) { toast('Error processing savings payment: ' + e.message, 'error'); }
+    return;
+  }
+
+  const ttNumber = document.getElementById('ttNumber').value.trim();
+  const transferDate = document.getElementById('transferDate').value;
+  const bankName = getFinalBankName();
+  if (method !== 'cash') {
+    if (!ttNumber) { toast('TT number is required.', 'warning'); return; }
+    if (!transferDate) { toast('Transfer date is required.', 'warning'); return; }
+    if (!bankName) { toast('Please select a bank or provider.', 'warning'); return; }
+    const dup = await checkDuplicateTT(p.memberId, ttNumber, transferDate, pendingPayId);
+    if (dup) { toast(t('duplicateError'), 'error'); document.getElementById('duplicateWarning').classList.remove('hidden'); return; }
+  }
+  try {
+    const user = auth.currentUser;
+    const submittedBy = user?.displayName || user?.email || currentUserDisplayName || 'System';
+    await db.collection('transactions').doc(pendingPayId).update({
+      payment_status:'pending', payment_method: method,
+      ttNumber: method !== 'cash' ? ttNumber : '',
+      transferDate: method !== 'cash' ? new Date(transferDate) : null,
+      bankName: method !== 'cash' ? bankName : '',
+      payment_note: note || '',
+      payment_submitted_by: submittedBy,
+      payment_submitted_at: firebase.firestore.FieldValue.serverTimestamp(),
+      status:'pending'
+    });
+    await db.collection('audit').add({ action:'payment_submitted', collection:'transactions', documentId: pendingPayId, details:`Penalty payment submitted by ${submittedBy} via ${method}`, timestamp: firebase.firestore.FieldValue.serverTimestamp(), userEmail: user?.email || 'system', userName: submittedBy });
+    toast('✅ Penalty payment submitted successfully! Awaiting approval.', 'success');
+    closeModal('payPenaltyModal'); await loadPenalties();
+  } catch (e) { toast('Error submitting payment: ' + e.message, 'error'); }
+}
+
+async function checkDuplicateTT(customerId, ttNumber, transferDate, excludeId = null) {
+  try {
+    if (!customerId || !ttNumber || !transferDate) return false;
+    const parts = transferDate.split('-').map(Number);
+    const start = new Date(Date.UTC(parts[0], parts[1]-1, parts[2], 0, 0, 0));
+    const end = new Date(Date.UTC(parts[0], parts[1]-1, parts[2], 23, 59, 59, 999));
+    const snap = await db.collection('transactions').where('customerId','==',customerId).where('ttNumber','==',ttNumber).where('transferDate','>=',start).where('transferDate','<=',end).where('type','in',['savings','profit_income','repayment','penalty']).get();
+    if (excludeId) return snap.docs.some(d => d.id !== excludeId);
+    return !snap.empty;
+  } catch (e) { return false; }
+}
+
+/* ============================================================
+   APPROVE / REJECT
+   ============================================================ */
+function openApproveModal(id) {
+  if (!can('approvePayment')) { toast(t('unauthorized'), 'error'); return; }
+  const p = allPenalties.find(x => x.id === id);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+  if (p.payment_status !== 'pending') { toast('No pending payment.', 'warning'); return; }
+  pendingApproveId = id;
+  document.getElementById('approvePenaltyId').value = id;
+  document.getElementById('approveMemberName').textContent = p.customerName || 'Unknown';
+  document.getElementById('approveAmount').textContent = money(p.amount);
+  document.getElementById('approveMethod').textContent = p.payment_method === 'savings' ? '💾 ' + t('payFromSavings') : (p.payment_method || '—');
+  document.getElementById('approveTT').textContent = p.ttNumber || '—';
+  document.getElementById('approveTransferDate').textContent = fmtDate(p.transferDate);
+  document.getElementById('approveSubmittedBy').textContent = p.payment_submitted_by || '—';
+  openModal('approvePaymentModal');
+}
+async function confirmApprovePayment() {
+  if (!can('approvePayment')) { toast(t('unauthorized'), 'error'); return; }
+  if (!pendingApproveId) return;
+  const p = allPenalties.find(x => x.id === pendingApproveId);
+  if (!p || p.payment_status !== 'pending') { toast('No pending payment.', 'warning'); return; }
+  try {
+    const user = auth.currentUser;
+    const approvedBy = user?.displayName || user?.email || currentUserDisplayName || 'System';
+    const update = { status:'paid', payment_status:'approved', paidAt: firebase.firestore.FieldValue.serverTimestamp(), paidBy: approvedBy, approvedAt: firebase.firestore.FieldValue.serverTimestamp(), approvedBy };
+    if (p.payment_method === 'savings') { update.paidFrom = 'savings'; update.paymentSource = 'savings'; }
+    await db.collection('transactions').doc(pendingApproveId).update(update);
+    await db.collection('audit').add({ action:'payment_approved', collection:'transactions', documentId: pendingApproveId, details:`Penalty payment approved by ${approvedBy}`, timestamp: firebase.firestore.FieldValue.serverTimestamp(), userEmail: user?.email || 'system', userName: approvedBy });
+    toast('✅ Penalty payment approved!', 'success');
+    closeModal('approvePaymentModal'); await loadPenalties();
+  } catch (e) { toast('Error approving: ' + e.message, 'error'); }
+}
+function openRejectModal(id) {
+  if (!can('rejectPayment')) { toast(t('unauthorized'), 'error'); return; }
+  const p = allPenalties.find(x => x.id === id);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+  if (p.payment_status !== 'pending') { toast('No pending payment.', 'warning'); return; }
+  pendingRejectId = id;
+  document.getElementById('rejectPenaltyId').value = id;
+  document.getElementById('rejectMemberName').textContent = p.customerName || 'Unknown';
+  document.getElementById('rejectAmount').textContent = money(p.amount);
+  document.getElementById('rejectMethod').textContent = p.payment_method === 'savings' ? '💾 ' + t('payFromSavings') : (p.payment_method || '—');
+  document.getElementById('rejectSubmittedBy').textContent = p.payment_submitted_by || '—';
+  document.getElementById('rejectReason').value = '';
+  openModal('rejectPaymentModal');
+}
+async function confirmRejectPayment() {
+  if (!can('rejectPayment')) { toast(t('unauthorized'), 'error'); return; }
+  if (!pendingRejectId) return;
+  const p = allPenalties.find(x => x.id === pendingRejectId);
+  if (!p || p.payment_status !== 'pending') { toast('No pending payment.', 'warning'); return; }
+  const reason = document.getElementById('rejectReason').value.trim();
+  if (!reason) { toast('Please enter a rejection reason.', 'warning'); return; }
+  try {
+    const user = auth.currentUser;
+    const rejectedBy = user?.displayName || user?.email || currentUserDisplayName || 'System';
+    await db.collection('transactions').doc(pendingRejectId).update({ payment_status:'rejected', rejection_reason: reason, rejectedAt: firebase.firestore.FieldValue.serverTimestamp(), rejectedBy });
+    await db.collection('audit').add({ action:'payment_rejected', collection:'transactions', documentId: pendingRejectId, details:`Penalty payment rejected by ${rejectedBy}. Reason: ${reason}`, timestamp: firebase.firestore.FieldValue.serverTimestamp(), userEmail: user?.email || 'system', userName: rejectedBy });
+    toast('❌ Penalty payment rejected.', 'warning');
+    closeModal('rejectPaymentModal'); await loadPenalties();
+  } catch (e) { toast('Error rejecting: ' + e.message, 'error'); }
+}
+
+/* ============================================================
+   EDIT / DELETE
+   ============================================================ */
+function openEditPenaltyModal(id) {
+  if (!can('editPenalty')) { toast(t('unauthorized'), 'error'); return; }
+  const p = allPenalties.find(x => x.id === id);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+  document.getElementById('editPenaltyId').value = id;
+  document.getElementById('editAmount').value = p.amount || '';
+  document.getElementById('editUnpaidMonths').value = p.unpaidMonths || 0;
+  document.getElementById('editMonthlyPayment').value = p.monthlyPayment || 0;
+  document.getElementById('editDescription').value = p.description || '';
+  openModal('editPenaltyModal');
+}
+async function saveEditPenalty() {
+  if (!can('editPenalty')) { toast(t('unauthorized'), 'error'); return; }
+  const id = document.getElementById('editPenaltyId').value;
+  if (!id) return;
+  const amount = parseFloat(document.getElementById('editAmount').value);
+  const unpaidMonths = parseInt(document.getElementById('editUnpaidMonths').value) || 0;
+  const monthlyPayment = parseFloat(document.getElementById('editMonthlyPayment').value) || 0;
+  const description = document.getElementById('editDescription').value.trim();
+  if (isNaN(amount) || amount < 0) { toast('Please enter a valid amount.', 'warning'); return; }
+  try {
+    const user = auth.currentUser;
+    const updatedBy = user?.displayName || user?.email || currentUserDisplayName || 'System';
+    await db.collection('transactions').doc(id).update({ amount, unpaidMonths, monthlyPayment, description: description || `Penalty for ${unpaidMonths} unpaid month(s)`, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy });
+    await db.collection('audit').add({ action:'updated', collection:'transactions', documentId: id, details:`Penalty updated by ${updatedBy}`, timestamp: firebase.firestore.FieldValue.serverTimestamp(), userEmail: user?.email || 'system', userName: updatedBy });
+    toast(t('editSuccess'), 'success');
+    closeModal('editPenaltyModal'); await loadPenalties();
+  } catch (e) { toast(t('editError') + e.message, 'error'); }
+}
+function showDeleteModal(id) {
+  if (!can('deletePenalty')) { toast(t('unauthorized'), 'error'); return; }
+  const p = allPenalties.find(x => x.id === id);
+  if (!p) { toast('Penalty not found.', 'error'); return; }
+  pendingDeleteId = id;
+  openModal('deleteModal');
+}
+async function confirmDeletePenalty() {
+  if (!can('deletePenalty')) { toast(t('unauthorized'), 'error'); return; }
+  if (!pendingDeleteId) return;
+  try {
+    const user = auth.currentUser;
+    const ref = db.collection('transactions').doc(pendingDeleteId);
+    const snap = await ref.get();
+    const data = snap.exists ? snap.data() : {};
+    await ref.delete();
+    await db.collection('audit').add({ action:'deleted', collection:'transactions', documentId: pendingDeleteId, changes:{ deletedData: data }, details:`Penalty deleted by ${user?.displayName || 'System'}`, timestamp: firebase.firestore.FieldValue.serverTimestamp(), userEmail: user?.email || 'system', userName: user?.displayName || 'System' });
+    toast(t('deleteSuccess'), 'success');
+    closeModal('deleteModal'); await loadPenalties();
+  } catch (e) { toast(t('deleteError') + e.message, 'error'); }
+  pendingDeleteId = null;
+}
+
+/* ============================================================
+   LOGOUT
+   ============================================================ */
+function showLogoutModal() { openModal('logoutModal'); }
+async function performLogout() {
+  try {
+    clearCachedProfile();
+    await auth.signOut();
+    window.location.href = LOGIN_URL;
+  }
+  catch (e) { toast('Error logging out: ' + e.message, 'error'); }
+}
+document.getElementById('confirmLogoutBtn')?.addEventListener('click', performLogout);
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+document.getElementById('confirmApproveBtn')?.addEventListener('click', confirmApprovePayment);
+document.getElementById('confirmRejectBtn')?.addEventListener('click', confirmRejectPayment);
+document.getElementById('saveEditBtn')?.addEventListener('click', saveEditPenalty);
+document.getElementById('confirmDeleteBtn')?.addEventListener('click', confirmDeletePenalty);
+document.getElementById('paymentMethod')?.addEventListener('change', function () {
+  toggleConditionalFields();
+  document.getElementById('duplicateWarning')?.classList.add('hidden');
+  if (this.value === 'savings') refreshSavingsBalance();
+});
+document.getElementById('bankName')?.addEventListener('change', handleBankOtherToggle);
+
+/* ============================================================
+   BOOT — cached render, no spinner, background data load
+   ============================================================ */
+(async function boot(){
+  initLanguage();
+
+  const cachedProfile = readCachedProfile();
+  const hasMis = sessionStorage.getItem('loggedIn') === 'true' && sessionStorage.getItem('uid');
+  if (!cachedProfile && !hasMis) {
+    try { sessionStorage.setItem('__redirectReason', 'expired'); } catch(e){}
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  // Cached render — paint shell + skeleton immediately
+  let rendered = false;
+  if (cachedProfile) {
+    currentUserUid = cachedProfile.uid;
+    currentUserRole = cachedProfile.role || 'loading';
+    currentUserEmail = cachedProfile.email || '';
+    currentUserDisplayName = cachedProfile.name || 'User';
+    currentUserPhotoURL = cachedProfile.photoURL || '';
+    renderShell();
+    renderMain({ skipLoad: true });
+    hideLoaderNow();
+    rendered = true;
+  } else if (hasMis) {
+    currentUserUid = sessionStorage.getItem('uid') || '';
+    currentUserRole = sessionStorage.getItem('role') || 'loading';
+    currentUserEmail = sessionStorage.getItem('email') || '';
+    currentUserDisplayName = sessionStorage.getItem('userName') || 'User';
+    currentUserPhotoURL = '';
+    renderShell();
+    renderMain({ skipLoad: true });
+    hideLoaderNow();
+    rendered = true;
+  }
+
+  // Auth verify
+  let user;
+  try {
+    user = await new Promise(resolve => {
+      const unsub = auth.onAuthStateChanged(u => { unsub(); resolve(u); });
+    });
+  } catch(e) { user = null; }
+
+  if (!user) {
+    try { sessionStorage.setItem('__redirectReason', 'expired'); } catch(e){}
+    clearCachedProfile();
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+  currentUserUid = user.uid;
+  currentUserEmail = user.email || '';
+
+  // Fresh profile
+  try {
+    const snap = await db.collection('users').doc(user.uid).get();
+    if (snap.exists) {
+      const d = snap.data();
+      currentUserRole = d.role || 'viewer';
+      currentUserDisplayName = d.fullName || d.name || d.displayName || user.displayName || (user.email || '').split('@')[0] || 'User';
+      currentUserPhotoURL = d.photoURL || d.photo || user.photoURL || '';
+    } else {
+      currentUserRole = 'viewer';
+      currentUserDisplayName = user.displayName || (user.email || '').split('@')[0] || 'User';
+      currentUserPhotoURL = user.photoURL || '';
+    }
+    writeCachedProfile();
+  } catch (e) {
+    currentUserRole = 'viewer';
+    currentUserDisplayName = user.displayName || (user.email || '').split('@')[0] || 'User';
+    currentUserPhotoURL = user.photoURL || '';
+    writeCachedProfile();
+  }
+
+  const profileChanged = !rendered ||
+    (cachedProfile && (
+      cachedProfile.role !== currentUserRole ||
+      cachedProfile.name !== currentUserDisplayName ||
+      cachedProfile.photoURL !== (currentUserPhotoURL || null)
+    ));
+  if (profileChanged || !rendered) {
+    renderShell();
+  }
+
+  // Load data + auto-process
+  await Promise.all([loadCustomers(), loadSettings()]);
+  await loadPenalties();
+
+  // Full render with loaded data
+  renderShell();
+  renderMain({ skipLoad: true });
+  hideLoaderNow();
+
+  startSessionWatcher();
+})();
+
+/* ============================================================
+   SESSION TIMEOUT
+   ============================================================ */
+function startSessionWatcher() {
+  let timer = null, warningTimer = null, warningToast = null, countdownInterval = null;
+
+  function resetTimer() {
+    clearTimeout(timer); clearTimeout(warningTimer); clearInterval(countdownInterval);
+    if (warningToast) { warningToast.remove(); warningToast = null; }
+    const total = getSessionMs();
+    const warnAt = Math.max(30 * 1000, total - 30 * 1000);
+    warningTimer = setTimeout(showWarning, warnAt);
+    timer = setTimeout(forceLogout, total);
+  }
+  function showWarning() {
+    const message = 'Your session will expire in {seconds} seconds. Move your mouse or press a key to stay logged in.';
+    let seconds = 30;
+    warningToast = document.createElement('div');
+    warningToast.style.cssText = `position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#f39c12;color:#fff;padding:16px 24px;border-radius:12px;font-size:15px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.2);z-index:99999;max-width:500px;text-align:center;display:flex;align-items:center;gap:12px;`;
+    warningToast.innerHTML = `<i class="fas fa-clock"></i> <span id="sessionWarningText">${message.replace('{seconds}', seconds)}</span>`;
+    document.body.appendChild(warningToast);
+    countdownInterval = setInterval(() => {
+      seconds--;
+      const el = document.getElementById('sessionWarningText');
+      if (el) el.textContent = message.replace('{seconds}', seconds);
+      if (seconds <= 0) clearInterval(countdownInterval);
+    }, 1000);
+  }
+  function forceLogout() {
+    clearInterval(countdownInterval);
+    if (warningToast) warningToast.remove();
+    clearCachedProfile();
+    if (auth) auth.signOut().then(() => window.location.href = LOGIN_URL).catch(() => window.location.href = LOGIN_URL);
+    else window.location.href = LOGIN_URL;
+  }
+  const events = ['mousemove','click','keydown','scroll','touchstart'];
+  const handleActivity = () => resetTimer();
+  events.forEach(evt => document.addEventListener(evt, handleActivity));
+  resetTimer();
+}
+
+/* ============================================================
+   EXPORTS
+   ============================================================ */
+window.can = can;
+window.viewPenalty = viewPenalty;
+window.openPayModal = openPayModal;
+window.openApproveModal = openApproveModal;
+window.openRejectModal = openRejectModal;
+window.openEditPenaltyModal = openEditPenaltyModal;
+window.showDeleteModal = showDeleteModal;
+window.testConnection = testConnection;
+window.refreshPage = refreshPage;
+window.getCustomerSavingsBreakdown = getCustomerSavingsBreakdown;
+window.autoProcessSecondMonthPenalties = autoProcessSecondMonthPenalties;
+</script>
+</body>
+</html>

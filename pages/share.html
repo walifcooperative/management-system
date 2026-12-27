@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geresu Dhuki SACCO</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<script>
+(function preTheme(){try{const t=localStorage.getItem("sacco.theme")||"light";if(t==="dark")document.documentElement.classList.add("theme-dark");else if(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("theme-dark");const l=localStorage.getItem("sacco.lang")||"en";document.documentElement.setAttribute("lang",l);if(l==="am")document.documentElement.setAttribute("data-ethiopic","true");}catch(e){}})();
+</script>
+<script type="importmap">
+{ "imports": {
+  "firebase/app":       "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js",
+  "firebase/auth":      "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js",
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
+}}
+</script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#0b5cab;--primary-dark:#073d75;--secondary:#0e7490;
+  --text:#172033;--text-soft:#344054;--muted:#6b7280;--muted-light:#98a2b3;
+  --border:#e5e7eb;--border-soft:#eef1f5;
+  --danger:#dc2626;--success:#067647;--warning:#b8860b;--info:#2196f3;
+  --bg:#f4f7fb;--bg-soft:#fbfcfe;
+  --violet:#5b21b6;--violet-soft:#f0eaff;
+  --sh-sm:0 1px 2px rgba(20,40,70,.04),0 1px 3px rgba(20,40,70,.06);
+  --sh-lg:0 12px 32px rgba(20,40,70,.08),0 4px 8px rgba(20,40,70,.04);
+  --r-lg:20px;--r-full:999px;
+  --radius:16px;--radius-sm:10px;
+  --sidebar-w:272px;--topbar-h:76px;
+}
+html.theme-dark,body.theme-dark{
+  --text:#e4e8f0;--text-soft:#c5cdd9;--muted:#94a3b8;--muted-light:#64748b;
+  --border:#1e293b;--border-soft:#1a2433;
+  --bg:#0b1220;--bg-soft:#111a2c;color-scheme:dark;
+}
+html,body{height:100%;}
+body{font-family:"Inter","Noto Sans Ethiopic",system-ui,sans-serif;
+  background:radial-gradient(circle at 10% 20%, rgba(11,92,171,.09), transparent 35%),
+             radial-gradient(circle at 90% 80%, rgba(25,169,116,.09), transparent 35%),var(--bg);
+  color:var(--text);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+html.theme-dark body{background:radial-gradient(circle at 10% 20%,rgba(11,92,171,.14),transparent 35%),radial-gradient(circle at 90% 80%,rgba(25,169,116,.14),transparent 35%),var(--bg);}
+body.lang-am{font-family:"Noto Sans Ethiopic","Inter",sans-serif;}
+img,svg{display:block;max-width:100%;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;background:none;border:none;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.02em;font-weight:800;}
+.hidden{display:none !important;}
+#loader{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9999;transition:opacity .3s;pointer-events:none;}
+#loader.hide{opacity:0;pointer-events:none;visibility:hidden;}
+.spin{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--topbar-h) 1fr;
+  grid-template-areas:"sidebar topbar" "sidebar main";min-height:100vh;
+  transition:grid-template-columns .25s cubic-bezier(.4,0,.2,1);}
+body.sidebar-collapsed .app{grid-template-columns:88px 1fr;}
+.sidebar{grid-area:sidebar;position:sticky;top:0;height:100vh;width:var(--sidebar-w);
+  background:linear-gradient(145deg,#073d75 0%,#0b5cab 55%,#0e7490 100%);
+  color:#fff;display:flex;flex-direction:column;overflow:hidden;
+  transition:width .25s cubic-bezier(.4,0,.2,1);z-index:30;}
+body.sidebar-collapsed .sidebar{width:88px;}
+html.theme-dark .sidebar{background:linear-gradient(145deg,#0b1220,#0f172a,#111a2c);}
+.sidebar__brand{position:relative;display:flex;align-items:center;gap:14px;
+  padding:22px;border-bottom:1px solid rgba(255,255,255,.10);min-height:var(--topbar-h);flex-shrink:0;}
+.sidebar__logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.97);
+  display:grid;place-items:center;padding:5px;overflow:hidden;flex-shrink:0;}
+.sidebar__logo img,.sidebar__logo svg{width:100%;height:100%;object-fit:contain;border-radius:9px;}
+.sidebar__identity{min-width:0;flex:1;transition:opacity .18s;white-space:nowrap;overflow:hidden;}
+body.sidebar-collapsed .sidebar__identity{opacity:0;pointer-events:none;}
+.sidebar__title{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
+.sidebar__subtitle{font-size:11px;opacity:.72;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar__collapse{position:absolute;right:-13px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;background:#fff;color:var(--primary-dark);
+  border:3px solid var(--bg);display:grid;place-items:center;cursor:pointer;z-index:10;}
+.sidebar__collapse i{font-size:10px;transition:transform .25s;}
+body.sidebar-collapsed .sidebar__collapse i{transform:rotate(180deg);}
+.sidebar__nav{flex:1;padding:20px 14px;overflow-y:auto;overflow-x:hidden;}
+.sidebar__nav::-webkit-scrollbar{width:4px;}
+.sidebar__nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px;}
+.sidebar__section{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);padding:18px 12px 8px;white-space:nowrap;overflow:hidden;transition:all .2s ease;}
+body.sidebar-collapsed .sidebar__section{height:6px;padding:0;opacity:0;margin-top:14px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:13px;padding:11px 13px;border-radius:12px;
+  font-size:14px;font-weight:600;color:rgba(255,255,255,.78);margin-bottom:3px;white-space:nowrap;
+  cursor:pointer;position:relative;transition:.15s;}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff;}
+.nav-item.is-active{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+.nav-item.is-active::before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);
+  width:4px;height:24px;border-radius:0 4px 4px 0;background:#58e6a7;box-shadow:0 0 12px rgba(88,230,167,.6);}
+.nav-item i{width:20px;font-size:15px;text-align:center;flex-shrink:0;}
+.nav-item__label{flex:1;overflow:hidden;text-overflow:ellipsis;}
+body.sidebar-collapsed .nav-item__label{opacity:0;pointer-events:none;}
+body.sidebar-collapsed .nav-item{justify-content:center;padding:12px;}
+body.sidebar-collapsed .nav-item:hover::after{content:attr(data-tooltip);
+  position:absolute;left:calc(100% + 16px);top:50%;transform:translateY(-50%);
+  background:var(--text);color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;
+  white-space:nowrap;box-shadow:0 10px 24px rgba(20,40,70,.2);z-index:100;pointer-events:none;}
+body.sidebar-collapsed .nav-item.is-active::before{left:0;height:28px;}
+.sidebar__footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.10);flex-shrink:0;}
+.sidebar__logout{display:flex;align-items:center;gap:12px;width:100%;padding:10px 13px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;
+  color:rgba(255,255,255,.9);font-size:13.5px;font-weight:600;transition:.15s;white-space:nowrap;}
+.sidebar__logout i{width:20px;text-align:center;}
+.sidebar__logout:hover{background:rgba(220,60,60,.25);border-color:rgba(220,60,60,.5);color:#ff8a8a;}
+body.sidebar-collapsed .sidebar__logout{justify-content:center;padding:12px;}
+body.sidebar-collapsed .sidebar__logout span{display:none;}
+.topbar{grid-area:topbar;background:rgba(255,255,255,.85);backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;padding:0 28px;position:sticky;top:0;z-index:20;}
+html.theme-dark .topbar{background:rgba(15,23,42,.85);border-bottom-color:#1e293b;}
+.topbar__menu{display:none;width:42px;height:42px;border-radius:12px;color:var(--text);
+  align-items:center;justify-content:center;cursor:pointer;}
+.topbar__menu:hover{background:var(--border-soft);}
+.topbar__spacer{flex:1;}
+.topbar__actions{display:flex;align-items:center;gap:8px;}
+.lang-toggle{display:flex;gap:2px;padding:3px;border-radius:var(--r-full);background:#f1f4f8;margin-right:6px;}
+html.theme-dark .lang-toggle{background:#1a2433;}
+.lang-toggle button{padding:6px 12px;border-radius:var(--r-full);font-size:11px;font-weight:800;
+  color:var(--muted);cursor:pointer;transition:.15s;font-family:inherit;letter-spacing:.04em;}
+.lang-toggle button:hover{color:var(--primary);}
+.lang-toggle button.is-active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 4px 10px rgba(11,92,171,.25);}
+.user-btn{display:flex;align-items:center;gap:11px;padding:4px 14px 4px 4px;border-radius:var(--r-full);
+  background:var(--border-soft);cursor:pointer;transition:background .15s;position:relative;}
+.user-btn:hover{background:#e4e9f1;}
+html.theme-dark .user-btn{background:#1a2433;}
+.user-btn__avatar{width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-weight:800;
+  font-size:13px;display:grid;place-items:center;overflow:hidden;position:relative;}
+.user-btn__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.user-btn__name{font-size:13px;font-weight:700;display:block;color:var(--text);white-space:nowrap;}
+.user-btn__role{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;}
+.dropdown__panel{position:absolute;right:0;top:calc(100% + 12px);background:#fff;
+  border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 60px rgba(20,40,70,.12);
+  min-width:260px;padding:8px;z-index:50;}
+html.theme-dark .dropdown__panel{background:#0f172a;border-color:#1e293b;}
+.dropdown__header{padding:12px 14px;border-bottom:1px solid var(--border-soft);margin-bottom:6px;}
+.dropdown__header strong{display:block;font-size:14px;font-weight:700;color:var(--text);}
+.dropdown__header span{font-size:12px;color:var(--muted);}
+.dropdown__item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;
+  border-radius:10px;font-size:14px;font-weight:500;color:var(--text-soft);text-align:left;cursor:pointer;transition:background .15s;}
+.dropdown__item:hover{background:var(--border-soft);color:var(--text);}
+.dropdown__item i{width:17px;font-size:14px;text-align:center;}
+.dropdown__item--danger{color:var(--danger);}
+.main{grid-area:main;padding:32px;overflow-x:hidden;min-width:0;}
+html.theme-dark .main{background:#0b1220;}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px;flex-wrap:wrap;}
+.page-head__title{font-size:32px;font-weight:800;letter-spacing:-1.2px;margin-bottom:6px;}
+.page-head__sub{font-size:15px;color:var(--muted);}
+.page-head__actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.breadcrumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;
+  border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 20px;margin-bottom:20px;
+  box-shadow:var(--sh-sm);font-size:13px;font-weight:700;}
+html.theme-dark .breadcrumb{background:#0f172a;border-color:#1e293b;}
+.breadcrumb__item{padding:6px 13px;border-radius:999px;background:var(--border-soft);color:var(--text-soft);}
+.breadcrumb__item.is-active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;}
+.breadcrumb__item.is-link{cursor:pointer;}
+.breadcrumb__item.is-link:hover{background:#dbeafe;color:var(--primary);}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px;}
+.stat{position:relative;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:20px;box-shadow:var(--sh-sm);overflow:hidden;transition:.2s;}
+html.theme-dark .stat{background:#0f172a;border-color:#1e293b;}
+.stat:hover{box-shadow:var(--sh-lg);transform:translateY(-3px);}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:var(--c1,var(--primary));border-radius:var(--r-lg) var(--r-lg) 0 0;}
+.stat--blue{--c1:linear-gradient(90deg,#0b5cab,#0e7490);--ic:#eaf3fc;--ifc:#0b5cab;}
+.stat--green{--c1:linear-gradient(90deg,#19a974,#34c78e);--ic:#e7f7f0;--ifc:#128a5c;}
+.stat--gold{--c1:linear-gradient(90deg,#d4a017,#e8b84b);--ic:#fdf5e0;--ifc:#b8860b;}
+.stat--violet{--c1:linear-gradient(90deg,#5b21b6,#7c3aed);--ic:#f0eaff;--ifc:#5b21b6;}
+.stat__head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:10px;}
+.stat__label{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em;}
+.stat__icon{width:42px;height:42px;border-radius:12px;background:var(--ic);color:var(--ifc);
+  display:grid;place-items:center;flex-shrink:0;font-size:16px;}
+.stat__value{font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.1;color:var(--text);}
+.stat__hint{font-size:11.5px;color:var(--muted);margin-top:6px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  box-shadow:var(--sh-sm);overflow:hidden;}
+html.theme-dark .card{background:#0f172a;border-color:#1e293b;}
+.card__head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;
+  border-bottom:1px solid var(--border-soft);gap:16px;flex-wrap:wrap;}
+.card__title{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--text);}
+.card__sub{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:600;}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 24px;
+  border-bottom:1px solid var(--border-soft);background:var(--bg-soft);}
+.toolbar__search{position:relative;flex:1;min-width:200px;max-width:320px;}
+.toolbar__search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);
+  font-size:14px;pointer-events:none;}
+.toolbar__search input{width:100%;height:42px;padding:0 14px 0 38px;border:1px solid var(--border);
+  border-radius:11px;background:#fff;font-size:13.5px;font-weight:600;transition:.15s;}
+html.theme-dark .toolbar__search input{background:#1a2433;border-color:#334155;color:#e4e8f0;}
+.toolbar__search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(11,92,171,.10);}
+.toolbar select{height:42px;padding:0 14px;border:1px solid var(--border);border-radius:11px;
+  background:#fff;font-size:13px;font-weight:700;color:var(--text-soft);cursor:pointer;min-width:140px;font-family:inherit;}
+html.theme-dark .toolbar select{background:#1a2433;border-color:#334155;color:#e4e8f0;}
+.toolbar__right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.view-toggle{display:flex;gap:2px;padding:3px;border-radius:11px;background:#e8ecf1;}
+html.theme-dark .view-toggle{background:#1a2433;}
+.view-toggle button{padding:7px 12px;border-radius:9px;font-size:12px;font-weight:800;
+  color:var(--muted);cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px;}
+.view-toggle button.is-active{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(20,40,70,.08);}
+html.theme-dark .view-toggle button.is-active{background:#0f172a;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;
+  padding:0 20px;border-radius:13px;border:1px solid #d9dee7;background:#fff;color:var(--text-soft);
+  font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .15s;}
+html.theme-dark .btn{background:#111a2c;border-color:#334155;color:#c5cdd9;}
+.btn:hover{background:var(--bg-soft);border-color:#b9c7d9;}
+.btn i{font-size:14px;}
+.btn--primary{background:linear-gradient(135deg,#0b5cab,#0e7490);border:none;color:#fff;box-shadow:0 10px 22px rgba(11,92,171,.22);}
+.btn--danger{background:linear-gradient(135deg,#dc2626,#b42318);border:none;color:#fff;box-shadow:0 10px 22px rgba(220,38,38,.2);}
+.btn--violet{background:linear-gradient(135deg,#5b21b6,#7c3aed);border:none;color:#fff;box-shadow:0 10px 22px rgba(91,33,182,.22);}
+.btn--sm{height:42px;padding:0 16px;font-size:13px;border-radius:11px;}
+.btn:disabled{opacity:.6;cursor:not-allowed;}
+.shares-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;padding:22px;}
+.share-card{position:relative;background:#fff;border:1px solid var(--border);border-radius:16px;
+  padding:20px;box-shadow:var(--sh-sm);overflow:hidden;transition:.2s;}
+html.theme-dark .share-card{background:#0f172a;border-color:#1e293b;}
+.share-card:hover{box-shadow:var(--sh-lg);transform:translateY(-3px);border-color:#ddd2fb;}
+.share-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#5b21b6,#7c3aed);}
+.share-card--buy::before{background:linear-gradient(90deg,#19a974,#34c78e);}
+.share-card--sell::before{background:linear-gradient(90deg,#dc2626,#e74c5c);}
+.share-card--pending::before{background:linear-gradient(90deg,#d4a017,#e8b84b);}
+.share-card--rejected::before{background:linear-gradient(90deg,#94a3b8,#64748b);}
+.share-card--merged::before{background:linear-gradient(90deg,#94a3b8,#64748b);opacity:.5;}
+.share-card__head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;margin-top:12px;}
+.share-card__avatar{width:54px;height:54px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;font-weight:800;font-size:18px;
+  display:grid;place-items:center;overflow:hidden;position:relative;}
+.share-card__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.share-card__main{flex:1;min-width:0;}
+.share-card__code-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+.share-card__code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;font-weight:800;
+  letter-spacing:.4px;color:#5b21b6;background:#f0eaff;padding:3px 9px;border-radius:6px;display:inline-block;}
+.share-card__topup-tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;font-weight:800;
+  letter-spacing:.4px;color:#fff;background:linear-gradient(135deg,#7c3aed,#5b21b6);
+  padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
+.share-card__reprint-tag{font-size:9.5px;font-weight:800;letter-spacing:.4px;color:#7a5210;
+  background:#fdf5e0;border:1px solid #f0dcb0;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
+.share-card__name{font-size:16px;font-weight:800;color:var(--text);line-height:1.3;word-break:break-word;}
+.share-card__meta{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.share-card__actions{position:absolute;top:16px;right:16px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%;}
+.share-card__actions button{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  font-size:12px;color:var(--text-soft);background:#fff;border:1px solid var(--border);transition:.15s;}
+html.theme-dark .share-card__actions button{background:#1a2433;border-color:#1e293b;color:#c5cdd9;}
+.share-card__actions button:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.share-card__actions button.danger:hover{background:var(--danger);border-color:var(--danger);}
+.share-card__actions button.success:hover{background:#128a5c;border-color:#128a5c;}
+.share-card__actions button.print:hover{background:#b8860b;border-color:#b8860b;}
+.share-card__amounts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px;
+  background:linear-gradient(135deg,#faf7ff,#fff);border:1px solid #e8dffb;border-radius:12px;margin-bottom:14px;}
+html.theme-dark .share-card__amounts{background:linear-gradient(135deg,#1a1230,#0f172a);border-color:#2e2361;}
+.share-card__amount-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+.share-card__amount-value{font-size:16px;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:-.3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.share-card__amount-value--shares{color:#5b21b6;}
+.share-card__amount-value--amount{color:#0b5cab;}
+html.theme-dark .share-card__amount-value--shares{color:#a78bfa;}
+html.theme-dark .share-card__amount-value--amount{color:#60a5fa;}
+.share-card__foot{display:flex;justify-content:space-between;align-items:center;
+  padding-top:12px;border-top:1px solid var(--border-soft);font-size:11.5px;color:var(--muted);}
+.share-card__foot-item{display:flex;align-items:center;gap:5px;font-weight:700;}
+.status-badge{position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:var(--r-full);font-size:9.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.04em;}
+.status-badge--pending{background:#fdf5e0;color:#b8860b;}
+.status-badge--approved{background:#e7f7f0;color:#065f46;}
+.status-badge--rejected{background:#fef3f2;color:#b42318;}
+.status-badge--merged{background:#eef1f5;color:#64748b;}
+.status-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;min-width:1180px;}
+.tbl thead th{background:#f8fafc;font-size:10.5px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);padding:13px 20px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+html.theme-dark .tbl thead th{background:#111a2c;}
+.tbl thead th.num{text-align:right;}
+.tbl tbody td{padding:14px 20px;border-bottom:1px solid var(--border-soft);
+  font-size:13px;color:var(--text-soft);vertical-align:middle;}
+.tbl tbody tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover td{background:#f8fafc;}
+html.theme-dark .tbl tbody tr:hover td{background:#111a2c;}
+.tbl td.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;}
+.tbl .name{font-weight:800;color:var(--text);}
+.tbl .muted{font-size:11.5px;color:var(--muted);}
+.tbl .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;color:#5b21b6;
+  font-size:11px;letter-spacing:.4px;background:#f0eaff;padding:3px 9px;border-radius:6px;display:inline-block;}
+.tbl .topup-chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;font-weight:800;
+  letter-spacing:.4px;color:#fff;background:linear-gradient(135deg,#7c3aed,#5b21b6);
+  padding:2px 6px;border-radius:5px;display:inline-block;margin-left:5px;}
+.cust-cell{display:flex;align-items:center;gap:12px;}
+.cust-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;font-weight:800;font-size:13px;
+  display:grid;place-items:center;overflow:hidden;position:relative;}
+.cust-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;}
+.row-actions button{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  color:var(--text-soft);background:var(--bg-soft);border:1px solid var(--border);transition:.15s;font-size:13px;}
+html.theme-dark .row-actions button{background:#111a2c;border-color:#1e293b;color:#c5cdd9;}
+.row-actions button:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.row-actions button.danger:hover{background:var(--danger);border-color:var(--danger);}
+.row-actions button.approve:hover{background:var(--success);border-color:var(--success);}
+.row-actions button.print:hover{background:#b8860b;border-color:#b8860b;}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:var(--r-full);
+  font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;}
+.tag--green{background:#e7f7f0;color:#067647;}
+.tag--red{background:#fef3f2;color:#b42318;}
+.tag--gold{background:#fdf5e0;color:#b8860b;}
+.tag--blue{background:#eaf3fc;color:#0b5cab;}
+.tag--gray{background:#eef1f5;color:#566075;}
+.tag--violet{background:#f0eaff;color:#5b21b6;}
+.empty{padding:56px 24px;text-align:center;}
+.empty i{font-size:44px;color:#cbd5e1;margin-bottom:14px;}
+.empty__title{font-size:16px;font-weight:800;margin-bottom:6px;}
+.empty__text{font-size:13.5px;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.6;}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;
+  border-top:1px solid var(--border-soft);gap:14px;flex-wrap:wrap;}
+.pagination__info{font-size:12.5px;color:var(--muted);font-weight:600;}
+.pagination__controls{display:flex;gap:6px;align-items:center;}
+.pagination__controls button{height:34px;padding:0 12px;border:1px solid var(--border);background:#fff;
+  border-radius:9px;font-size:12.5px;font-weight:700;color:var(--text-soft);transition:.15s;min-width:34px;}
+html.theme-dark .pagination__controls button{background:#111a2c;border-color:#334155;color:#c5cdd9;}
+.pagination__controls button:disabled{opacity:.4;cursor:not-allowed;}
+.pagination__controls button.is-current{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent;}
+.modal-backdrop{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);
+  backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;overflow-y:auto;}
+.modal{background:#fff;border-radius:var(--r-lg);box-shadow:0 30px 60px rgba(20,40,70,.12);
+  width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column;margin:auto;}
+html.theme-dark .modal{background:#0f172a;}
+.modal--lg{max-width:880px;}
+.modal--sm{max-width:480px;}
+.modal__head{padding:24px 28px;border-bottom:1px solid var(--border-soft);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.modal__title{font-size:20px;font-weight:800;letter-spacing:-.4px;}
+.modal__sub{font-size:13.5px;color:var(--muted);margin-top:6px;}
+.modal__close{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  color:var(--muted);cursor:pointer;flex-shrink:0;}
+.modal__body{padding:24px 28px;overflow-y:auto;flex:1;}
+.modal__foot{padding:18px 28px;border-top:1px solid var(--border-soft);
+  display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center;}
+.modal__foot .spacer{flex:1;}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.field > label{font-size:13px;font-weight:700;color:var(--text-soft);}
+.field__required::after{content:" *";color:var(--danger);}
+.field input,.field select,.field textarea{width:100%;height:48px;padding:0 14px;
+  border:1px solid #d9dee7;border-radius:11px;background:#fbfcfe;font-size:14px;font-family:inherit;color:var(--text);}
+html.theme-dark .field input,html.theme-dark .field select,html.theme-dark .field textarea{background:#1a2433;border-color:#334155;color:#e4e8f0;}
+.field textarea{height:auto;min-height:80px;padding:12px 14px;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;background:#fff;
+  border-color:#70a8d9;box-shadow:0 0 0 4px rgba(11,92,171,.08);}
+.field__hint{font-size:12px;color:var(--muted);}
+.amount-input{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;font-weight:800;letter-spacing:1px;}
+.review{background:#f8fafc;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+html.theme-dark .review{background:#111a2c;}
+.review__row{display:flex;gap:14px;padding:11px 16px;border-bottom:1px solid #eef2f7;font-size:13px;}
+html.theme-dark .review__row{border-bottom-color:#1e293b;}
+.review__row:last-child{border-bottom:0;}
+.review__k{color:var(--muted);width:170px;flex-shrink:0;font-weight:700;font-size:12.5px;}
+.review__v{font-weight:600;word-break:break-word;flex:1;}
+.alert{display:flex;gap:12px;padding:13px 16px;border-radius:11px;font-size:13px;
+  line-height:1.55;margin-bottom:18px;border:1px solid transparent;}
+.alert--error{background:#fef3f2;color:#b42318;border-color:#fecdca;}
+.alert--warning{background:#fdf5e0;color:#7a5210;border-color:#f0dcb0;}
+.alert--info{background:#eaf3fc;color:#0b5cab;border-color:#bdd7f2;}
+.alert--success{background:#ecfdf3;color:#067647;border-color:#abefc6;}
+.spinner-sm{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;
+  border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+.customer-pick{border:1px solid var(--border);border-radius:12px;overflow:hidden;max-height:300px;overflow-y:auto;}
+.customer-pick__item{display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-bottom:1px solid var(--border-soft);cursor:pointer;transition:.12s;}
+.customer-pick__item:last-child{border-bottom:0;}
+.customer-pick__item:hover{background:var(--border-soft);}
+.customer-pick__item.is-on{background:#f0eaff;}
+html.theme-dark .customer-pick__item.is-on{background:#1f1537;}
+.customer-pick__avatar{width:42px;height:42px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;font-weight:800;font-size:13px;
+  display:grid;place-items:center;overflow:hidden;position:relative;}
+.customer-pick__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.customer-pick__main{flex:1;min-width:0;}
+.customer-pick__name{font-weight:800;font-size:13.5px;color:var(--text);}
+.customer-pick__meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.customer-pick__bal{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:12px;
+  color:#5b21b6;background:#f0eaff;padding:2px 8px;border-radius:5px;}
+html.theme-dark .customer-pick__bal{background:#2a1d52;color:#a78bfa;}
+.customer-pick__radio{width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;}
+.customer-pick__item.is-on .customer-pick__radio{background:#5b21b6;border-color:#5b21b6;}
+.share-context{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;
+  padding:14px;background:linear-gradient(135deg,#faf7ff,#fff);border:1px solid #e8dffb;
+  border-radius:14px;margin:14px 0;}
+html.theme-dark .share-context{background:linear-gradient(135deg,#1a1230,#0f172a);border-color:#2e2361;}
+.share-context__cell{padding:10px 12px;background:#fff;border-radius:10px;border:1px solid #e5e7eb;}
+html.theme-dark .share-context__cell{background:#111a2c;border-color:#1e293b;}
+.share-context__label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+.share-context__value{font-size:14.5px;font-weight:800;margin-top:4px;color:#5b21b6;
+  font-family:ui-monospace,Menlo,Consolas,monospace;}
+.share-context__value.is-success{color:#067647;}
+.share-context__value.is-warn{color:#b8860b;}
+.share-context__value.is-blue{color:#0b5cab;}
+.type-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.type-btn{display:flex;align-items:center;gap:14px;padding:16px 18px;border:2px solid var(--border);
+  border-radius:14px;background:#fff;cursor:pointer;transition:.15s;text-align:left;}
+html.theme-dark .type-btn{background:#111a2c;}
+.type-btn:hover{border-color:#ddd2fb;background:#faf7ff;}
+.type-btn.is-on.buy{border-color:#128a5c;background:linear-gradient(135deg,rgba(18,138,92,.06),#fff);}
+.type-btn.is-on.sell{border-color:#dc2626;background:linear-gradient(135deg,rgba(220,38,38,.06),#fff);}
+.type-btn__icon{width:48px;height:48px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;
+  font-size:20px;background:#eef1f5;color:var(--muted);}
+.type-btn.is-on.buy .type-btn__icon{background:#e7f7f0;color:#128a5c;}
+.type-btn.is-on.sell .type-btn__icon{background:#fef3f2;color:#dc2626;}
+.type-btn__title{font-size:14.5px;font-weight:800;color:var(--text);margin-bottom:2px;}
+.type-btn__desc{font-size:11.5px;color:var(--muted);font-weight:600;}
+.toasts{position:fixed;top:24px;right:24px;z-index:300;display:flex;flex-direction:column;
+  gap:10px;pointer-events:none;max-width:calc(100vw - 48px);}
+.toast{background:var(--text);color:#fff;padding:13px 18px;border-radius:12px;
+  box-shadow:0 12px 32px rgba(20,40,70,.2);font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;gap:12px;pointer-events:auto;max-width:400px;}
+.toast--success{background:#067647;}
+.toast--error{background:#b42318;}
+.toast--warning{background:#b8860b;}
+.toast--info{background:#0b5cab;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(13,21,32,.45);z-index:25;}
+body.sb-open .overlay{display:block;}
+#slip-print-host{display:none;}
+@media print{
+  @page{size:A4 landscape;margin:0;}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;
+    width:auto !important;height:auto !important;min-width:0 !important;min-height:0 !important;overflow:hidden !important;}
+  body > *:not(#slip-print-host){display:none !important;}
+  #slip-print-host{display:block !important;position:static !important;float:none !important;
+    width:297mm !important;height:210mm !important;padding:0 !important;margin:0 !important;overflow:hidden !important;}
+  #slip-print-host .slip{display:block !important;width:297mm !important;height:210mm !important;
+    max-height:210mm !important;padding:8mm 12mm !important;margin:0 !important;border:none !important;
+    border-radius:0 !important;box-shadow:none !important;overflow:hidden !important;box-sizing:border-box !important;}
+  #slip-print-host,#slip-print-host *{-webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;color-adjust:exact !important;}
+}
+.slip-overlay{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.75);display:flex;
+  flex-direction:column;align-items:center;padding:20px 12px 40px;overflow-y:auto;overflow-x:auto;}
+.slip-toolbar{display:flex;gap:10px;padding:12px 16px;margin-bottom:16px;background:#fff;
+  border-radius:14px;box-shadow:0 12px 32px rgba(20,40,70,.25);position:sticky;top:0;z-index:5;
+  flex-wrap:wrap;align-items:center;}
+.slip-toolbar__title{font-weight:800;font-size:14px;margin-right:12px;display:inline-flex;align-items:center;gap:8px;}
+.slip-toolbar button{padding:8px 16px;border-radius:9px;border:1px solid var(--border);background:#fff;
+  font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.slip-toolbar button.primary{background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;border:none;box-shadow:0 6px 14px rgba(11,92,171,.28);}
+.slip-preview-wrap{width:297mm;max-width:100%;background:#fff;box-shadow:0 20px 60px rgba(20,40,70,.3);
+  margin:0 auto;overflow:hidden;}
+.slip{width:297mm;height:210mm;padding:8mm 12mm;background:#fff;font-family:"Times New Roman",serif;
+  color:#000;position:relative;overflow:hidden;font-size:8.5pt;line-height:1.4;box-sizing:border-box;isolation:isolate;}
+.slip__watermark{position:absolute;inset:0;z-index:0;pointer-events:none;display:flex;
+  align-items:center;justify-content:center;overflow:hidden;}
+.slip__watermark img{width:32%;max-width:90mm;height:auto;opacity:.06;display:block;}
+.slip__watermark-stamp{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-22deg);
+  font-size:78pt;font-weight:900;letter-spacing:10px;color:#5b21b6;opacity:.09;white-space:nowrap;
+  text-transform:uppercase;line-height:1;pointer-events:none;}
+.slip__watermark-stamp--copy{color:#b8860b;opacity:.12;}
+.slip > *:not(.slip__watermark){position:relative;z-index:1;}
+.slip__head{display:flex;align-items:center;gap:10px;padding-bottom:5px;
+  border-bottom:2px solid #000;margin-bottom:6px;}
+.slip__logo{width:44px;height:44px;flex-shrink:0;border-radius:4px;overflow:hidden;background:#fff;
+  display:grid;place-items:center;border:1px solid #e5e7eb;}
+.slip__logo img{width:100%;height:100%;object-fit:contain;}
+.slip__brand{flex:1;min-width:0;text-align:center;}
+.slip__sacco-name{font-size:12pt;font-weight:800;color:#1a3a2a;line-height:1.15;}
+.slip__sacco-sub{font-size:8pt;color:#333;font-weight:600;margin-top:1px;}
+.slip__doc{padding:3px 0;margin:3px 0 6px 0;border-top:1px solid #999;border-bottom:1px solid #999;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:8.5pt;}
+.slip__doc-left{display:flex;flex-direction:column;gap:1px;}
+.slip__doc-right{display:flex;flex-direction:column;gap:1px;text-align:right;}
+.slip__doc-stamp{display:inline-block;padding:1px 8px;border-radius:3px;font-size:7pt;
+  font-weight:900;letter-spacing:.14em;text-transform:uppercase;}
+.slip__doc-stamp--original{background:#e7f7f0;color:#065f46;border:1px solid #a7f3d0;}
+.slip__doc-stamp--copy{background:#fdf5e0;color:#7a5210;border:1px solid #f0dcb0;}
+.slip__title{text-align:center;font-size:13pt;font-weight:800;margin:6px 0 1px;
+  letter-spacing:.14em;text-transform:uppercase;}
+.slip__subtitle{text-align:center;font-size:8.5pt;font-style:italic;margin-bottom:6px;color:#333;}
+.slip__body{font-size:8.5pt;line-height:1.45;text-align:justify;}
+.slip__body p{margin:4px 0;}
+.slip__body .field-line{display:inline-block;min-width:50px;margin:0 3px;padding:0 5px;
+  font-weight:700;border-bottom:1px dotted #666;}
+.slip__cert-frame{border:2px double #5b21b6;border-radius:4px;padding:8px 12px;margin:5px 0;
+  background:linear-gradient(135deg,#faf7ff,#fff);}
+.slip__cert-frame .field-line{border-bottom-color:#5b21b6;}
+.slip__shares-hero{text-align:center;margin:6px 0;padding:6px;border-radius:5px;
+  background:linear-gradient(135deg,#f0eaff,#faf7ff);border:1.5px solid #5b21b6;}
+.slip__shares-hero .hero-label{font-size:8pt;text-transform:uppercase;letter-spacing:.12em;
+  color:#5b21b6;font-weight:700;margin-bottom:2px;}
+.slip__shares-hero .hero-value{font-size:20pt;font-weight:900;color:#5b21b6;
+  font-family:ui-monospace,monospace;line-height:1;}
+.slip__shares-hero .hero-sub{font-size:8.5pt;color:#333;margin-top:2px;font-weight:600;}
+.slip__table{width:100%;border-collapse:collapse;margin:4px 0;font-size:8pt;}
+.slip__table th{border-bottom:1.5px solid #000;padding:3px 6px;text-align:left;
+  font-weight:700;background:#f0f5f0;}
+.slip__table td{border-bottom:1px solid #999;padding:4px 6px;vertical-align:top;}
+.slip__table .sig-line{display:inline-block;min-width:100px;margin-left:4px;
+  border-bottom:1px solid #000;height:12px;}
+.slip__footers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.slip__footers .slip__table{margin:0;}
+.slip__stamp-line{text-align:center;margin-top:6px;font-size:8.5pt;}
+.slip__footer{margin-top:6px;padding-top:4px;border-top:1.5px solid #000;display:flex;
+  justify-content:space-between;align-items:center;font-size:7.5pt;color:#222;font-family:"Inter",sans-serif;}
+.slip__footer strong{font-weight:800;color:#1a3a2a;}
+.slip__footer .right{font-style:italic;font-weight:700;color:#5b21b6;}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr !important;grid-template-areas:"topbar" "main";}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w) !important;z-index:31;
+    transform:translateX(-100%);transition:transform .28s;}
+  body.sb-open .sidebar{transform:translateX(0);}
+  body.sidebar-collapsed .sidebar{width:var(--sidebar-w) !important;}
+  body.sidebar-collapsed .sidebar__identity{opacity:1;pointer-events:auto;}
+  body.sidebar-collapsed .nav-item__label{opacity:1;pointer-events:auto;}
+  body.sidebar-collapsed .nav-item{justify-content:flex-start;padding:11px 13px;}
+  body.sidebar-collapsed .sidebar__logout{justify-content:flex-start;padding:10px 13px;}
+  body.sidebar-collapsed .sidebar__logout span{display:inline;}
+  .sidebar__collapse{display:none;}
+  .topbar__menu{display:inline-flex;}
+  .user-btn__name,.user-btn__role{display:none;}
+  .user-btn{padding:4px;}
+  .main{padding:18px;}
+  .page-head__title{font-size:24px;letter-spacing:-1px;}
+  .lang-toggle button{padding:5px 9px;font-size:10px;}
+  .shares-grid{grid-template-columns:1fr;padding:16px;}
+  .toolbar__right{margin-left:0;width:100%;flex-wrap:wrap;}
+  .toolbar__right .btn{flex:1;}
+  .type-picker{grid-template-columns:1fr;}
+  .modal__head,.modal__body,.modal__foot{padding-left:18px;padding-right:18px;}
+}
+@media (max-width:520px){
+  .page-head__title{font-size:20px;}
+  .stats{grid-template-columns:1fr;}
+  .toolbar{padding:14px 16px;}
+  .tbl thead th,.tbl tbody td{padding:11px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="spin"></div></div>
+<div class="overlay" id="overlay"></div>
+<div class="toasts" id="toast-container"></div>
+<div id="app"></div>
+<div id="slip-print-host"></div>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, onSnapshot, query, orderBy, serverTimestamp,
+  getDocs, limit, where
+} from "firebase/firestore";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBeQv8YLNfFFaTEZ6pxXaAy_K8n3u8V5X4",
+  authDomain: "geresu-dhuki-sacco-75329.firebaseapp.com",
+  projectId: "geresu-dhuki-sacco-75329",
+  storageBucket: "geresu-dhuki-sacco-75329.firebasestorage.app",
+  messagingSenderId: "431325504753",
+  appId: "1:431325504753:web:f7289fb88d74b82eb0b550",
+  measurementId: "G-3SN99DFJXD"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+
+const LOGIN_URL = "../index.html";
+const LOGO_URL  = "../images/logo.png";
+const SACCO_NAME = 'Geresu Dhuki SACCO';
+const PROFILE_CACHE_KEY = 'sacco.profile';
+
+/* ============ SESSION ============ */
+const SESSION_KEY = "sacco.session";
+const DEFAULT_SESSION_MINUTES = 30;
+let SESSION_MINUTES = DEFAULT_SESSION_MINUTES;
+let awayStartedAt = null, awayCheckInterval = null;
+
+function readSession(){ try{ const r=sessionStorage.getItem(SESSION_KEY); if(!r) return null; const s=JSON.parse(r); return (s&&s.uid)?s:null; }catch(e){ return null; } }
+function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function isSessionRecordValid(s){ return !!(s && s.uid); }
+function getSessionMs(){ const s=readSession(); const m=(SESSION_MINUTES!=null&&SESSION_MINUTES>0)?SESSION_MINUTES:((s&&s.minutes)||DEFAULT_SESSION_MINUTES); return Math.max(1,m)*60000; }
+function readCachedProfile(){ try{ const r=sessionStorage.getItem(PROFILE_CACHE_KEY); if(!r) return null; const p=JSON.parse(r); return (p&&p.uid)?p:null; }catch(e){ return null; } }
+
+function writeCachedProfile(){
+  if(!APP.profile) return;
+  try{
+    const payload = {
+      uid: APP.profile.id || APP.user?.uid || '',
+      role: APP.profile.role || 'viewer',
+      email: APP.profile.email || '',
+      name: APP.profile.fullName || APP.profile.name || 'User',
+      photoURL: APP.profile.photoURL || null,
+      districtId: APP.profile.districtId || '',
+      districtName: APP.profile.districtName || '',
+      branchId: APP.profile.branchId || '',
+      branchName: APP.profile.branchName || '',
+      customerId: APP.profile.customerId || '',
+      customerCode: APP.profile.customerCode || ''
+    };
+    if(payload.uid) sessionStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(payload));
+  }catch(e){}
+}
+function clearCachedProfile(){ try{ sessionStorage.removeItem(PROFILE_CACHE_KEY); }catch(e){} }
+function hideLoaderNow(){ const el=document.getElementById('loader'); if(el) el.classList.add('hide'); }
+function forceLogout(reason){
+  if(awayCheckInterval){ clearInterval(awayCheckInterval); awayCheckInterval=null; }
+  awayStartedAt = null;
+  try{ sessionStorage.clear(); }catch(e){}
+  try{ sessionStorage.setItem('__redirectReason', reason || 'expired'); }catch(e){}
+  clearSession(); clearCachedProfile();
+  try{ signOut(auth); }catch(e){}
+  window.location.replace(LOGIN_URL);
+}
+function isWindowActive(){ return document.visibilityState==='visible' && document.hasFocus(); }
+function startAwayTimer(){
+  if(awayStartedAt) return;
+  awayStartedAt = Date.now();
+  if(awayCheckInterval) clearInterval(awayCheckInterval);
+  awayCheckInterval = setInterval(() => {
+    if(!awayStartedAt) return;
+    if(Date.now() - awayStartedAt >= getSessionMs()){ forceLogout('expired'); return; }
+  }, 1000);
+}
+function stopAwayTimer(){ awayStartedAt=null; if(awayCheckInterval){ clearInterval(awayCheckInterval); awayCheckInterval=null; } }
+function evaluateActivity(){
+  if(isWindowActive()){
+    if(awayStartedAt){ if(Date.now()-awayStartedAt >= getSessionMs()){ forceLogout('expired'); return; } }
+    stopAwayTimer();
+  } else startAwayTimer();
+}
+function startSessionWatcher(){
+  document.addEventListener('visibilitychange', evaluateActivity);
+  window.addEventListener('focus', evaluateActivity);
+  window.addEventListener('blur', evaluateActivity);
+  evaluateActivity();
+}
+async function loadSessionTimeout(){
+  try{
+    const snap = await getDoc(doc(db,'settings','system'));
+    if(snap.exists()){
+      const d = snap.data();
+      let m = DEFAULT_SESSION_MINUTES;
+      if(d.sessionTimeout != null) m = Number(d.sessionTimeout);
+      else if(d.sessionTimeoutMinutes != null) m = Number(d.sessionTimeoutMinutes);
+      if(!isFinite(m) || m < 1) m = DEFAULT_SESSION_MINUTES;
+      if(m > 1440) m = 1440;
+      SESSION_MINUTES = Math.round(m);
+    }
+  }catch(e){}
+  try{ const s=readSession(); if(s){ s.minutes=SESSION_MINUTES; sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } }catch(e){}
+}
+
+/* ============ I18N ============ */
+const I18N = {
+  en: {
+    brandSub:'SACCO Management', logout:'Sign out', loading:'Loading…',
+    navOverview:'Overview', navNetwork:'Network', navOperations:'Operations',
+    navFinance:'Finance', navAdmin:'Administration',
+    dashboard:'Dashboard', districts:'Districts', branches:'Branches', customers:'Customers',
+    savings:'Savings', deposits:'Deposits', loans:'Loans', repayments:'Repayments',
+    withdrawals:'Withdrawals', dividends:'Dividends', shares:'Shares', reports:'Reports',
+    penalties:'Penalties', audit:'Audit Trail', users:'Users', settings:'Settings',
+    role_super_admin:'Super Admin', role_admin:'Admin', role_manager:'Manager',
+    role_cashier:'Cashier', role_teller:'Teller', role_accountant:'Accountant',
+    role_auditor:'Auditor', role_member:'Member', role_viewer:'Viewer',
+    pageTitle:'Shares', pageSub:'One card per customer — new purchases are automatically added',
+    breadcrumbHome:'Dashboard', breadcrumbShares:'Shares',
+    addShare:'Add / Buy Shares',
+    statTotalIssued:'Total Shares Issued', statTotalValue:'Total Share Value',
+    statHolders:'Shareholders', statPending:'Pending Approvals',
+    statBuyVolume:'Buy Volume', statSellVolume:'Sell Volume',
+    searchPlaceholder:'Search by customer, serial, ID, reference or phone…',
+    filterAllDistricts:'All districts', filterAllBranches:'All branches',
+    filterAllTypes:'All share types', filterAllStatus:'All statuses',
+    viewGrid:'Grid', viewTable:'Table',
+    typeBuy:'Buy', typeSell:'Sell',
+    statusPending:'Pending', statusApproved:'Approved', statusRejected:'Rejected', statusMerged:'Merged',
+    tableTitle:'Share Transactions', tableSub:'Each row is a customer — totals merge on approval',
+    colSerial:'Serial No.', colCustomer:'Customer', colType:'Type',
+    colShares:'Shares', colPrice:'Price/Share', colAmount:'Total Amount',
+    colMethod:'Method', colStatus:'Status', colDate:'Date', colActions:'Actions',
+    noShares:'No share transactions yet', noSharesText:'Click "Add / Buy Shares" to record the first one.',
+    noMatch:'No matching share transactions', noMatchText:'Try adjusting your search or filters.',
+    newShareTitle:'Add / Buy Shares', editShareTitle:'Edit Share Transaction',
+    newShareSub:'Select a customer and enter shares. New purchases merge into their existing card on approval.',
+    editShareSub:'Update this share transaction record.',
+    chooseCustomer:'Please choose a customer.',
+    customerSearch:'Search customers…', customerShares:'Current shares held',
+    typeBuyDesc:'Purchase new shares (auto-merged on approval if the customer already holds shares)',
+    typeSellDesc:'Sell shares back to the SACCO',
+    sharesLabel:'Number of Shares', priceLabel:'Price per Share (ETB)',
+    dateLabel:'Transaction Date', methodLabel:'Payment Method',
+    refLabel:'Reference / Receipt No.', notesLabel:'Notes',
+    notesPlaceholder:'Optional notes…',
+    statusLabel:'Status', methodCash:'Cash', methodBank:'Bank Transfer',
+    methodMobile:'Mobile Money', methodCheque:'Cheque', methodOther:'Other',
+    reviewReference:'Reference', reviewNotes:'Notes',
+    notApprovedYet:'— not approved yet —',
+    newBalancePreview:'New total after approval',
+    existingSharesNotice:'This customer already holds {n} approved share(s) on card {serial}. The new entry will be automatically merged into that card once approved.',
+    freshSharesNotice:'First purchase for this customer — a new card will be created once approved.',
+    pendingNotice:'Pending — will appear on the card after approval.',
+    cancel:'Cancel', create:'Submit for Approval', update:'Save Changes', close:'Close',
+    deleteTitle:'Delete Share Transaction',
+    deleteText:'This will permanently remove this share transaction from Firestore.',
+    rowDelete:'Delete', rowEdit:'Edit', rowView:'View',
+    rowApprove:'Approve', rowReject:'Reject', rowPrint:'Print Certificate',
+    reset:'Reset',
+    showing:'Showing', of:'of', sharesWord:'cards',
+    savedOk:'Share transaction updated successfully!',
+    createdOk:'Submitted successfully — pending approval!',
+    deletedOk:'Share transaction deleted.',
+    approvedOk:'Approved and merged into the customer\'s card — totals updated!',
+    rejectedOk:'Share transaction rejected!',
+    errorSave:'Could not save: ', errorDelete:'Could not delete: ',
+    invalidShares:'Number of shares must be greater than zero.',
+    invalidPrice:'Price per share must be greater than zero.',
+    insufficientShares:'Customer does not have enough shares to sell.',
+    logoutTitle:'Logout Confirmation', logoutText:'Are you sure you want to log out?',
+    noPermission:'Permission denied. Check your Firestore rules.',
+    viewTitle:'Share Transaction Details',
+    printSlip:'Print Certificate', slipPreview:'Share Certificate · A4 Landscape',
+    printStatus:'Print Status', printCount:'Copies', serialNumber:'Certificate No.',
+    original:'ORIGINAL', copy:'COPY',
+    firstPrint:'First print — Original', reprint:'Reprint — Copy',
+    printedBy:'Printed by', printedOn:'Printed on',
+    printError:'Could not update print status',
+    docTitle:'Share Certificate', certSubtitle:'Certificate of Shareholding',
+    certBodyIntro:'This is to certify that the member named below is the registered holder of the number of shares indicated, in the Geresu Dhuki Savings and Credit Cooperative, subject to the rules and regulations of the Cooperative.',
+    holderLabel:'Shareholder', sharesHeldLabel:'Shares Held', totalValueLabel:'Total Value',
+    certFooterNote:'This certificate is issued under the seal of the Cooperative and is valid for the stated shares only.',
+    recordedBy:'Recorded by', approvedBy:'Approved by',
+    transactionLabel:'Transaction',
+    existingPurchase:'Total Shares Held (Card)', newPurchase:'New Purchase (Pending)', topupOf:'Top-up of',
+    needsReprint:'Needs reprint',
+    priceChangedWarning:'This record was recorded at {old} per share. The current price is {cur}. It will be adjusted to the current price on approval.',
+    adjustedOnApprove:'Adjusted to current price ({price}/share) on approval.',
+    approveConfirmTitle:'Approve this share transaction?',
+    approveConfirmMsg:'Approving will create/merge the customer\'s share card with these {sh} shares ({amt}).',
+    rejecting:'Reject this share transaction?',
+    currentPriceLabel:'current', avgPriceLabel:'avg',
+    memberNotLinked:'Account not linked',
+    memberNotLinkedText:'Your member account is not linked to a customer record. Please contact your SACCO admin to link your account.',
+    viewOnly:'view only', readOnlyNotice:'You have view-only access to shares. Only Super Admins can create, edit, delete, approve, or print shares.',
+    memberScopeNotice:'Showing your share records only'
+  },
+  am: {}, om: {}
+};
+I18N.am = { ...I18N.en,
+  brandSub:'የሳኮ አስተዳደር', logout:'ውጣ', loading:'በመጫን ላይ…',
+  navOverview:'አጠቃላይ እይታ', navNetwork:'ኔትወርክ', navOperations:'ክንውኖች',
+  navFinance:'ፋይናንስ', navAdmin:'አስተዳደር',
+  dashboard:'ዳሽቦርድ', districts:'ወረዳዎች', branches:'ቅርንጫፎች', customers:'ደንበኞች',
+  savings:'ቁጠባ', deposits:'ተቀማጭ', loans:'ብድር', repayments:'ክፍያዎች',
+  withdrawals:'ወጪዎች', dividends:'ክፍፍል', shares:'አክሲዮን', reports:'ሪፖርቶች',
+  penalties:'ቅጣቶች', audit:'የምዝግብ ታሪክ', users:'ተጠቃሚዎች', settings:'ቅንብሮች',
+  role_super_admin:'ዋና አስተዳዳሪ', role_admin:'አስተዳዳሪ', role_manager:'ሥራ አስኪያጅ',
+  role_cashier:'ገንዘብ ተቀባይ', role_teller:'ገንዘብ ተቀባይ', role_accountant:'ሒሳብ ባለሙያ',
+  role_auditor:'ኦዲተር', role_member:'አባል', role_viewer:'ተመልካች',
+  pageTitle:'አክሲዮን', pageSub:'ለየደንበኛ አንድ ካርድ — አዲስ ግዢዎች በራስ-ሰር ይጨመራሉ',
+  breadcrumbHome:'ዳሽቦርድ', breadcrumbShares:'አክሲዮን',
+  addShare:'አክሲዮን ግዛ / ጨምር',
+  statTotalIssued:'ጠቅላላ የተሰጠ አክሲዮን', statTotalValue:'ጠቅላላ የአክሲዮን ዋጋ',
+  statHolders:'አክሲዮን ባለቤቶች', statPending:'በመጠባበቅ ላይ ማጽደቆች',
+  statBuyVolume:'የግዢ መጠን', statSellVolume:'የሽያጭ መጠን',
+  searchPlaceholder:'በደንበኛ፣ በተከታታይ ቁጥር፣ በመታወቂያ፣ በማጣቀሻ ወይም በስልክ ይፈልጉ…',
+  filterAllDistricts:'ሁሉም ወረዳዎች', filterAllBranches:'ሁሉም ቅርንጫፎች',
+  filterAllTypes:'ሁሉም የአክሲዮን ዓይነቶች', filterAllStatus:'ሁሉም ሁኔታዎች',
+  viewGrid:'ፍርግርግ', viewTable:'ሠንጠረዥ',
+  typeBuy:'ግዢ', typeSell:'ሽያጭ',
+  statusPending:'በመጠባበቅ ላይ', statusApproved:'የጸደቀ', statusRejected:'ውድቅ የተደረገ', statusMerged:'ተዋህዷል',
+  tableTitle:'የአክሲዮን ግብይቶች', tableSub:'እያንዳንዱ ረድፍ ደንበኛ ነው — ድምሮች በማጽደቅ ላይ ይዋሃዳሉ',
+  colSerial:'ተከታታይ ቁጥር', colCustomer:'ደንበኛ', colType:'ዓይነት',
+  colShares:'አክሲዮኖች', colPrice:'ዋጋ/አክሲዮን', colAmount:'ጠቅላላ መጠን',
+  colMethod:'ዘዴ', colStatus:'ሁኔታ', colDate:'ቀን', colActions:'ተግባራት',
+  noShares:'እስካሁን የአክሲዮን ግብይቶች የሉም', noSharesText:'"አክሲዮን ግዛ / ጨምር" ን ተጭነው የመጀመሪያውን ይመዝግቡ።',
+  noMatch:'ተመሳሳይ የአክሲዮን ግብይቶች አልተገኙም', noMatchText:'ፍለጋዎን ወይም ማጣሪያዎን ያስተካክሉ።',
+  newShareTitle:'አክሲዮን ግዛ / ጨምር', editShareTitle:'የአክሲዮን ግብይት አስተካክል',
+  newShareSub:'ደንበኛ ይምረጡ እና አክሲዮን ያስገቡ። አዲስ ግዢዎች በማጽደቅ ጊዜ አስቀድመው ወደሚገኙት ካርድ በራስ-ሰር ይዋሃዳሉ።',
+  editShareSub:'ይህን የአክሲዮን ግብይት መዝገብ ያዘምኑ።',
+  chooseCustomer:'እባክዎ ደንበኛ ይምረጡ።',
+  customerSearch:'ደንበኞችን ይፈልጉ…', customerShares:'ያሁኑ የተያዘ አክሲዮን',
+  typeBuyDesc:'አዲስ አክሲዮን ይግዙ (ደንበኛው አስቀድሞ አክሲዮን ካለው በማጽደቅ ጊዜ በራስ-ሰር ይዋሃዳል)',
+  typeSellDesc:'አክሲዮን ወደ ሳኮው ይሽጡ',
+  sharesLabel:'የአክሲዮን ብዛት', priceLabel:'የአንድ አክሲዮን ዋጋ (ብር)',
+  dateLabel:'የግብይት ቀን', methodLabel:'የክፍያ ዘዴ',
+  refLabel:'ማጣቀሻ / ደረሰኝ ቁጥር', notesLabel:'ማስታወሻዎች',
+  notesPlaceholder:'አማራጭ ማስታወሻ…',
+  statusLabel:'ሁኔታ', methodCash:'ጥሬ ገንዘብ', methodBank:'የባንክ ዝውውር',
+  methodMobile:'የሞባይል ገንዘብ', methodCheque:'ቼክ', methodOther:'ሌላ',
+  reviewReference:'ማጣቀሻ', reviewNotes:'ማስታወሻዎች',
+  notApprovedYet:'— እስካሁን አልተጸደቀም —',
+  newBalancePreview:'ከማጽደቅ በኋላ አዲስ ጠቅላላ',
+  existingSharesNotice:'ይህ ደንበኛ በካርድ {serial} ላይ {n} የጸደቀ አክሲዮን አለው። አዲሱ መዝገብ በማጽደቅ ጊዜ በራስ-ሰር ወደዚያ ካርድ ይዋሃዳል።',
+  freshSharesNotice:'ለዚህ ደንበኛ የመጀመሪያ ግዢ — በማጽደቅ ጊዜ አዲስ ካርድ ይፈጠራል።',
+  pendingNotice:'በመጠባበቅ ላይ — ከማጽደቅ በኋላ በካርዱ ላይ ይታያል።',
+  cancel:'ሰርዝ', create:'ለማጽደቅ አስገባ', update:'ለውጦችን አስቀምጥ', close:'ዝጋ',
+  deleteTitle:'የአክሲዮን ግብይት ሰርዝ',
+  deleteText:'ይህ የአክሲዮን ግብይት ከ Firestore እስከመጨረሻ ይወገዳል።',
+  rowDelete:'ሰርዝ', rowEdit:'አስተካክል', rowView:'ተመልከት',
+  rowApprove:'አጽድቅ', rowReject:'ውድቅ አድርግ', rowPrint:'የአክሲዮን ምስክር ወረቀት አትም',
+  reset:'ዳግም አስጀምር',
+  showing:'እያሳየ', of:'ከ', sharesWord:'ካርዶች',
+  savedOk:'የአክሲዮን ግብይቱ በተሳካ ሁኔታ ተዘምኗል!',
+  createdOk:'በተሳካ ሁኔታ ገብቷል — ማጽደቅ በመጠባበቅ ላይ!',
+  deletedOk:'የአክሲዮን ግብይቱ ተሰርዟል።',
+  approvedOk:'ተጸድቆ ወደ ደንበኛው ካርድ ተዋህዷል — ድምሮች ተዘምነዋል!',
+  rejectedOk:'የአክሲዮን ግብይቱ ውድቅ ተደርጓል!',
+  errorSave:'ማስቀመጥ አልተቻለም: ', errorDelete:'መሰረዝ አልተቻለም: ',
+  invalidShares:'የአክሲዮን ብዛት ከዜሮ በላይ መሆን አለበት።',
+  invalidPrice:'የአንድ አክሲዮን ዋጋ ከዜሮ በላይ መሆን አለበት።',
+  insufficientShares:'ደንበኛው ለመሸጥ በቂ አክሲዮን የለውም።',
+  logoutTitle:'የመውጣት ማረጋገጫ', logoutText:'እርግጠኛ ነዎት መውጣት ይፈልጋሉ?',
+  noPermission:'ፈቃድ ተከልክሏል። የ Firestore ደንቦችን ያረጋግጡ።',
+  viewTitle:'የአክሲዮን ግብይት ዝርዝሮች',
+  printSlip:'ምስክር ወረቀት አትም', slipPreview:'የአክሲዮን ምስክር ወረቀት · A4 አግድም',
+  printStatus:'የህትመት ሁኔታ', printCount:'ቅጂዎች', serialNumber:'የምስክር ወረቀት ቁጥር',
+  original:'ዋና', copy:'ቅጂ',
+  firstPrint:'የመጀመሪያ ህትመት — ዋና', reprint:'እንደገና ህትመት — ቅጂ',
+  printedBy:'ያተመው', printedOn:'የታተመበት',
+  printError:'የህትመት ሁኔታን ማዘመን አልተቻለም',
+  docTitle:'የአክሲዮን ምስክር ወረቀት', certSubtitle:'የአክሲዮን ባለቤትነት ምስክር ወረቀት',
+  certBodyIntro:'ይህ ሰነድ ከታች የተጠቀሰው አባል በገረሱ ዱኪ ቁጠባ እና ብድር ህብረት ስራ ማህበር ውስጥ የተጠቀሰው የአክሲዮን ብዛት ህጋዊ ባለቤት መሆኑን በማህበሩ ህጎች እና ደንቦች መሰረት ያረጋግጣል።',
+  holderLabel:'አክሲዮን ባለቤት', sharesHeldLabel:'የተያዘ አክሲዮን', totalValueLabel:'ጠቅላላ ዋጋ',
+  certFooterNote:'ይህ ምስክር ወረቀት በማህበሩ ማህተም ስር የተሰጠ ሲሆን ለተጠቀሰው አክሲዮን ብቻ የሚሰራ ነው።',
+  recordedBy:'የመዘገበው', approvedBy:'ያጸደቀው',
+  transactionLabel:'ግብይት',
+  existingPurchase:'ጠቅላላ የተያዘ አክሲዮን (ካርድ)', newPurchase:'አዲስ ግዢ (በመጠባበቅ)', topupOf:'የሚከተለው ጭማሪ',
+  needsReprint:'እንደገና መታተም አለበት',
+  priceChangedWarning:'ይህ መዝገብ በዋጋ {old} በአንድ አክሲዮን ተመዝግቧል። የአሁኑ ዋጋ {cur} ነው። በማጽደቅ ጊዜ ወደ አሁኑ ዋጋ ይስተካከላል።',
+  adjustedOnApprove:'በማጽደቅ ጊዜ ወደ አሁኑ ዋጋ ({price}/አክሲዮን) ተስተካክሏል።',
+  approveConfirmTitle:'ይህን የአክሲዮን ግብይት ያጽድቁ?',
+  approveConfirmMsg:'ማጽደቅ የደንበኛውን የአክሲዮን ካርድ ከ{sh} አክሲዮኖች ({amt}) ጋር ይፈጥራል/ያዋህዳል።',
+  rejecting:'ይህን የአክሲዮን ግብይት ውድቅ ያድርጉ?',
+  currentPriceLabel:'የአሁኑ', avgPriceLabel:'አማካይ',
+  memberNotLinked:'መለያ አልተገናኘም',
+  memberNotLinkedText:'የአባል መለያዎ ከደንበኛ መዝገብ ጋር አልተገናኘም። እባክዎ የሳኮ አስተዳዳሪዎን ያግኙ።',
+  viewOnly:'ለንባብ ብቻ', readOnlyNotice:'ለአክሲዮን ለንባብ ብቻ መዳረሻ አለዎት። ዋና አስተዳዳሪዎች ብቻ ማድረግ ይችላሉ።',
+  memberScopeNotice:'የእርስዎ የአክሲዮን መዝገቦች ብቻ እየታዩ ነው'
+};
+I18N.om = { ...I18N.en,
+  brandSub:'Bulchiinsa SACCO', logout:"Ba'i", loading:"Fe'aa jira…",
+  navOverview:'Aguuggama', navNetwork:'Networkii', navOperations:'Hojimaata',
+  navFinance:'Faayinaansii', navAdmin:'Bulchiinsa',
+  dashboard:'Daashboordii', districts:'Aanaalee', branches:'Dameewwan', customers:'Maamiltoota',
+  savings:'Qusannaa', deposits:'Kaasaa', loans:'Liqii', repayments:'Kaffaltuu',
+  withdrawals:'Baasii', dividends:'Qooda', shares:'Hirmaata', reports:'Gabaasa',
+  penalties:'Adaba', audit:'Seenaa Galmee', users:'Fayyadamtoota', settings:"Qindaa'ina",
+  role_super_admin:"Bulchaa Ol'aanaa", role_admin:'Bulchaa Aanaa', role_manager:'Bulchaa',
+  role_cashier:'Kashierii', role_teller:'Kashierii', role_accountant:'Herregaa',
+  role_auditor:'Ooditera', role_member:'Miseensa', role_viewer:'Ilaalaa',
+  pageTitle:'Hirmaata', pageSub:'Maamila tokkoof kaardii tokko — bittaan haaraan ofumaan ni dabalama',
+  breadcrumbHome:'Daashboordii', breadcrumbShares:'Hirmaata',
+  addShare:'Hirmaata Bitadhu / Dabali',
+  statTotalIssued:'Hirmaata Waliigala Kenname', statTotalValue:'Gatii Hirmaataa Waliigalaa',
+  statHolders:'Abbootii Hirmaataa', statPending:'Mirkaneessaa Eegaa',
+  statBuyVolume:'Baay’ina Bittaa', statSellVolume:'Baay’ina Gurgurtaa',
+  searchPlaceholder:'Maamila, lakk. tartiibaa, ID, wabii yookaan bilbilaan barbaadi…',
+  filterAllDistricts:'Aanaa hunda', filterAllBranches:'Damee hunda',
+  filterAllTypes:'Gosoota hirmaataa hunda', filterAllStatus:'Haalota hunda',
+  viewGrid:'Grid', viewTable:'Gabatee',
+  typeBuy:'Bittaa', typeSell:'Gurgurtaa',
+  statusPending:'Eegaa', statusApproved:"Mirkanaa'e", statusRejected:'Kufe', statusMerged:'Walitti makame',
+  tableTitle:'Sochii Hirmaataa', tableSub:"Tarreen tokkoon tokkoon maamila tokko — waliigalli mirkaneessa irratti walitti makama",
+  colSerial:'Lakk. Tartiibaa', colCustomer:'Maamila', colType:'Gosa',
+  colShares:'Hirmaata', colPrice:'Gatii/Hirmaata', colAmount:'Hamma Waliigalaa',
+  colMethod:'Mala', colStatus:'Haala', colDate:'Guyyaa', colActions:'Gocha',
+  noShares:'Amma ammaatti sochiin hirmaataa hin jiru', noSharesText:'"Hirmaata Bitadhu / Dabali" tuqiitii kan jalqabaa galmeessi.',
+  noMatch:'Sochiin hirmaataa wal simu hin argamne', noMatchText:'Barbaacha yookaan filtarii kee sirreessi.',
+  newShareTitle:'Hirmaata Bitadhu / Dabali', editShareTitle:'Sochii Hirmaataa Gulaali',
+  newShareSub:'Maamila filadhuutii hirmaata galchi. Bittaan haaraan yeroo mirkanaa’u kaardii duraan jiru keessa ofumaan ni makama.',
+  editShareSub:'Galmee sochii hirmaataa kana haaromsi.',
+  chooseCustomer:'Maaloo maamila filadhu.',
+  customerSearch:'Maamiltoota barbaadi…', customerShares:'Hirmaata ammaa qabame',
+  typeBuyDesc:'Hirmaata haaraa bitadhu (maamilli yoo duraan hirmaata qabaate yeroo mirkanaa’u ofumaan ni makama)',
+  typeSellDesc:'Hirmaata gara SACCOtti gurguri',
+  sharesLabel:'Baay’ina Hirmaataa', priceLabel:'Gatii Hirmaataa Tokkoo (ETB)',
+  dateLabel:'Guyyaa Sochii', methodLabel:'Mala Kaffaltii',
+  refLabel:'Wabii / Lakk. Nagahee', notesLabel:'Yaadannoowwan',
+  notesPlaceholder:'Yaadannoo filannoo…',
+  statusLabel:'Haala', methodCash:'Maallaqa harkaa', methodBank:'Dabarsa Baankii',
+  methodMobile:'Maallaqa Moobaayilii', methodCheque:'Cheekii', methodOther:'Kan biraa',
+  reviewReference:'Wabii', reviewNotes:'Yaadannoowwan',
+  notApprovedYet:'— amma ammaatti hin mirkaneeffamne —',
+  newBalancePreview:'Waliigala haaraa erga mirkanaa’e booda',
+  existingSharesNotice:'Maamilli kun kaardii {serial} irratti hirmaata {n} mirkanaa’e qaba. Galmeen haaraan yeroo mirkanaa’u ofumaan kaardii sana keessa ni makama.',
+  freshSharesNotice:'Maamilaa kanaaf bittaa jalqabaa — yeroo mirkanaa’u kaardiin haaraan ni uumama.',
+  pendingNotice:'Eegaa — yeroo mirkanaa’u kaardii irratti ni mul’ata.',
+  cancel:'Haqi', create:'Mirkaneessaaf Galchi', update:'Jijjiirama Olkaasi', close:'Cufi',
+  deleteTitle:'Sochii Hirmaataa Haqi',
+  deleteText:'Kun sochii hirmaataa kana Firestore irraa guutummaatti ni haqa.',
+  rowDelete:'Haqi', rowEdit:'Gulaali', rowView:'Ilaali',
+  rowApprove:'Mirkaneessi', rowReject:'Garfii', rowPrint:'Waraqaa Ragaa Maxxansi',
+  reset:'Deebisi',
+  showing:'Agarsiisaa', of:'keessaa', sharesWord:'kaardii',
+  savedOk:"Sochiin hirmaataa milkaa'inaan haaromfame!",
+  createdOk:'Milkaa’inaan galcheera — mirkaneessa eegaa jira!',
+  deletedOk:'Sochiin hirmaataa haqame.',
+  approvedOk:'Mirkanaa’ee gara kaardii maamilaa makame — waliigalli haaromfame!',
+  rejectedOk:'Sochiin hirmaataa garfame!',
+  errorSave:"Olkaa'uu hin dandeenye: ", errorDelete:'Haquu hin dandeenye: ',
+  invalidShares:"Baay'inni hirmaataa zeeroo caalaa guddaa ta'uu qaba.",
+  invalidPrice:"Gatiin hirmaataa tokkoo zeeroo caalaa guddaa ta'uu qaba.",
+  insufficientShares:'Maamilli gurguruuf hirmaata gahaa hin qabu.',
+  logoutTitle:"Mirkaneessa Ba'uu", logoutText:"Dhuguma ba'uu barbaadda?",
+  noPermission:'Hayyamni dhorkame. Seera Firestore kee ilaali.',
+  viewTitle:"Bal'ina Sochii Hirmaataa",
+  printSlip:'Waraqaa Ragaa Maxxansi', slipPreview:'Waraqaa Ragaa Hirmaataa · A4 Landscape',
+  printStatus:'Haala Maxxansaa', printCount:'Koppiiwwan', serialNumber:'Lakk. Waraqaa Ragaa',
+  original:'JALQABAA', copy:'KOPPII',
+  firstPrint:'Maxxansa jalqabaa — Jalqabaa', reprint:'Maxxansa irra deebii — Koppii',
+  printedBy:'Kan maxxanse', printedOn:'Yeroo maxxanfame',
+  printError:"Haala maxxansaa haaromsuun hin danda'amne",
+  docTitle:'Waraqaa Ragaa Hirmaataa', certSubtitle:'Waraqaa Ragaa Abbummaa Hirmaataa',
+  certBodyIntro:'Waraqaan kun miseensi armaan gadii maqaan ibsame, Waliigaltee Qusannaa fi Liqii Garasuu Dhukii keessatti baay’ina hirmaataa ibsame qabaachuu isaa, seera fi dambii Waliigaltee hordofuudhaan mirkaneessa.',
+  holderLabel:'Abbaa Hirmaataa', sharesHeldLabel:'Hirmaata Qabame', totalValueLabel:'Gatii Waliigalaa',
+  certFooterNote:'Waraqaan ragaa kun chaappaa Waliigaltee jalatti kennamee hirmaata ibsameef qofa tajaajila.',
+  recordedBy:'Kan Galmeesse', approvedBy:'Kan Mirkaneesse',
+  transactionLabel:'Sochii',
+  existingPurchase:'Hirmaata Waliigalaa Qabame (Kaardii)', newPurchase:'Bittaa Haaraa (Eegaa)', topupOf:'Itti dabaluu',
+  needsReprint:'Irra deebi’ii maxxansuu qaba',
+  priceChangedWarning:'Galmeen kun gatii {old} hirmaata tokkoof galmeeffame. Gatiin ammaa {cur} dha. Yeroo mirkaneessu gara gatii ammaatti ni sirreeffama.',
+  adjustedOnApprove:'Yeroo mirkaneessu gara gatii ammaa ({price}/hirmaata) sirreeffame.',
+  approveConfirmTitle:'Sochii hirmaataa kana mirkaneessitaa?',
+  approveConfirmMsg:'Mirkaneessuun kaardii maamilaa hirmaata {sh} ({amt}) waliin uuma/walitti maka.',
+  rejecting:'Sochii hirmaataa kana garfitaa?',
+  currentPriceLabel:'ammaa', avgPriceLabel:'giddu-galeessa',
+  memberNotLinked:'Herregni hin hidhamne',
+  memberNotLinkedText:'Herregni miseensummaa kee galmee maamilaa waliin hin hidhamne. Maaloo bulchaa SACCO keessan qunnamaa.',
+  viewOnly:'dubbisuu qofa', readOnlyNotice:"Hirmaataaf hayyama dubbisuu qofa qabda. Bulchaan Ol'aanaan qofa uumuu, jijjiiruu, haquu, mirkaneessuu, fi maxxansuu danda'u.",
+  memberScopeNotice:'Galmeewwan hirmaataa kee qofa agarsiisaa jira'
+};
+
+const SUPPORTED = ['en','am','om'];
+const FALLBACK = 'en';
+const LANG_KEY = 'sacco.lang';
+let LANG = 'en';
+const t = (k, v) => {
+  let s = (I18N[LANG] && I18N[LANG][k]) || I18N[FALLBACK][k] || k;
+  if(v) Object.keys(v).forEach(x => { s = s.replace('{'+x+'}', v[x]); });
+  return s;
+};
+
+/* ============ HELPERS ============ */
+const esc = (s) => (s == null ? '' : String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = (n) => (n || '?').trim().split(/\s+/).slice(0,2).map(s => s[0]).join('').toUpperCase();
+const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+const money = (v) => 'ETB ' + num(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const moneyShort = (v) => {
+  const n = num(v);
+  if(!n) return 'ETB 0';
+  if(n >= 1e9) return 'ETB ' + (n/1e9).toFixed(2) + 'B';
+  if(n >= 1e6) return 'ETB ' + (n/1e6).toFixed(2) + 'M';
+  if(n >= 1e3) return 'ETB ' + (n/1e3).toFixed(1) + 'K';
+  return 'ETB ' + n.toLocaleString();
+};
+const fmtNum = (v) => num(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
+const toDate = (v) => { if(!v) return null; if(v.toDate) return v.toDate(); if(typeof v === 'string') return new Date(v); return v; };
+const fmtDate = (v) => {
+  if(!v) return '—';
+  const d = toDate(v);
+  if(!d || isNaN(d)) return typeof v === 'string' ? v : '—';
+  return d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+};
+const fmtDateTime = (v) => {
+  const d = toDate(v);
+  if(!d || isNaN(d)) return '—';
+  return d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+};
+const customerName = (c) => {
+  if(!c) return '—';
+  if(LANG === 'am' && c.fullNameAm) return c.fullNameAm;
+  if(c.fullName) return c.fullName;
+  const en = [c.firstNameEn, c.middleNameEn, c.lastNameEn].filter(Boolean).join(' ').trim();
+  if(en) return en;
+  const am = [c.firstNameAm, c.middleNameAm, c.lastNameAm].filter(Boolean).join(' ').trim();
+  return am || '—';
+};
+const normalizePhone = (v) => {
+  let s = String(v || '').replace(/\D/g,'');
+  if(s.startsWith('251') && s.length > 9) s = s.slice(3);
+  if(s.startsWith('0')) s = s.slice(1);
+  return s.slice(0,9);
+};
+const formatPhone = (v) => {
+  const s = normalizePhone(v);
+  if(s.length !== 9) return v || '';
+  return '+251 ' + s.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+};
+function toast(msg, type='success'){
+  const wrap = document.getElementById('toast-container'); if(!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast toast--' + type;
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+  el.innerHTML = `<i class="fas ${icons[type] || 'fa-info-circle'}"></i><span>${esc(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3800);
+  setTimeout(() => el.remove(), 4200);
+}
+const LOGO_FALLBACK = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#5b21b6"/><circle cx="50" cy="47" r="25" fill="none" stroke="#f0c96a" stroke-width="3.5"/><text x="50" y="59" font-family="Georgia,serif" font-size="30" font-weight="900" fill="#f0c96a" text-anchor="middle">G</text></svg>`;
+const LOGO_HTML = `<img src="${LOGO_URL}" alt="${SACCO_NAME}" onerror="this.onerror=null; this.outerHTML=this.dataset.fallback;" data-fallback="${LOGO_FALLBACK.replace(/"/g, '&quot;')}">`;
+
+/* ============ ROLES ============ */
+const ROLES = { super_admin:'role_super_admin', admin:'role_admin', manager:'role_manager', cashier:'role_cashier', teller:'role_teller', accountant:'role_accountant', auditor:'role_auditor', member:'role_member', viewer:'role_viewer' };
+const roleLabel = (r) => ROLES[r] ? t(ROLES[r]) : (r || '').replace(/_/g,' ');
+const hasRole = (...roles) => roles.includes(APP.profile?.role);
+
+const canView    = () => !!APP.profile?.role || APP.profile?.role === 'loading';
+const isSuperAdmin = () => APP.profile?.role === 'super_admin';
+
+/* ============ SUPER-ADMIN ONLY WRITES ============ */
+const canCreate  = () => isSuperAdmin();
+const canApprove = () => isSuperAdmin();
+const canEdit    = () => isSuperAdmin();
+const canDelete  = () => isSuperAdmin();
+const canPrint   = () => isSuperAdmin();
+
+/* ============ STATE ============ */
+const APP = {
+  user: null, profile: null,
+  customers: [], districts: [], branches: [],
+  shares: [],
+  unsubs: [],
+  filters: { search:'', districtId:'', branchId:'', type:'', status:'' },
+  view: 'grid', page: 1, pageSize: 12,
+  settings: { sharePrice: 100, saccoName: SACCO_NAME },
+  memberDataLoaded: false
+};
+
+/* ============ SCOPE ============ */
+function scopeCustomers(){
+  if(!APP.profile) return [];
+  const role = APP.profile.role;
+  if(role === 'super_admin' || role === 'auditor' || role === 'loading') return APP.customers.slice();
+  if(['admin','manager','cashier','teller','accountant'].includes(role)){
+    if(APP.profile.region) return APP.customers.filter(c => c.region === APP.profile.region);
+    return APP.customers.slice();
+  }
+  if(role === 'member'){
+    const p = APP.profile;
+    if(!p.customerId && !p.customerCode) return [];
+    return APP.customers.filter(c =>
+      c.userId === p.id
+      || c.id === p.customerId
+      || c.customerId === p.customerId
+      || (p.customerCode && c.customerId === p.customerCode)
+    );
+  }
+  return APP.customers.slice();
+}
+function scopeShares(){
+  if(!APP.profile) return [];
+  const role = APP.profile.role;
+  if(role === 'member'){
+    const cid = APP.profile.customerId;
+    if(!cid) return [];
+    return APP.shares.filter(s =>
+      s.customerId === cid || s.customerDocId === cid || s.memberId === cid
+    );
+  }
+  const ids = new Set(scopeCustomers().map(c => c.id));
+  const cids = new Set(scopeCustomers().map(c => c.customerId).filter(Boolean));
+  return APP.shares.filter(s => {
+    const mId = s.customerId || s.memberId;
+    const dId = s.customerDocId;
+    return ids.has(mId) || ids.has(dId) || cids.has(mId) || !mId;
+  });
+}
+function customerById(id){ if(!id) return null; return APP.customers.find(c => c.id === id || c.customerId === id) || null; }
+function districtById(id){ return APP.districts.find(d => d.id === id) || null; }
+function branchById(id){ return APP.branches.find(b => b.id === id) || null; }
+function generateSerialNumber(){
+  const yr = new Date().getFullYear();
+  const rnd = Math.floor(100000 + Math.random() * 900000);
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suf = '';
+  for(let i = 0; i < 3; i++) suf += chars[Math.floor(Math.random() * chars.length)];
+  return `SH-${yr}-${rnd}-${suf}`;
+}
+
+/* ============ SHARE MODEL ============ */
+function findCustomerCard(customer, excludeId){
+  if(!customer) return null;
+  const cid = customer.customerId || customer.id;
+  return APP.shares.find(sh => {
+    if(excludeId && sh.id === excludeId) return false;
+    const isOwn = sh.customerId === cid || sh.memberId === cid ||
+                  sh.customerId === customer.id || sh.memberId === customer.id ||
+                  sh.customerDocId === customer.id;
+    if(!isOwn) return false;
+    if(String(sh.status || '').toLowerCase() !== 'approved') return false;
+    if(sh.isMerged) return false;
+    const type = String(sh.type || '').toLowerCase();
+    return type === 'buy' || type === 'share_buy';
+  }) || null;
+}
+function customerShares(customer, excludeShareId){
+  if(!customer) return 0;
+  const cid = customer.customerId || customer.id;
+  let total = 0;
+  APP.shares.forEach(sh => {
+    if(excludeShareId && sh.id === excludeShareId) return;
+    const isOwn = sh.customerId === cid || sh.memberId === cid ||
+                  sh.customerId === customer.id || sh.memberId === customer.id ||
+                  sh.customerDocId === customer.id;
+    if(!isOwn) return;
+    if(String(sh.status || '').toLowerCase() !== 'approved') return;
+    if(sh.isMerged) return;
+    const type = String(sh.type || '').toLowerCase();
+    const n = num(sh.shares);
+    if(type === 'buy' || type === 'share_buy') total += n;
+    else if(type === 'sell' || type === 'share_sell') total -= n;
+  });
+  return Math.max(0, total);
+}
+function customerSharesValue(customer, excludeShareId){
+  if(!customer) return 0;
+  const cid = customer.customerId || customer.id;
+  let total = 0;
+  APP.shares.forEach(sh => {
+    if(excludeShareId && sh.id === excludeShareId) return;
+    const isOwn = sh.customerId === cid || sh.memberId === cid ||
+                  sh.customerId === customer.id || sh.memberId === customer.id ||
+                  sh.customerDocId === customer.id;
+    if(!isOwn) return;
+    if(String(sh.status || '').toLowerCase() !== 'approved') return;
+    if(sh.isMerged) return;
+    const type = String(sh.type || '').toLowerCase();
+    const amt = num(sh.amount);
+    if(type === 'buy' || type === 'share_buy') total += amt;
+    else if(type === 'sell' || type === 'share_sell') total -= amt;
+  });
+  return Math.max(0, total);
+}
+
+/* ============ NAV ============ */
+function navDef(){
+  return [
+    { section: t('navOverview'), items: [
+      { key:'dashboard', label: t('dashboard'), icon:'fa-th-large', href:'dashboard.html', roles:['*'] }
+    ]},
+    { section: t('navNetwork'), items: [
+      { key:'districts', label: t('districts'), icon:'fa-map-marked-alt', href:'districts.html', roles:['super_admin','admin','auditor'] },
+      { key:'branches',  label: t('branches'),  icon:'fa-code-branch',    href:'branches.html', roles:['super_admin','admin','auditor','manager','cashier'] }
+    ]},
+    { section: t('navOperations'), items: [
+      { key:'customers', label: t('customers'), icon:'fa-users',        href:'customers.html', roles:['super_admin','admin','manager','cashier','auditor'] },
+      { key:'savings',   label: t('savings'),   icon:'fa-piggy-bank',   href:'savings.html', roles:['super_admin','admin','manager','cashier','auditor','member'] },
+      { key:'loans',     label: t('loans'),     icon:'fa-file-invoice', href:'loans.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] },
+      { key:'shares',    label: t('shares'),    icon:'fa-chart-pie',    href:'share.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] }
+    ]},
+    { section: t('navFinance'), items: [
+      { key:'deposits',    label: t('deposits'),    icon:'fa-hand-holding-usd', href:'deposits.html', roles:['super_admin','admin','manager','cashier','auditor'] },
+      { key:'withdrawals', label: t('withdrawals'), icon:'fa-money-bill-wave',  href:'withdrawals.html', roles:['super_admin','admin','manager','cashier','auditor'] },
+      { key:'dividends',   label: t('dividends'),   icon:'fa-gift',             href:'dividends.html', roles:['super_admin','admin'] },
+      { key:'penalties',   label: t('penalties'),   icon:'fa-exclamation-triangle', href:'penalties.html', roles:['super_admin','admin','manager','cashier'] }
+    ]},
+    { section: t('navAdmin'), items: [
+      { key:'reports', label: t('reports'), icon:'fa-chart-bar',      href:'reports.html', roles:['super_admin','admin','manager','auditor'] },
+      { key:'audit',   label: t('audit'),   icon:'fa-clipboard-list', href:'audit.html', roles:['super_admin','admin','auditor'] },
+      { key:'users',   label: t('users'),   icon:'fa-user-cog',       href:'users.html', roles:['super_admin','admin'] },
+      { key:'settings',label: t('settings'),icon:'fa-cog',            href:'settings.html', roles:['*'] }
+    ]}
+  ];
+}
+const canSee = (item) => item.roles.includes('*') || item.roles.includes(APP.profile?.role) || APP.profile?.role === 'super_admin' || APP.profile?.role === 'loading';
+
+/* ============ SHELL ============ */
+function renderShell(){
+  const navHtml = navDef().map(g => {
+    const items = g.items.filter(canSee);
+    if(!items.length) return '';
+    return `<div class="sidebar__section">${esc(g.section)}</div>` +
+      items.map(it => {
+        const active = it.key === 'shares' ? ' is-active' : '';
+        return `<a class="nav-item${active}" href="${it.href}" data-tooltip="${esc(it.label)}">
+          <i class="fas ${it.icon}"></i><span class="nav-item__label">${esc(it.label)}</span>
+        </a>`;
+      }).join('');
+  }).join('');
+  const p = APP.profile || {};
+  const avatarHtml = p.photoURL ? `<img src="${esc(p.photoURL)}" alt="">` : esc(initials(p.fullName || p.name || p.email || 'U'));
+
+  document.getElementById('app').innerHTML = `
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+          <div class="sidebar__logo">${LOGO_HTML}</div>
+          <div class="sidebar__identity">
+            <div class="sidebar__title">${esc(APP.settings.saccoName || SACCO_NAME)}</div>
+            <div class="sidebar__subtitle">${esc(t('brandSub'))}</div>
+          </div>
+          <button class="sidebar__collapse" id="sbCollapseBtn"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar__nav">${navHtml}</nav>
+        <div class="sidebar__footer">
+          <button class="sidebar__logout" id="sbLogout">
+            <i class="fas fa-sign-out-alt"></i><span>${esc(t('logout'))}</span>
+          </button>
+        </div>
+      </aside>
+
+      <header class="topbar">
+        <button class="topbar__menu" id="btnMenu"><i class="fas fa-bars"></i></button>
+        <div class="topbar__spacer"></div>
+        <div class="topbar__actions">
+          <div class="lang-toggle">
+            <button data-lang="en" class="${LANG==='en'?'is-active':''}">EN</button>
+            <button data-lang="am" class="${LANG==='am'?'is-active':''}">አማ</button>
+            <button data-lang="om" class="${LANG==='om'?'is-active':''}">OM</button>
+          </div>
+          <div class="user-btn" id="userBtn">
+            <div class="user-btn__avatar">${avatarHtml}</div>
+            <div>
+              <span class="user-btn__name">${esc(p.fullName || p.name || 'User')}</span>
+              <span class="user-btn__role">${esc(roleLabel(p.role))}</span>
+            </div>
+            <div class="dropdown__panel hidden" id="userMenu">
+              <div class="dropdown__header">
+                <strong>${esc(p.fullName || p.name || 'User')}</strong>
+                <span>${esc(p.email || '')} · ${esc(roleLabel(p.role))}</span>
+              </div>
+              <button class="dropdown__item dropdown__item--danger" id="menuLogout">
+                <i class="fas fa-sign-out-alt"></i><span>${esc(t('logout'))}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="main" id="mainContent"></main>
+    </div>`;
+
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.getElementById('sbCollapseBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const c = !document.body.classList.contains('sidebar-collapsed');
+    document.body.classList.toggle('sidebar-collapsed', c);
+    try { localStorage.setItem('sacco.sidebar', c ? 'collapsed' : 'expanded'); } catch(e){}
+  });
+  document.getElementById('btnMenu')?.addEventListener('click', () => document.body.classList.toggle('sb-open'));
+  document.getElementById('overlay')?.addEventListener('click', () => document.body.classList.remove('sb-open'));
+  document.getElementById('sbLogout')?.addEventListener('click', showLogoutModal);
+  document.getElementById('menuLogout')?.addEventListener('click', showLogoutModal);
+  const ub = document.getElementById('userBtn');
+  ub?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('userMenu')?.classList.toggle('hidden');
+  });
+  document.addEventListener('click', (e) => {
+    if(!e.target.closest('#userBtn')) document.getElementById('userMenu')?.classList.add('hidden');
+  });
+  try { if(localStorage.getItem('sacco.sidebar') === 'collapsed') document.body.classList.add('sidebar-collapsed'); } catch(e){}
+}
+function setLang(lang){
+  if(!SUPPORTED.includes(lang)) lang = FALLBACK;
+  LANG = lang;
+  try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('lang-am', lang === 'am');
+  renderShell();
+  renderMain();
+}
+
+/* ============ MAIN ============ */
+function renderMain(){
+  const host = document.getElementById('mainContent');
+  if(!host) return;
+  if(!canView()){
+    host.innerHTML = `<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:20px;padding:80px 24px;">
+      <i class="fas fa-lock"></i><div class="empty__title">${esc(t('noPermission'))}</div></div>`;
+    return;
+  }
+
+  if(APP.profile?.role === 'member' && APP.memberDataLoaded && !APP.customers.length){
+    host.innerHTML = `<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:20px;padding:80px 24px;">
+      <i class="fas fa-unlink" style="color:#b8860b"></i>
+      <div class="empty__title">${esc(t('memberNotLinked'))}</div>
+      <div class="empty__text">${esc(t('memberNotLinkedText'))}</div>
+    </div>`;
+    return;
+  }
+
+  const all = scopeShares();
+  let totalBuy = 0, totalSell = 0, totalValue = 0, pendingCount = 0;
+  const holders = new Set();
+  all.forEach(s => {
+    if(s.isMerged) return;
+    const status = String(s.status || '').toLowerCase();
+    const type = String(s.type || '').toLowerCase();
+    const n = num(s.shares), amt = num(s.amount);
+    if(status === 'approved'){
+      if(type === 'buy' || type === 'share_buy'){ totalBuy += n; totalValue += amt; }
+      else if(type === 'sell' || type === 'share_sell'){ totalSell += n; totalValue -= amt; }
+      if(s.customerId) holders.add(s.customerId);
+    } else if(status === 'pending') pendingCount++;
+  });
+  totalValue = Math.max(0, Math.round(totalValue * 100) / 100);
+  const totalIssued = Math.max(0, totalBuy - totalSell);
+  const districtOptions = APP.districts.slice().sort((a,b) => (a.name||'').localeCompare(b.name||''));
+  const branchOptions = APP.filters.districtId ? APP.branches.filter(b => b.districtId === APP.filters.districtId)
+                                                : APP.branches.slice().sort((a,b) => (a.name||'').localeCompare(b.name||''));
+  const sharePrice = num(APP.settings.sharePrice);
+  const avgPrice = totalIssued > 0 ? Math.round((totalValue / totalIssued) * 100) / 100 : 0;
+  const priceDiverged = avgPrice > 0 && Math.abs(avgPrice - sharePrice) > 0.01;
+  const isMemberView = APP.profile?.role === 'member';
+
+  host.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-head__title">${esc(t('pageTitle'))}</h1>
+        <p class="page-head__sub">${esc(t('pageSub'))}</p>
+      </div>
+      <div class="page-head__actions">
+        ${canCreate() ? `<button class="btn btn--violet btn--sm" id="addShareBtn">
+          <i class="fas fa-plus"></i> ${esc(t('addShare'))}</button>` : ''}
+      </div>
+    </div>
+
+    ${!isSuperAdmin() ? `<div class="alert alert--info" style="margin-bottom:16px">
+      <i class="fas fa-eye"></i>
+      <div><strong>${esc(t('viewOnly'))}</strong> — ${esc(t('readOnlyNotice'))}</div>
+    </div>` : ''}
+
+    ${isMemberView ? `<div class="alert alert--success" style="margin-bottom:16px">
+      <i class="fas fa-user"></i>
+      <div>${esc(t('memberScopeNotice'))}</div>
+    </div>` : ''}
+
+    <div class="breadcrumb">
+      <span class="breadcrumb__item is-link" onclick="window.location.href='dashboard.html'">
+        <i class="fas fa-home" style="margin-right:6px;"></i>${esc(t('breadcrumbHome'))}
+      </span>
+      <span style="color:#cbd5e1;font-weight:400">›</span>
+      <span class="breadcrumb__item is-active">${esc(t('breadcrumbShares'))}</span>
+      <span style="margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)">${esc(money(sharePrice))} / share</span>
+    </div>
+
+    <section class="stats">
+      <div class="stat stat--violet">
+        <div class="stat__head"><div class="stat__label">${esc(t('statTotalIssued'))}</div>
+          <div class="stat__icon"><i class="fas fa-chart-pie"></i></div></div>
+        <div class="stat__value">${fmtNum(totalIssued)}</div>
+        <div class="stat__hint">${esc(t('statBuyVolume'))}: ${fmtNum(totalBuy)} · ${esc(t('statSellVolume'))}: ${fmtNum(totalSell)}</div>
+      </div>
+      <div class="stat stat--blue">
+        <div class="stat__head"><div class="stat__label">${esc(t('statTotalValue'))}</div>
+          <div class="stat__icon"><i class="fas fa-coins"></i></div></div>
+        <div class="stat__value" style="font-size:20px;">${esc(moneyShort(totalValue))}</div>
+        <div class="stat__hint">
+          ${fmtNum(totalIssued)} shares · ${esc(t('currentPriceLabel'))} ${esc(money(sharePrice))}/share${priceDiverged ? ` · ${esc(t('avgPriceLabel'))} ${esc(money(avgPrice))}/share` : ''}
+        </div>
+      </div>
+      <div class="stat stat--green">
+        <div class="stat__head"><div class="stat__label">${esc(t('statHolders'))}</div>
+          <div class="stat__icon"><i class="fas fa-users"></i></div></div>
+        <div class="stat__value">${holders.size}</div>
+        <div class="stat__hint">${esc(t('statTotalIssued'))}</div>
+      </div>
+      <div class="stat stat--gold">
+        <div class="stat__head"><div class="stat__label">${esc(t('statPending'))}</div>
+          <div class="stat__icon"><i class="fas fa-hourglass-half"></i></div></div>
+        <div class="stat__value">${pendingCount}</div>
+        <div class="stat__hint">${esc(t('statusPending'))}</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <div>
+          <div class="card__title">${esc(t('tableTitle'))}</div>
+          <div class="card__sub">${esc(t('tableSub'))}</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar__search">
+          <i class="fas fa-search"></i>
+          <input type="search" id="fltSearch" placeholder="${esc(t('searchPlaceholder'))}" value="${esc(APP.filters.search)}">
+        </div>
+        ${!isMemberView && districtOptions.length ? `<select id="fltDistrict">
+          <option value="">${esc(t('filterAllDistricts'))}</option>
+          ${districtOptions.map(d => `<option value="${esc(d.id)}" ${APP.filters.districtId===d.id?'selected':''}>${esc(d.name || d.id)}</option>`).join('')}
+        </select>` : ''}
+        ${!isMemberView && branchOptions.length ? `<select id="fltBranch">
+          <option value="">${esc(t('filterAllBranches'))}</option>
+          ${branchOptions.map(b => `<option value="${esc(b.id)}" ${APP.filters.branchId===b.id?'selected':''}>${esc(b.name || b.id)}</option>`).join('')}
+        </select>` : ''}
+        <select id="fltType">
+          <option value="">${esc(t('filterAllTypes'))}</option>
+          <option value="buy" ${APP.filters.type==='buy'?'selected':''}>${esc(t('typeBuy'))}</option>
+          <option value="sell" ${APP.filters.type==='sell'?'selected':''}>${esc(t('typeSell'))}</option>
+        </select>
+        <select id="fltStatus">
+          <option value="">${esc(t('filterAllStatus'))}</option>
+          <option value="pending" ${APP.filters.status==='pending'?'selected':''}>${esc(t('statusPending'))}</option>
+          <option value="approved" ${APP.filters.status==='approved'?'selected':''}>${esc(t('statusApproved'))}</option>
+          <option value="rejected" ${APP.filters.status==='rejected'?'selected':''}>${esc(t('statusRejected'))}</option>
+          <option value="merged" ${APP.filters.status==='merged'?'selected':''}>${esc(t('statusMerged'))}</option>
+        </select>
+        <div class="toolbar__right">
+          <div class="view-toggle">
+            <button data-view="grid" class="${APP.view==='grid'?'is-active':''}"><i class="fas fa-th-large"></i> ${esc(t('viewGrid'))}</button>
+            <button data-view="table" class="${APP.view==='table'?'is-active':''}"><i class="fas fa-list"></i> ${esc(t('viewTable'))}</button>
+          </div>
+          <button class="btn btn--sm" id="clearFiltersBtn"><i class="fas fa-undo"></i> ${esc(t('reset'))}</button>
+        </div>
+      </div>
+      <div id="contentHost"></div>
+    </section>`;
+
+  renderContent();
+  wireMainEvents();
+}
+
+/* ============ FILTERS ============ */
+function filteredShares(){
+  let list = scopeShares();
+  if(APP.filters.status !== 'merged'){
+    list = list.filter(s => !s.isMerged);
+  }
+  const s = APP.filters.search.trim().toLowerCase();
+  if(s){
+    list = list.filter(sh => {
+      const c = customerById(sh.customerId || sh.customerDocId);
+      const name = customerName(c).toLowerCase();
+      return name.includes(s)
+          || (sh.serialNumber || '').toLowerCase().includes(s)
+          || (sh.customerId || '').toLowerCase().includes(s)
+          || (sh.reference || '').toLowerCase().includes(s)
+          || (sh.notes || '').toLowerCase().includes(s)
+          || (c?.phone || '').toLowerCase().includes(s)
+          || (c?.customerId || '').toLowerCase().includes(s);
+    });
+  }
+  if(APP.filters.districtId){
+    const ids = new Set(scopeCustomers().filter(c => c.districtId === APP.filters.districtId).map(c => c.id));
+    list = list.filter(sh => ids.has(sh.customerDocId) || ids.has(sh.customerId));
+  }
+  if(APP.filters.branchId){
+    const ids = new Set(scopeCustomers().filter(c => c.branchId === APP.filters.branchId).map(c => c.id));
+    list = list.filter(sh => ids.has(sh.customerDocId) || ids.has(sh.customerId));
+  }
+  if(APP.filters.type){
+    list = list.filter(sh => {
+      const type = String(sh.type || '').toLowerCase().replace('share_','');
+      return type === APP.filters.type;
+    });
+  }
+  if(APP.filters.status && APP.filters.status !== 'merged'){
+    list = list.filter(sh => (sh.status || '') === APP.filters.status);
+  }
+  return list.slice().sort((a, b) => {
+    const da = toDate(b.createdAt || b.date)?.getTime() || 0;
+    const db2 = toDate(a.createdAt || a.date)?.getTime() || 0;
+    return db2 - da;
+  });
+}
+function renderContent(){
+  const host = document.getElementById('contentHost');
+  if(!host) return;
+  const list = filteredShares();
+  if(!list.length){
+    const isFiltered = APP.filters.search || APP.filters.districtId || APP.filters.branchId || APP.filters.type || APP.filters.status;
+    host.innerHTML = `<div class="empty">
+      <i class="fas ${isFiltered ? 'fa-search' : 'fa-chart-pie'}"></i>
+      <div class="empty__title">${isFiltered ? esc(t('noMatch')) : esc(t('noShares'))}</div>
+      <div class="empty__text">${isFiltered ? esc(t('noMatchText')) : esc(t('noSharesText'))}</div>
+    </div>`;
+    return;
+  }
+  if(APP.view === 'table') renderTableView(host, list);
+  else renderGridView(host, list);
+}
+
+/* ============ HELPERS ============ */
+function shareTypeKey(type){
+  const s = String(type || '').toLowerCase();
+  if(s === 'buy' || s === 'share_buy') return 'buy';
+  if(s === 'sell' || s === 'share_sell') return 'sell';
+  return 'buy';
+}
+function shareTypeLabel(type){ return shareTypeKey(type) === 'buy' ? t('typeBuy') : t('typeSell'); }
+function shareTypeCls(type){ return shareTypeKey(type) === 'buy' ? 'tag--green' : 'tag--red'; }
+function shareCardClass(sh){
+  if(sh.isMerged) return 'share-card--merged';
+  const status = String(sh.status || '').toLowerCase();
+  if(status === 'pending') return 'share-card--pending';
+  if(status === 'rejected') return 'share-card--rejected';
+  return 'share-card--' + shareTypeKey(sh.type);
+}
+function shareStatusLabel(status){
+  const s = String(status || '').toLowerCase();
+  if(s === 'pending') return t('statusPending');
+  if(s === 'approved') return t('statusApproved');
+  if(s === 'rejected') return t('statusRejected');
+  if(s === 'merged') return t('statusMerged');
+  return status || '—';
+}
+function shareStatusBadgeCls(sh){
+  if(sh && sh.isMerged) return 'status-badge--merged';
+  const s = String((sh && sh.status) || '').toLowerCase();
+  if(s === 'approved') return 'status-badge--approved';
+  if(s === 'rejected') return 'status-badge--rejected';
+  return 'status-badge--pending';
+}
+function methodLabel(method){
+  const m = String(method || '').toLowerCase();
+  if(m === 'cash') return t('methodCash');
+  if(m === 'bank') return t('methodBank');
+  if(m === 'mobile') return t('methodMobile');
+  if(m === 'cheque' || m === 'check') return t('methodCheque');
+  return method || '—';
+}
+
+/* ============ GRID ============ */
+function renderGridView(host, list){
+  const pages = Math.max(1, Math.ceil(list.length / APP.pageSize));
+  if(APP.page > pages) APP.page = pages;
+  const start = (APP.page - 1) * APP.pageSize;
+  const pageList = list.slice(start, start + APP.pageSize);
+  host.innerHTML = `<div class="shares-grid">${pageList.map(sh => renderShareCard(sh)).join('')}</div>
+    ${renderPagination(list.length, pages, start, pageList.length)}`;
+  host.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', () => handleRowAction(btn.dataset.action, btn.dataset.id)));
+  host.querySelectorAll('[data-page]').forEach(btn => btn.addEventListener('click', () => {
+    const p = Number(btn.dataset.page);
+    if(p >= 1 && p <= pages){ APP.page = p; renderContent(); }
+  }));
+}
+function renderShareCard(sh){
+  const c = customerById(sh.customerId || sh.customerDocId);
+  const avatar = c?.photoURL ? `<img src="${esc(c.photoURL)}" alt="">` : esc(initials(customerName(c)));
+  const status = String(sh.status || '').toLowerCase();
+  const isPending = status === 'pending';
+  const isApproved = status === 'approved';
+  const isMerged = !!sh.isMerged;
+  const canA = canApprove() && isPending;
+  const canE = canEdit() && !isMerged;
+  const canD = canDelete() && !isMerged;
+  const canP = canPrint() && isApproved && !isMerged;
+  const isTopUp = !!sh.isTopUp;
+  const parentSerial = isTopUp ? (sh.parentSerial || '') : '';
+  const needsReprint = !!sh.needsReprint && isApproved && !isMerged;
+
+  return `<div class="share-card ${shareCardClass(sh)}">
+    <span class="status-badge ${shareStatusBadgeCls(sh)}">${esc(isMerged ? t('statusMerged') : shareStatusLabel(status))}</span>
+    <div class="share-card__head">
+      <div class="share-card__avatar">${avatar}</div>
+      <div class="share-card__main">
+        <div class="share-card__code-row">
+          <span class="share-card__code">${esc(sh.serialNumber || '—')}</span>
+          ${isTopUp && !isMerged ? `<span class="share-card__topup-tag"><i class="fas fa-layer-group" style="font-size:8px"></i>${esc(t('newPurchase'))}</span>` : ''}
+          ${needsReprint ? `<span class="share-card__reprint-tag"><i class="fas fa-exclamation-triangle" style="font-size:8px"></i>${esc(t('needsReprint'))}</span>` : ''}
+        </div>
+        <div class="share-card__name">${esc(customerName(c))}</div>
+        <div class="share-card__meta">
+          <span class="tag ${shareTypeCls(sh.type)}" style="font-size:10px">${esc(shareTypeLabel(sh.type))}</span>
+          <span style="font-size:11px"><i class="fas fa-calendar" style="font-size:10px;margin-right:3px"></i>${esc(fmtDate(sh.date || sh.createdAt))}</span>
+          ${parentSerial ? `<span style="font-size:10px;color:var(--muted);font-weight:700">${esc(t('topupOf'))}: <span style="font-family:ui-monospace,monospace">${esc(parentSerial)}</span></span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="share-card__actions">
+      ${canP ? `<button title="${esc(t('rowPrint'))}" data-action="print" data-id="${esc(sh.id)}" class="print"><i class="fas fa-print"></i></button>` : ''}
+      <button title="${esc(t('rowView'))}" data-action="view" data-id="${esc(sh.id)}"><i class="fas fa-eye"></i></button>
+      ${canA ? `<button title="${esc(t('rowApprove'))}" data-action="approve" data-id="${esc(sh.id)}" class="success"><i class="fas fa-check"></i></button>
+        <button title="${esc(t('rowReject'))}" data-action="reject" data-id="${esc(sh.id)}" class="danger"><i class="fas fa-times"></i></button>` : ''}
+      ${canE ? `<button title="${esc(t('rowEdit'))}" data-action="edit" data-id="${esc(sh.id)}"><i class="fas fa-pen"></i></button>` : ''}
+      ${canD ? `<button title="${esc(t('rowDelete'))}" data-action="delete" data-id="${esc(sh.id)}" class="danger"><i class="fas fa-trash"></i></button>` : ''}
+    </div>
+    <div class="share-card__amounts">
+      <div><div class="share-card__amount-label">${esc(t('colShares'))}</div>
+        <div class="share-card__amount-value share-card__amount-value--shares">${fmtNum(sh.shares)}</div></div>
+      <div><div class="share-card__amount-label">${esc(t('colAmount'))}</div>
+        <div class="share-card__amount-value share-card__amount-value--amount">${esc(money(sh.amount))}</div></div>
+    </div>
+    <div class="share-card__foot">
+      <div class="share-card__foot-item"><i class="fas fa-tag"></i> ${esc(money(sh.pricePerShare || APP.settings.sharePrice))} / share</div>
+      <div class="share-card__foot-item"><i class="fas fa-credit-card"></i> ${esc(methodLabel(sh.paymentMethod || sh.method))}</div>
+    </div>
+  </div>`;
+}
+
+/* ============ TABLE ============ */
+function renderTableView(host, list){
+  const pages = Math.max(1, Math.ceil(list.length / APP.pageSize));
+  if(APP.page > pages) APP.page = pages;
+  const start = (APP.page - 1) * APP.pageSize;
+  const pageList = list.slice(start, start + APP.pageSize);
+  const canA = canApprove(), canE = canEdit(), canD = canDelete(), canP = canPrint();
+  host.innerHTML = `<div class="tbl-wrap"><table class="tbl">
+    <thead><tr>
+      <th>${esc(t('colSerial'))}</th><th>${esc(t('colCustomer'))}</th><th>${esc(t('colType'))}</th>
+      <th class="num">${esc(t('colShares'))}</th><th class="num">${esc(t('colPrice'))}</th>
+      <th class="num">${esc(t('colAmount'))}</th><th>${esc(t('colMethod'))}</th>
+      <th>${esc(t('colStatus'))}</th><th>${esc(t('colDate'))}</th><th class="num">${esc(t('colActions'))}</th>
+    </tr></thead>
+    <tbody>
+      ${pageList.map(sh => {
+        const c = customerById(sh.customerId || sh.customerDocId);
+        const avatar = c?.photoURL ? `<img src="${esc(c.photoURL)}" alt="">` : esc(initials(customerName(c)));
+        const status = String(sh.status || '').toLowerCase();
+        const isPending = status === 'pending';
+        const isApproved = status === 'approved';
+        const isMerged = !!sh.isMerged;
+        const canRowEdit = canE && !isMerged;
+        const canRowDel = canD && !isMerged;
+        const needsReprint = !!sh.needsReprint && isApproved && !isMerged;
+        return `<tr>
+          <td><div class="code">${esc(sh.serialNumber || '—')}</div>${sh.isTopUp && !isMerged ? `<span class="topup-chip">${esc(t('newPurchase'))}</span>` : ''}${isMerged ? `<span class="topup-chip" style="background:linear-gradient(135deg,#94a3b8,#64748b)">${esc(t('statusMerged'))}</span>` : ''}${needsReprint ? `<span class="topup-chip" style="background:linear-gradient(135deg,#d4a017,#e8b84b)">${esc(t('needsReprint'))}</span>` : ''}</td>
+          <td><div class="cust-cell"><div class="cust-avatar">${avatar}</div>
+            <div><div class="name">${esc(customerName(c))}</div>
+              <div class="muted">${c?.customerId ? esc(c.customerId) : (sh.customerId || '—')}</div>
+            </div>
+          </div></td>
+          <td><span class="tag ${shareTypeCls(sh.type)}">${esc(shareTypeLabel(sh.type))}</span></td>
+          <td class="num">${fmtNum(sh.shares)}</td>
+          <td class="num">${money(sh.pricePerShare || APP.settings.sharePrice)}</td>
+          <td class="num">${money(sh.amount)}</td>
+          <td>${esc(methodLabel(sh.paymentMethod || sh.method))}</td>
+          <td><span class="tag ${isMerged?'tag--gray':status==='approved'?'tag--green':status==='rejected'?'tag--red':'tag--gold'}">${esc(isMerged ? t('statusMerged') : shareStatusLabel(status))}</span></td>
+          <td>${esc(fmtDate(sh.date || sh.createdAt))}</td>
+          <td class="num"><div class="row-actions">
+            ${canP && isApproved && !isMerged ? `<button title="${esc(t('rowPrint'))}" data-action="print" data-id="${esc(sh.id)}" class="print"><i class="fas fa-print"></i></button>` : ''}
+            <button title="${esc(t('rowView'))}" data-action="view" data-id="${esc(sh.id)}"><i class="fas fa-eye"></i></button>
+            ${canA && isPending ? `<button title="${esc(t('rowApprove'))}" data-action="approve" data-id="${esc(sh.id)}" class="approve"><i class="fas fa-check"></i></button>
+              <button title="${esc(t('rowReject'))}" data-action="reject" data-id="${esc(sh.id)}" class="danger"><i class="fas fa-times"></i></button>` : ''}
+            ${canRowEdit ? `<button title="${esc(t('rowEdit'))}" data-action="edit" data-id="${esc(sh.id)}"><i class="fas fa-pen"></i></button>` : ''}
+            ${canRowDel ? `<button title="${esc(t('rowDelete'))}" data-action="delete" data-id="${esc(sh.id)}" class="danger"><i class="fas fa-trash"></i></button>` : ''}
+          </div></td>
+        </tr>`;
+      }).join('')}
+    </tbody></table></div>
+    ${renderPagination(list.length, pages, start, pageList.length)}`;
+  host.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', () => handleRowAction(btn.dataset.action, btn.dataset.id)));
+  host.querySelectorAll('[data-page]').forEach(btn => btn.addEventListener('click', () => {
+    const p = Number(btn.dataset.page);
+    if(p >= 1 && p <= pages){ APP.page = p; renderContent(); }
+  }));
+}
+function renderPagination(total, pages, start, shown){
+  if(total <= APP.pageSize){
+    return `<div class="pagination"><div class="pagination__info">${esc(t('showing'))} <strong>${total}</strong> ${esc(t('sharesWord'))}</div></div>`;
+  }
+  const range = [];
+  const startPage = Math.max(1, APP.page - 2);
+  const endPage = Math.min(pages, startPage + 4);
+  for(let i = startPage; i <= endPage; i++) range.push(i);
+  return `<div class="pagination">
+    <div class="pagination__info">${esc(t('showing'))} <strong>${start + 1}–${start + shown}</strong> ${esc(t('of'))} <strong>${total}</strong> ${esc(t('sharesWord'))}</div>
+    <div class="pagination__controls">
+      <button data-page="${APP.page - 1}" ${APP.page===1?'disabled':''}><i class="fas fa-chevron-left"></i></button>
+      ${range.map(p => `<button data-page="${p}" class="${p===APP.page?'is-current':''}">${p}</button>`).join('')}
+      <button data-page="${APP.page + 1}" ${APP.page===pages?'disabled':''}><i class="fas fa-chevron-right"></i></button>
+    </div></div>`;
+}
+
+/* ============ EVENTS ============ */
+function wireMainEvents(){
+  document.getElementById('addShareBtn')?.addEventListener('click', () => openShareWizard(null));
+  document.getElementById('clearFiltersBtn')?.addEventListener('click', () => {
+    APP.filters = { search:'', districtId:'', branchId:'', type:'', status:'' };
+    APP.page = 1; renderMain();
+  });
+  const s = document.getElementById('fltSearch');
+  s?.addEventListener('input', debounce(() => {
+    APP.filters.search = s.value; APP.page = 1; renderContent();
+  }, 220));
+  document.getElementById('fltDistrict')?.addEventListener('change', (e) => {
+    APP.filters.districtId = e.target.value; APP.filters.branchId = ''; APP.page = 1; renderMain();
+  });
+  document.getElementById('fltBranch')?.addEventListener('change', (e) => {
+    APP.filters.branchId = e.target.value; APP.page = 1; renderContent();
+  });
+  document.getElementById('fltType')?.addEventListener('change', (e) => {
+    APP.filters.type = e.target.value; APP.page = 1; renderContent();
+  });
+  document.getElementById('fltStatus')?.addEventListener('change', (e) => {
+    APP.filters.status = e.target.value; APP.page = 1; renderContent();
+  });
+  document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
+    APP.view = btn.dataset.view; APP.page = 1; renderMain();
+  }));
+}
+let _debTimer;
+function debounce(fn, ms){
+  return function(...args){
+    clearTimeout(_debTimer);
+    _debTimer = setTimeout(() => fn.apply(this, args), ms);
+  };
+}
+function handleRowAction(action, id){
+  const sh = APP.shares.find(x => x.id === id);
+  if(!sh) return;
+  if(action === 'view')      openViewModal(sh);
+  if(action === 'edit')      { if(!canEdit()){ toast(t('noPermission'),'error'); return; } openShareWizard(sh); }
+  if(action === 'delete')    openDeleteModal(sh);
+  if(action === 'approve')   approveShare(sh);
+  if(action === 'reject')    rejectShare(sh);
+  if(action === 'print')     printSlip(sh);
+}
+
+/* ============ APPROVE / REJECT ============ */
+async function approveShare(sh){
+  if(!canApprove()){ toast(t('noPermission'),'error'); return; }
+  const userName = APP.profile?.fullName || APP.profile?.name || APP.user?.email || 'User';
+  const currentPrice = num(APP.settings.sharePrice) || num(sh.pricePerShare);
+  const oldPrice = num(sh.pricePerShare);
+  const priceDiff = oldPrice > 0 && currentPrice > 0 && Math.abs(oldPrice - currentPrice) > 0.0001;
+
+  const confirmMsg = t('approveConfirmMsg')
+    .replace('{sh}', fmtNum(sh.shares))
+    .replace('{amt}', money(sh.amount))
+    + (priceDiff ? `\n\n${t('priceChangedWarning').replace('{old}', money(oldPrice)).replace('{cur}', money(currentPrice))}` : '');
+  if(!confirm(`${t('approveConfirmTitle')}\n\n${confirmMsg}`)) return;
+
+  try {
+    let updates = {
+      status: 'approved', approvedAt: serverTimestamp(),
+      approvedBy: APP.profile.id, approvedByName: userName
+    };
+    let approvedShares = num(sh.shares);
+    let approvedAmount = num(sh.amount);
+
+    if(priceDiff){
+      const newShares = Math.max(1, Math.round(approvedAmount / currentPrice));
+      const newAmount = Math.round(newShares * currentPrice * 100) / 100;
+      updates.shares = newShares;
+      updates.amount = newAmount;
+      updates.pricePerShare = currentPrice;
+      updates.recalculatedFrom = oldPrice;
+      updates.recalculatedTo = currentPrice;
+      updates.recalculatedAt = serverTimestamp();
+      if(Number(sh.printCount || 0) > 0) updates.needsReprint = true;
+      approvedShares = newShares;
+      approvedAmount = newAmount;
+    }
+
+    await updateDoc(doc(db, 'shares', sh.id), updates);
+
+    if(sh.isTopUp && sh.parentShareId){
+      const parent = APP.shares.find(x => x.id === sh.parentShareId);
+      if(parent){
+        const newShares = num(parent.shares) + approvedShares;
+        const newAmount = num(parent.amount) + approvedAmount;
+        const parentLog = Array.isArray(parent.topUpLog) ? parent.topUpLog : [];
+        await updateDoc(doc(db, 'shares', parent.id), {
+          shares: newShares,
+          amount: newAmount,
+          topUpLog: [...parentLog, {
+            shares: approvedShares,
+            amount: approvedAmount,
+            at: new Date().toISOString(),
+            by: userName,
+            fromSerial: sh.serialNumber,
+            priceAtMerge: currentPrice
+          }],
+          lastToppedUpAt: serverTimestamp(),
+          lastToppedUpByName: userName,
+          topUpCount: Number(parent.topUpCount || 0) + 1
+        });
+        await updateDoc(doc(db, 'shares', sh.id), {
+          isMerged: true,
+          mergedAt: serverTimestamp(),
+          mergedBy: APP.profile.id,
+          mergedByName: userName,
+          mergedIntoId: parent.id,
+          mergedIntoSerial: parent.serialNumber || ''
+        });
+      }
+    }
+    toast(priceDiff
+      ? t('approvedOk') + ' ' + t('adjustedOnApprove').replace('{price}', money(currentPrice))
+      : t('approvedOk'), 'success');
+  }catch(e){
+    toast(t('errorSave') + (e.code === 'permission-denied' ? t('noPermission') : e.message), 'error');
+  }
+}
+async function rejectShare(sh){
+  if(!canApprove()){ toast(t('noPermission'),'error'); return; }
+  if(!confirm(t('rejecting'))) return;
+  const userName = APP.profile?.fullName || APP.profile?.name || APP.user?.email || 'User';
+  try{
+    await updateDoc(doc(db, 'shares', sh.id), {
+      status: 'rejected', rejectedAt: serverTimestamp(),
+      approvedBy: APP.profile.id, approvedByName: userName
+    });
+    toast(t('rejectedOk'), 'success');
+  }catch(e){
+    toast(t('errorSave') + (e.code === 'permission-denied' ? t('noPermission') : e.message), 'error');
+  }
+}
+
+let escHandler = null;
+function closeModal(){
+  const el = document.getElementById('modal-backdrop');
+  if(el) el.remove();
+  if(escHandler){ document.removeEventListener('keydown', escHandler); escHandler = null; }
+}
+
+/* ============ WIZARD ============ */
+function openShareWizard(share){
+  const isEdit = !!share;
+  const s0 = share || {};
+  if(isEdit ? !canEdit() : !canCreate()){ toast(t('noPermission'),'error'); return; }
+
+  const data = {
+    customerId: s0.customerId || '',
+    _customerDocId: s0.customerDocId || '',
+    type: shareTypeKey(s0.type || 'buy'),
+    shares: s0.shares != null ? String(num(s0.shares)) : '',
+    pricePerShare: s0.pricePerShare != null ? String(num(s0.pricePerShare)) : String(num(APP.settings.sharePrice)),
+    date: s0.date || new Date().toISOString().slice(0,10),
+    paymentMethod: s0.paymentMethod || 'cash',
+    reference: s0.reference || '',
+    notes: s0.notes || '',
+    status: s0.status || 'pending'
+  };
+  if(data.customerId){
+    const c = customerById(data.customerId);
+    if(c) data._customerDocId = c.id;
+  }
+  const searchState = { q: '' };
+
+  closeModal();
+  const root = document.createElement('div');
+  root.className = 'modal-backdrop';
+  root.id = 'modal-backdrop';
+  document.body.appendChild(root);
+  escHandler = (e) => { if(e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', escHandler);
+  root.addEventListener('click', (e) => { if(e.target === root) closeModal(); });
+
+  function collect(){
+    root.querySelectorAll('[data-field]').forEach(el => { data[el.dataset.field] = el.value; });
+  }
+  function draw(){
+    const sharePrice = num(APP.settings.sharePrice);
+    const shares = num(data.shares);
+    const price = num(data.pricePerShare) || sharePrice;
+    const amount = shares * price;
+    const sel = customerById(data.customerId);
+    const held = sel ? customerShares(sel, isEdit ? s0.id : null) : 0;
+    const isBuy = data.type === 'buy';
+    const isSell = data.type === 'sell';
+    const newBal = isSell ? Math.max(0, held - shares) : held + shares;
+
+    const existingCard = (sel && isBuy && !isEdit) ? findCustomerCard(sel) : null;
+
+    const list = scopeCustomers().slice().sort((a,b) => customerName(a).localeCompare(customerName(b)));
+    const q = searchState.q.toLowerCase();
+    const filtered = q ? list.filter(c => {
+      const name = customerName(c).toLowerCase();
+      return name.includes(q) || (c.customerId||'').toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q);
+    }) : list;
+    const rows = filtered.length ? filtered.map(c => {
+      const ch = customerShares(c, isEdit ? s0.id : null);
+      const chVal = c ? customerSharesValue(c, isEdit ? s0.id : null) : (ch * sharePrice);
+      const isOn = data.customerId === (c.customerId || c.id);
+      const avatar = c.photoURL ? `<img src="${esc(c.photoURL)}" alt="">` : esc(initials(customerName(c)));
+      const hasCard = !!findCustomerCard(c);
+      return `<div class="customer-pick__item ${isOn?'is-on':''}"
+                   data-customer-id="${esc(c.id)}"
+                   data-customer-code="${esc(c.customerId || c.id)}">
+        <div class="customer-pick__avatar">${avatar}</div>
+        <div class="customer-pick__main">
+          <div class="customer-pick__name">${esc(customerName(c))} ${c.customerId ? `<span class="customer-pick__bal">${esc(c.customerId)}</span>` : ''}</div>
+          <div class="customer-pick__meta">${hasCard ? `<span style="color:#5b21b6;font-weight:800">★ ${esc(t('existingPurchase'))}: ${fmtNum(ch)}</span>` : ''}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${esc(t('customerShares'))}</div>
+          <div class="customer-pick__bal" style="margin-top:3px">${fmtNum(ch)} · ${esc(moneyShort(chVal))}</div>
+        </div>
+        <div class="customer-pick__radio"></div>
+      </div>`;
+    }).join('') : `<div style="padding:28px;text-align:center;color:var(--muted);font-size:13px">No customers match your search.</div>`;
+
+    const statusRowHtml = isEdit ? `
+      <div class="field"><label>${esc(t('statusLabel'))}</label>
+        <select data-field="status">
+          <option value="pending" ${data.status==='pending'?'selected':''}>${esc(t('statusPending'))}</option>
+          <option value="approved" ${data.status==='approved'?'selected':''}>${esc(t('statusApproved'))}</option>
+          <option value="rejected" ${data.status==='rejected'?'selected':''}>${esc(t('statusRejected'))}</option>
+        </select></div>` : '';
+
+    let contextBanner = '';
+    if(!isEdit && sel && isBuy){
+      if(existingCard){
+        contextBanner = `<div class="alert alert--warning" style="margin-bottom:14px">
+          <i class="fas fa-layer-group"></i>
+          <div>${esc(t('existingSharesNotice', { n: fmtNum(held), serial: existingCard.serialNumber || existingCard.id }))}</div>
+        </div>`;
+      } else {
+        contextBanner = `<div class="alert alert--info" style="margin-bottom:14px">
+          <i class="fas fa-plus-circle"></i>
+          <div>${esc(t('freshSharesNotice'))}</div>
+        </div>`;
+      }
+    }
+
+    const pendingNoticeHtml = (!isEdit) ? `
+      <div class="alert alert--info" style="margin-bottom:14px">
+        <i class="fas fa-hourglass-half"></i>
+        <div>${esc(t('pendingNotice'))}</div>
+      </div>` : '';
+
+    root.innerHTML = `<div class="modal modal--lg">
+      <div class="modal__head">
+        <div><div class="modal__title">${esc(isEdit ? t('editShareTitle') : t('newShareTitle'))}</div>
+          <div class="modal__sub">${esc(isEdit ? t('editShareSub') : t('newShareSub'))}</div></div>
+        <button class="modal__close" data-close><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal__body">
+        <div class="field" style="margin-bottom:10px">
+          <input id="wiz-cust-search" type="text" placeholder="${esc(t('customerSearch'))}" value="${esc(searchState.q)}">
+        </div>
+        <div class="customer-pick" id="wiz-cust-list">${rows}</div>
+
+        <div class="type-picker" style="margin-top:16px">
+          <button type="button" class="type-btn buy ${isBuy?'is-on':''}" data-set-type="buy">
+            <span class="type-btn__icon"><i class="fas fa-arrow-down"></i></span>
+            <span class="type-btn__main"><div class="type-btn__title">${esc(t('typeBuy'))}</div>
+              <div class="type-btn__desc">${esc(t('typeBuyDesc'))}</div></span>
+          </button>
+          <button type="button" class="type-btn sell ${isSell?'is-on':''}" data-set-type="sell">
+            <span class="type-btn__icon"><i class="fas fa-arrow-up"></i></span>
+            <span class="type-btn__main"><div class="type-btn__title">${esc(t('typeSell'))}</div>
+              <div class="type-btn__desc">${esc(t('typeSellDesc'))}</div></span>
+          </button>
+        </div>
+
+        ${contextBanner}
+        ${pendingNoticeHtml}
+
+        <div class="share-context">
+          <div class="share-context__cell"><div class="share-context__label">${esc(t('customerShares'))}</div>
+            <div class="share-context__value is-blue">${fmtNum(held)}</div></div>
+          <div class="share-context__cell"><div class="share-context__label">${esc(t('newPurchase'))}</div>
+            <div class="share-context__value is-warn">+${fmtNum(shares)}</div></div>
+          <div class="share-context__cell"><div class="share-context__label">${esc(t('newBalancePreview'))}</div>
+            <div class="share-context__value ${newBal >= held ? 'is-success' : 'is-warn'}">${fmtNum(newBal)}</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div class="field"><label class="field__required">${esc(t('sharesLabel'))}</label>
+            <input id="wiz-shares" data-field="shares" type="number" min="1" step="1"
+                   class="amount-input" value="${esc(data.shares || '')}" placeholder="10"></div>
+          <div class="field"><label class="field__required">${esc(t('priceLabel'))}</label>
+            <input id="wiz-price" data-field="pricePerShare" type="number" min="0.01" step="0.01"
+                   class="amount-input" value="${esc(data.pricePerShare || '')}"></div>
+          <div class="field"><label class="field__required">${esc(t('dateLabel'))}</label>
+            <input data-field="date" type="date" value="${esc(data.date || '')}"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:${isEdit ? '1fr 1fr' : '1fr'};gap:12px">
+          <div class="field"><label>${esc(t('methodLabel'))}</label>
+            <select data-field="paymentMethod">
+              <option value="cash" ${data.paymentMethod==='cash'?'selected':''}>${esc(t('methodCash'))}</option>
+              <option value="bank" ${data.paymentMethod==='bank'?'selected':''}>${esc(t('methodBank'))}</option>
+              <option value="mobile" ${data.paymentMethod==='mobile'?'selected':''}>${esc(t('methodMobile'))}</option>
+              <option value="cheque" ${data.paymentMethod==='cheque'?'selected':''}>${esc(t('methodCheque'))}</option>
+              <option value="other" ${data.paymentMethod==='other'?'selected':''}>${esc(t('methodOther'))}</option>
+            </select></div>
+          ${statusRowHtml}
+        </div>
+
+        <div class="field"><label>${esc(t('refLabel'))}</label>
+          <input data-field="reference" value="${esc(data.reference || '')}"></div>
+
+        <div class="field"><label>${esc(t('notesLabel'))}</label>
+          <textarea data-field="notes" placeholder="${esc(t('notesPlaceholder'))}">${esc(data.notes || '')}</textarea></div>
+
+        <div class="alert alert--error" id="wizErr" style="display:none;margin-top:14px;margin-bottom:0"></div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" data-close>${esc(t('cancel'))}</button>
+        <div class="spacer"></div>
+        <button class="btn btn--primary" id="wiz-save">
+          <span class="spinner-sm hidden"></span>
+          <span class="btn-label">${esc(isEdit ? t('update') : t('create'))}</span>
+        </button>
+      </div>
+    </div>`;
+
+    root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+    root.querySelectorAll('[data-field]').forEach(el => {
+      const v = data[el.dataset.field];
+      if(v !== undefined && v !== null) el.value = v;
+    });
+
+    root.querySelector('#wiz-cust-search')?.addEventListener('input', (e) => {
+      searchState.q = e.target.value;
+      const q = searchState.q.toLowerCase();
+      root.querySelectorAll('.customer-pick__item').forEach(el => {
+        const name = el.querySelector('.customer-pick__name')?.textContent.toLowerCase() || '';
+        const code = (el.dataset.customerCode || '').toLowerCase();
+        el.style.display = (!q || name.includes(q) || code.includes(q)) ? 'flex' : 'none';
+      });
+    });
+    root.querySelectorAll('[data-customer-id]').forEach(el => {
+      el.addEventListener('click', () => {
+        collect();
+        data._customerDocId = el.dataset.customerId;
+        data.customerId = el.dataset.customerCode;
+        draw();
+      });
+    });
+    root.querySelectorAll('[data-set-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        collect(); data.type = btn.dataset.setType; draw();
+      });
+    });
+    root.querySelector('#wiz-shares')?.addEventListener('blur', () => { collect(); draw(); });
+    root.querySelector('#wiz-price')?.addEventListener('blur', () => { collect(); draw(); });
+    root.querySelector('#wiz-shares')?.addEventListener('input', (e) => { data.shares = e.target.value; });
+    root.querySelector('#wiz-price')?.addEventListener('input', (e) => { data.pricePerShare = e.target.value; });
+
+    root.querySelector('#wiz-save').addEventListener('click', async (e) => {
+      collect();
+      const errBox = root.querySelector('#wizErr');
+      const c = customerById(data.customerId);
+      const shares = Math.floor(num(data.shares));
+      const price = num(data.pricePerShare);
+      errBox.style.display = 'none';
+      let err = '';
+      if(!c) err = t('chooseCustomer');
+      else if(shares <= 0) err = t('invalidShares');
+      else if(price <= 0) err = t('invalidPrice');
+      else if((data.type === 'sell') && shares > customerShares(c, isEdit ? s0.id : null)) err = t('insufficientShares');
+      if(err){
+        errBox.innerHTML = `<i class="fas fa-exclamation-circle"></i><div>${esc(err)}</div>`;
+        errBox.style.display = 'flex'; return;
+      }
+      const btn = e.currentTarget;
+      const sp = btn.querySelector('.spinner-sm');
+      const lbl = btn.querySelector('.btn-label');
+      btn.disabled = true; sp.classList.remove('hidden'); lbl.textContent = t('loading');
+      const amount = shares * price;
+      const userName = APP.profile?.fullName || APP.profile?.name || APP.user?.email || 'User';
+
+      const finalStatus = isEdit ? (data.status || 'pending') : 'pending';
+      const existingCard = (data.type === 'buy' && !isEdit) ? findCustomerCard(c) : null;
+
+      const payload = {
+        type: data.type,
+        customerId: c.customerId || c.id, memberId: c.customerId || c.id,
+        customerDocId: c.id, customerName: customerName(c),
+        shares, pricePerShare: price, amount,
+        date: data.date || new Date().toISOString().slice(0,10),
+        paymentMethod: data.paymentMethod || 'cash',
+        reference: (data.reference || '').trim(),
+        notes: (data.notes || '').trim(),
+        status: finalStatus,
+        updatedAt: serverTimestamp()
+      };
+      if(existingCard){
+        payload.isTopUp = true;
+        payload.parentShareId = existingCard.id;
+        payload.parentSerial = existingCard.serialNumber || '';
+      }
+      if(finalStatus === 'approved'){
+        payload.approvedBy = APP.profile.id;
+        payload.approvedByName = userName;
+        payload.approvedAt = serverTimestamp();
+      } else {
+        payload.approvedBy = null;
+        payload.approvedByName = null;
+      }
+      try{
+        if(isEdit){
+          payload.serialNumber = s0.serialNumber || generateSerialNumber();
+          if(s0.isTopUp){
+            payload.isTopUp = true;
+            payload.parentShareId = s0.parentShareId || null;
+            payload.parentSerial = s0.parentSerial || '';
+          }
+          await updateDoc(doc(db, 'shares', s0.id), payload);
+          toast(t('savedOk'), 'success');
+        } else {
+          payload.serialNumber = generateSerialNumber();
+          payload.createdAt = serverTimestamp();
+          payload.createdBy = APP.profile.id;
+          payload.createdByName = userName;
+          payload.printCount = 0;
+          await setDoc(doc(collection(db, 'shares')), payload);
+          toast(t('createdOk'), 'success');
+        }
+        closeModal();
+      }catch(e2){
+        errBox.innerHTML = `<i class="fas fa-exclamation-circle"></i><div>${esc(e2.code === 'permission-denied' ? t('noPermission') : e2.message)}</div>`;
+        errBox.style.display = 'flex';
+        btn.disabled = false; sp.classList.add('hidden'); lbl.textContent = isEdit ? t('update') : t('create');
+      }
+    });
+  }
+  draw();
+}
+
+/* ============ VIEW MODAL ============ */
+function openViewModal(sh){
+  closeModal();
+  const c = customerById(sh.customerId || sh.customerDocId);
+  const held = c ? customerShares(c) : 0;
+  const heldValue = c ? customerSharesValue(c) : 0;
+  const status = String(sh.status || '').toLowerCase();
+  const isMerged = !!sh.isMerged;
+  const needsReprint = !!sh.needsReprint && status === 'approved' && !isMerged;
+
+  const root = document.createElement('div');
+  root.className = 'modal-backdrop';
+  root.id = 'modal-backdrop';
+  root.innerHTML = `<div class="modal modal--lg">
+    <div class="modal__head">
+      <div><div class="modal__title">${esc(t('viewTitle'))}</div>
+        <div class="modal__sub">${esc(sh.serialNumber || '')} · ${esc(fmtDateTime(sh.createdAt || sh.date))}</div></div>
+      <button class="modal__close" data-close><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body">
+      ${sh.isTopUp && !isMerged ? `<div class="alert alert--warning" style="margin-bottom:14px">
+        <i class="fas fa-layer-group"></i>
+        <div><strong>${esc(t('newPurchase'))}</strong> — ${esc(t('topupOf'))}: <span style="font-family:ui-monospace,monospace">${esc(sh.parentSerial || sh.parentShareId || '—')}</span>. ${esc(t('pendingNotice'))}</div>
+      </div>` : ''}
+      ${isMerged ? `<div class="alert alert--success" style="margin-bottom:14px">
+        <i class="fas fa-check-circle"></i>
+        <div><strong>${esc(t('statusMerged'))}</strong> — ${esc(t('topupOf'))}: <span style="font-family:ui-monospace,monospace">${esc(sh.mergedIntoSerial || sh.mergedIntoId || '—')}</span></div>
+      </div>` : ''}
+      ${needsReprint ? `<div class="alert alert--warning" style="margin-bottom:14px">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div><strong>${esc(t('needsReprint'))}</strong></div>
+      </div>` : ''}
+      <div style="display:flex;align-items:center;gap:18px;padding:18px;background:linear-gradient(135deg,#f5f0ff,#fff);border:1px solid #d8c8f5;border-radius:14px;margin-bottom:20px">
+        <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#5b21b6,#7c3aed);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px">
+          ${c?.photoURL ? `<img src="${esc(c.photoURL)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(initials(customerName(c)))}
+        </div>
+        <div style="min-width:0">
+          <div style="font-size:17px;font-weight:800">${esc(customerName(c))}</div>
+          ${c?.customerId ? `<div style="font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;margin-top:3px">${esc(c.customerId)}</div>` : ''}
+          ${c?.phone ? `<div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(formatPhone(c.phone))}</div>` : ''}
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800;letter-spacing:.05em">${esc(t('existingPurchase'))}</div>
+          <div style="font-size:22px;font-weight:800;font-family:ui-monospace,monospace;color:#5b21b6">${fmtNum(held)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">≈ ${esc(money(heldValue))}</div>
+          <div style="margin-top:6px"><span class="tag ${isMerged?'tag--gray':status==='approved'?'tag--green':status==='rejected'?'tag--red':'tag--gold'}">${esc(isMerged ? t('statusMerged') : shareStatusLabel(status))}</span></div>
+        </div>
+      </div>
+      <div class="review">
+        <div class="review__row"><span class="review__k">${esc(t('serialNumber'))}</span><span class="review__v" style="font-family:ui-monospace,monospace;font-weight:800">${esc(sh.serialNumber || '—')}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('colType'))}</span><span class="review__v"><span class="tag ${shareTypeCls(sh.type)}">${esc(shareTypeLabel(sh.type))}</span>${sh.isTopUp ? ` <span class="tag tag--violet" style="margin-left:6px">${esc(t('newPurchase'))}</span>` : ''}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('colShares'))}</span><span class="review__v" style="font-family:ui-monospace,monospace">${fmtNum(sh.shares)}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('colPrice'))}</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(money(sh.pricePerShare || APP.settings.sharePrice))}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('colAmount'))}</span><span class="review__v" style="font-family:ui-monospace,monospace;font-weight:800;color:#5b21b6">${esc(money(sh.amount))}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('colDate'))}</span><span class="review__v">${esc(fmtDate(sh.date || sh.createdAt))}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('colMethod'))}</span><span class="review__v">${esc(methodLabel(sh.paymentMethod || sh.method))}</span></div>
+        ${sh.reference ? `<div class="review__row"><span class="review__k">${esc(t('reviewReference'))}</span><span class="review__v" style="font-family:ui-monospace,monospace">${esc(sh.reference)}</span></div>` : ''}
+        ${sh.notes ? `<div class="review__row"><span class="review__k">${esc(t('reviewNotes'))}</span><span class="review__v">${esc(sh.notes)}</span></div>` : ''}
+        <div class="review__row"><span class="review__k">${esc(t('recordedBy'))}</span><span class="review__v">${esc(sh.createdByName || '—')}</span></div>
+        <div class="review__row"><span class="review__k">${esc(t('approvedBy'))}</span>
+          <span class="review__v">${sh.approvedByName ? esc(sh.approvedByName) : `<span style="color:var(--muted)">${esc(t('notApprovedYet'))}</span>`}</span></div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-close>${esc(t('close'))}</button>
+      <div class="spacer"></div>
+      ${canPrint() && status === 'approved' && !isMerged ? `<button class="btn" id="view-print-btn" style="border-color:#ddd2fb;color:#5b21b6"><i class="fas fa-print"></i> ${esc(t('printSlip'))}</button>` : ''}
+      ${canEdit() && !isMerged ? `<button class="btn btn--primary" id="view-edit-btn"><i class="fas fa-pen"></i> ${esc(t('rowEdit'))}</button>` : ''}
+    </div>
+  </div>`;
+  document.body.appendChild(root);
+  escHandler = (e) => { if(e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', escHandler);
+  root.addEventListener('click', (e) => { if(e.target === root) closeModal(); });
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  document.getElementById('view-edit-btn')?.addEventListener('click', () => { closeModal(); setTimeout(() => openShareWizard(sh), 100); });
+  document.getElementById('view-print-btn')?.addEventListener('click', () => { closeModal(); setTimeout(() => printSlip(sh), 120); });
+}
+
+/* ============ PRINT ============ */
+function buildSlipHtml(sh, watermarkText){
+  const c = customerById(sh.customerId || sh.customerDocId);
+  const cName = customerName(c);
+  const isCopy = watermarkText === 'COPY';
+  const serial = sh.serialNumber || ('SH-' + (sh.id || '').slice(-12).toUpperCase());
+  const today = fmtDate(new Date());
+  const heldAfter = c ? customerShares(c) : 0;
+  const heldValue = c ? customerSharesValue(c) : 0;
+  const sharesN = num(sh.shares);
+  const totalValue = num(sh.amount) || (sharesN * num(sh.pricePerShare || APP.settings.sharePrice));
+  const recordedByName = sh.createdByName || '—';
+  const approvedByName = sh.approvedByName || '—';
+  const saccoName = APP.settings.saccoName || SACCO_NAME;
+
+  return `<div class="slip">
+    <div class="slip__watermark">
+      <img src="${esc(LOGO_URL)}" alt="" onerror="this.onerror=null; this.outerHTML=this.dataset.fallback;" data-fallback="${LOGO_FALLBACK.replace(/"/g,'&quot;')}">
+      <div class="slip__watermark-stamp ${isCopy?'slip__watermark-stamp--copy':''}">${esc(watermarkText)}</div>
+    </div>
+    <div class="slip__head">
+      <div class="slip__logo"><img src="${esc(LOGO_URL)}" alt="" onerror="this.onerror=null; this.outerHTML='<span style=&quot;font-weight:900;color:#5b21b6;font-size:14px&quot;>G</span>'"></div>
+      <div class="slip__brand">
+        <div class="slip__sacco-name">${esc(saccoName)}</div>
+        <div class="slip__sacco-sub">Savings &amp; Credit Cooperative · Share Certificate</div>
+      </div>
+      <div class="slip__logo"><img src="${esc(LOGO_URL)}" alt="" onerror="this.onerror=null; this.outerHTML='<span style=&quot;font-weight:900;color:#5b21b6;font-size:14px&quot;>G</span>'"></div>
+    </div>
+    <div class="slip__doc">
+      <div class="slip__doc-left">
+        <div><strong>Serial No :</strong> <span style="font-family:ui-monospace,monospace;font-weight:800">${esc(serial)}</span></div>
+        <div><strong>Date :</strong> ${esc(today)}</div>
+      </div>
+      <div class="slip__doc-right">
+        <span class="slip__doc-stamp ${isCopy?'slip__doc-stamp--copy':'slip__doc-stamp--original'}">${esc(watermarkText)}</span>
+      </div>
+    </div>
+    <div class="slip__title">${esc(t('docTitle'))}</div>
+    <div class="slip__subtitle">${esc(t('certSubtitle'))}</div>
+    <div class="slip__cert-frame">
+      <div class="slip__body">
+        <p>${esc(t('certBodyIntro'))}</p>
+        <div class="slip__shares-hero">
+          <div class="hero-label">${esc(t('sharesHeldLabel'))}</div>
+          <div class="hero-value">${fmtNum(heldAfter)}</div>
+          <div class="hero-sub">${esc(t('totalValueLabel'))}: <strong>${esc(money(heldValue))}</strong></div>
+        </div>
+        <p style="text-align:center;margin:6px 0"><strong>${esc(t('holderLabel'))}:</strong>
+          <span class="field-line" style="font-size:10pt">${esc(cName)}</span>
+          &nbsp;&nbsp;<strong>Member ID:</strong> <span class="field-line">${esc(c?.customerId || '—')}</span></p>
+        <table class="slip__table" style="margin-top:4px">
+          <thead><tr>
+            <th>${esc(t('transactionLabel'))}</th><th>${esc(t('colType'))}</th>
+            <th>${esc(t('colShares'))}</th><th>${esc(t('colAmount'))}</th>
+          </tr></thead>
+          <tbody><tr>
+            <td style="font-family:ui-monospace,monospace">${esc(serial)}</td>
+            <td>${esc(shareTypeLabel(sh.type))}</td>
+            <td>${fmtNum(sharesN)}</td>
+            <td>${esc(money(totalValue))}</td>
+          </tr></tbody>
+        </table>
+        <p style="margin-top:6px">${esc(t('certFooterNote'))}</p>
+      </div>
+    </div>
+    <div class="slip__footers">
+      <table class="slip__table">
+        <thead><tr><th style="width:60%">RECORDED BY</th><th style="width:40%">Signature</th></tr></thead>
+        <tbody><tr><td><strong>${esc(recordedByName)}</strong></td><td><span class="sig-line"></span></td></tr></tbody>
+      </table>
+      <table class="slip__table">
+        <thead><tr><th style="width:60%">APPROVED BY</th><th style="width:40%">Signature</th></tr></thead>
+        <tbody><tr><td><strong>${esc(approvedByName)}</strong></td><td><span class="sig-line"></span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="slip__stamp-line"><strong>Official Stamp:</strong> __________________________</div>
+    <div class="slip__footer">
+      <div><strong>${esc(saccoName)}</strong> · Tel: +251-91028-5252</div>
+      <div class="right">If We Work Together, We Grow Together!</div>
+    </div>
+  </div>`;
+}
+async function printSlip(sh){
+  if(!sh) return;
+  if(!canPrint()){ toast(t('noPermission'),'error'); return; }
+  if(String(sh.status || '').toLowerCase() !== 'approved'){ toast('Only approved share transactions can be printed.', 'warning'); return; }
+
+  const prevCount = Number(sh.printCount || 0);
+  const newCount = prevCount + 1;
+  const watermarkText = newCount === 1 ? t('original') : t('copy');
+
+  if(!sh.serialNumber){
+    sh.serialNumber = generateSerialNumber();
+    try{ await updateDoc(doc(db, 'shares', sh.id), { serialNumber: sh.serialNumber }); }catch(e){}
+  }
+  try{
+    await updateDoc(doc(db, 'shares', sh.id), {
+      printCount: newCount, printStatus: 'printed',
+      lastPrintedAt: serverTimestamp(), lastPrintedBy: APP.profile.id,
+      lastPrintedByName: APP.profile.fullName || APP.profile.name || '',
+      needsReprint: false
+    });
+    sh.printCount = newCount;
+    sh.needsReprint = false;
+    if(newCount === 1) toast(t('firstPrint'), 'info');
+    else toast(t('reprint') + ' ×' + newCount, 'warning');
+  }catch(e){ toast(t('printError'), 'error'); }
+
+  const host = document.getElementById('slip-print-host');
+  host.innerHTML = buildSlipHtml(sh, watermarkText);
+
+  closeSlipOverlay();
+  const overlay = document.createElement('div');
+  overlay.className = 'slip-overlay';
+  overlay.id = 'slip-overlay';
+  overlay.innerHTML = `<div class="slip-toolbar">
+    <div class="slip-toolbar__title">
+      <i class="fas fa-chart-pie" style="color:#5b21b6"></i>
+      ${esc(t('slipPreview'))}
+    </div>
+    <button class="primary" id="slip-print-btn"><i class="fas fa-print"></i> ${esc(t('printSlip'))}</button>
+    <button id="slip-close-btn"><i class="fas fa-times"></i> Close</button>
+  </div>
+  <div class="slip-preview-wrap">
+    ${buildSlipHtml(sh, watermarkText)}
+  </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('slip-print-btn').addEventListener('click', () => {
+    host.innerHTML = buildSlipHtml(sh, watermarkText);
+    setTimeout(() => window.print(), 60);
+  });
+  document.getElementById('slip-close-btn').addEventListener('click', closeSlipOverlay);
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) closeSlipOverlay(); });
+  escHandler = (e) => { if(e.key === 'Escape') closeSlipOverlay(); };
+  document.addEventListener('keydown', escHandler);
+}
+function closeSlipOverlay(){
+  const el = document.getElementById('slip-overlay');
+  if(el) el.remove();
+  if(escHandler){ document.removeEventListener('keydown', escHandler); escHandler = null; }
+}
+
+/* ============ DELETE ============ */
+function openDeleteModal(sh){
+  closeModal();
+  if(!canDelete()){ toast(t('noPermission'),'error'); return; }
+  const c = customerById(sh.customerId || sh.customerDocId);
+  const root = document.createElement('div');
+  root.className = 'modal-backdrop';
+  root.id = 'modal-backdrop';
+  root.innerHTML = `<div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">${esc(t('deleteTitle'))}</div>
+        <div class="modal__sub">${esc(t('deleteText'))}</div></div>
+      <button class="modal__close" data-close><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body" style="padding-top:14px">
+      <div style="font-weight:800;color:var(--text);font-size:15px;margin-bottom:4px">${esc(customerName(c))}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">
+        <span class="tag ${shareTypeCls(sh.type)}">${esc(shareTypeLabel(sh.type))}</span>
+        <span class="tag ${sh.status==='approved'?'tag--green':sh.status==='rejected'?'tag--red':'tag--gold'}" style="margin-left:6px">${esc(shareStatusLabel(sh.status))}</span>
+        <span style="font-family:ui-monospace,monospace;font-weight:800;color:#5b21b6;margin-left:8px">
+          ${fmtNum(sh.shares)} shares · ${esc(money(sh.amount))}</span>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-close>${esc(t('cancel'))}</button>
+      <button class="btn btn--danger" id="confirm-del">
+        <span class="spinner-sm hidden"></span>
+        <span class="btn-label">${esc(t('rowDelete'))}</span>
+      </button>
+    </div>
+  </div>`;
+  document.body.appendChild(root);
+  root.addEventListener('click', (e) => { if(e.target === root) closeModal(); });
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  escHandler = (e) => { if(e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', escHandler);
+  document.getElementById('confirm-del').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const sp = btn.querySelector('.spinner-sm');
+    const lbl = btn.querySelector('.btn-label');
+    btn.disabled = true; sp.classList.remove('hidden'); lbl.textContent = t('loading');
+    try{
+      await deleteDoc(doc(db, 'shares', sh.id));
+      toast(t('deletedOk'), 'success');
+      closeModal();
+    }catch(err){
+      toast(t('errorDelete') + (err.code === 'permission-denied' ? t('noPermission') : err.message), 'error');
+      btn.disabled = false; sp.classList.add('hidden'); lbl.textContent = t('rowDelete');
+    }
+  });
+}
+
+/* ============ LOGOUT ============ */
+function showLogoutModal(){
+  closeModal();
+  const root = document.createElement('div');
+  root.className = 'modal-backdrop';
+  root.id = 'modal-backdrop';
+  root.innerHTML = `<div class="modal modal--sm">
+    <div class="modal__head">
+      <div><div class="modal__title">${esc(t('logoutTitle'))}</div></div>
+      <button class="modal__close" data-close><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal__body" style="padding-top:14px">
+      <p style="color:var(--text-soft);font-size:14px">${esc(t('logoutText'))}</p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn" data-close>${esc(t('cancel'))}</button>
+      <button class="btn btn--danger" id="confirm-logout"><i class="fas fa-sign-out-alt"></i> ${esc(t('logout'))}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(root);
+  root.addEventListener('click', (e) => { if(e.target === root) closeModal(); });
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  escHandler = (e) => { if(e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', escHandler);
+  document.getElementById('confirm-logout').addEventListener('click', async () => {
+    if(awayCheckInterval){ clearInterval(awayCheckInterval); awayCheckInterval = null; }
+    awayStartedAt = null;
+    try{ sessionStorage.clear(); }catch(e){}
+    clearCachedProfile();
+    try{ await signOut(auth); }catch(e){}
+    window.location.replace(LOGIN_URL);
+  });
+}
+
+/* ============ MEMBER DATA FETCH ============ */
+async function fetchMemberShareData(){
+  if(!APP.profile?.customerId) return { customer: null, shares: [] };
+  let customer = null;
+  try{
+    const snap = await getDoc(doc(db, 'customers', APP.profile.customerId));
+    if(snap.exists()) customer = { id: snap.id, ...snap.data() };
+  }catch(e){ console.warn('[member-customer-doc]', e.code || e.message); }
+  if(!customer){
+    try{
+      const snap = await getDocs(query(collection(db,'customers'), where('userId','==',APP.profile.id), limit(1)));
+      if(!snap.empty){ const d = snap.docs[0]; customer = { id: d.id, ...d.data() }; }
+    }catch(e){}
+  }
+  if(!customer) return { customer: null, shares: [] };
+
+  const cid   = customer.id;
+  const ccode = customer.customerId || cid;
+  const sharesMerged = new Map();
+  for(const [field, val] of [['customerDocId', cid], ['customerId', ccode], ['memberId', ccode]]){
+    if(!val) continue;
+    try{
+      const snap = await getDocs(query(collection(db,'shares'), where(field, '==', val)));
+      snap.forEach(d => { if(!sharesMerged.has(d.id)) sharesMerged.set(d.id, { id: d.id, ...d.data() }); });
+    }catch(e){ console.warn('[member-shares]', field, e.code || e.message); }
+  }
+  return { customer, shares: Array.from(sharesMerged.values()) };
+}
+
+async function attachMemberListeners(){
+  try{
+    const dUnsub = onSnapshot(collection(db, 'districts'),
+      (snap) => { APP.districts = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRefresh(); },
+      (err) => console.warn('[member districts]', err.code)
+    );
+    APP.unsubs.push(dUnsub);
+    const bUnsub = onSnapshot(collection(db, 'branches'),
+      (snap) => { APP.branches = snap.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRefresh(); },
+      (err) => console.warn('[member branches]', err.code)
+    );
+    APP.unsubs.push(bUnsub);
+  }catch(e){}
+
+  try{
+    const data = await fetchMemberShareData();
+    APP.customers = data.customer ? [data.customer] : [];
+    APP.shares = data.shares;
+    APP.memberDataLoaded = true;
+    renderMain();
+  }catch(e){
+    console.error('[member data]', e);
+    APP.memberDataLoaded = true;
+    renderMain();
+  }
+}
+
+/* ============ LISTENERS ============ */
+function attachListeners(){
+  stopListeners();
+  if(APP.profile?.role === 'member'){ attachMemberListeners(); return; }
+
+  const watch = (coll, key, orderField) => {
+    let ref = collection(db, coll);
+    if(orderField) ref = query(ref, orderBy(orderField, 'desc'), limit(1000));
+    const unsub = onSnapshot(ref,
+      (snap) => {
+        APP[key] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        scheduleRefresh();
+      },
+      (err) => {
+        console.warn('[listen]', coll, err.code, err.message);
+        getDocs(collection(db, coll)).then(s2 => {
+          APP[key] = s2.docs.map(d => ({ id: d.id, ...d.data() }));
+        }).catch(() => { APP[key] = []; })
+          .finally(() => scheduleRefresh());
+      }
+    );
+    APP.unsubs.push(unsub);
+  };
+  watch('customers', 'customers');
+  watch('districts', 'districts');
+  watch('branches',  'branches');
+  watch('shares',    'shares', 'createdAt');
+
+  const unsubSettings = onSnapshot(doc(db, 'settings', 'system'),
+    (snap) => {
+      if(snap.exists()){
+        const d = snap.data();
+        const rawPrice = (d.shareValue != null) ? d.shareValue
+                       : (d.sharePrice != null ? d.sharePrice : null);
+        const newPrice = num(rawPrice) > 0 ? num(rawPrice) : APP.settings.sharePrice;
+        const newName = (d.saccoName && String(d.saccoName).trim()) || SACCO_NAME;
+        const priceChanged = Math.abs(num(APP.settings.sharePrice) - newPrice) > 0.0001;
+        const nameChanged = APP.settings.saccoName !== newName;
+        APP.settings.sharePrice = newPrice;
+        APP.settings.saccoName = newName;
+        if(priceChanged || nameChanged){
+          renderShell();
+          scheduleRefresh();
+        }
+      }
+    },
+    (err) => { console.warn('[listen settings]', err.code, err.message); }
+  );
+  APP.unsubs.push(unsubSettings);
+}
+function stopListeners(){
+  APP.unsubs.forEach(u => { try{ u(); }catch(e){} });
+  APP.unsubs = [];
+}
+let _refreshTimer = null;
+function scheduleRefresh(){
+  if(_refreshTimer) return;
+  _refreshTimer = setTimeout(() => { _refreshTimer = null; if(APP.profile) renderMain(); }, 250);
+}
+
+/* ============ SETTINGS ONE-SHOT (initial boot) ============ */
+async function loadSettingsOnce(){
+  try{
+    const snap = await getDoc(doc(db, 'settings', 'system'));
+    if(snap.exists()){
+      const d = snap.data();
+      const rawPrice = (d.shareValue != null) ? d.shareValue
+                     : (d.sharePrice != null ? d.sharePrice : null);
+      const price = num(rawPrice);
+      if(price > 0) APP.settings.sharePrice = price;
+      if(d.saccoName && String(d.saccoName).trim()) APP.settings.saccoName = String(d.saccoName).trim();
+    }
+  }catch(e){}
+}
+
+/* ============ BOOT ============ */
+(async function boot(){
+  let saved = null;
+  try{ saved = localStorage.getItem(LANG_KEY); }catch(e){}
+  const b = (navigator.language || 'en').slice(0,2);
+  LANG = SUPPORTED.includes(saved) ? saved : (SUPPORTED.includes(b) ? b : 'en');
+  document.documentElement.lang = LANG;
+  document.body.classList.toggle('lang-am', LANG === 'am');
+
+  const sess = readSession();
+  const hasMis = sessionStorage.getItem('loggedIn') === 'true' && sessionStorage.getItem('uid');
+  if(!isSessionRecordValid(sess) && !hasMis){
+    try{ sessionStorage.setItem('__redirectReason', 'expired'); }catch(e){}
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  const cachedProfile = readCachedProfile();
+  let rendered = false;
+  if(cachedProfile && cachedProfile.uid){
+    APP.profile = {
+      id: cachedProfile.uid,
+      role: cachedProfile.role || 'viewer',
+      email: cachedProfile.email || '',
+      fullName: cachedProfile.name || 'User',
+      photoURL: cachedProfile.photoURL || null,
+      districtId: cachedProfile.districtId || '',
+      districtName: cachedProfile.districtName || '',
+      branchId: cachedProfile.branchId || '',
+      branchName: cachedProfile.branchName || '',
+      customerId: cachedProfile.customerId || '',
+      customerCode: cachedProfile.customerCode || ''
+    };
+    renderShell();
+    renderMain();
+    hideLoaderNow();
+    rendered = true;
+  } else if(hasMis){
+    APP.profile = {
+      id: sessionStorage.getItem('uid'),
+      role: sessionStorage.getItem('role') || 'viewer',
+      email: sessionStorage.getItem('email') || '',
+      fullName: sessionStorage.getItem('userName') || 'User',
+      photoURL: null,
+      districtId: '', districtName: '', branchId: '', branchName: '',
+      customerId: sessionStorage.getItem('customerId') || '',
+      customerCode: sessionStorage.getItem('customerCode') || ''
+    };
+    renderShell();
+    renderMain();
+    hideLoaderNow();
+    rendered = true;
+  }
+
+  let user;
+  try{
+    user = await new Promise((resolve) => {
+      const unsub = onAuthStateChanged(auth, (u) => { unsub(); resolve(u); });
+    });
+  }catch(e){
+    user = null;
+  }
+  if(!user){
+    try{ sessionStorage.setItem('__redirectReason', 'expired'); }catch(e){}
+    clearSession(); clearCachedProfile();
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+  if(sess && user.uid !== sess.uid){
+    try{ sessionStorage.setItem('__redirectReason', 'expired'); }catch(e){}
+    clearSession(); clearCachedProfile();
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+  APP.user = user;
+
+  try{
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if(!snap.exists()) throw new Error('no-user-doc');
+    const d = snap.data();
+    if(d.status === 'inactive') throw new Error('inactive');
+    APP.profile = { id: snap.id, ...d, email: user.email || '' };
+    writeCachedProfile();
+  }catch(e){
+    try{ sessionStorage.setItem('__redirectReason', 'expired'); }catch(e2){}
+    clearSession(); clearCachedProfile();
+    try{ await signOut(auth); }catch(e2){}
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  const allowed = ['super_admin','admin','manager','cashier','teller','accountant','auditor','member'];
+  if(!allowed.includes(APP.profile.role)){
+    window.location.replace('dashboard.html');
+    return;
+  }
+
+  await loadSessionTimeout();
+  await loadSettingsOnce();
+
+  const profileChanged = !rendered ||
+    (cachedProfile && (
+      (cachedProfile.name !== (APP.profile.fullName || APP.profile.name)) ||
+      cachedProfile.role !== APP.profile.role ||
+      cachedProfile.photoURL !== (APP.profile.photoURL || null) ||
+      cachedProfile.customerId !== (APP.profile.customerId || '')
+    ));
+  if(profileChanged){
+    renderShell();
+    renderMain();
+  }
+  hideLoaderNow();
+
+  attachListeners();
+  startSessionWatcher();
+})();
+
+console.log('[sacco] shares page ready — Super Admin only writes, member-aware fetch, full i18n');
+</script>
+</body>
+</html>

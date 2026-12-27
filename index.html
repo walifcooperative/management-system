@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Geresu Dhuki SACCO</title>
+<title>Walif Co-operative Management System</title>
 <link rel="icon" type="image/png" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -161,12 +161,13 @@ import {
 
 /* ============ FIREBASE ============ */
 const firebaseConfig = {
-  apiKey: "AIzaSyBeQv8YLNfFFaTEZ6pxXaAy_K8n3u8V5X4",
-  authDomain: "geresu-dhuki-sacco-75329.firebaseapp.com",
-  projectId: "geresu-dhuki-sacco-75329",
-  storageBucket: "geresu-dhuki-sacco-75329.firebasestorage.app",
-  messagingSenderId: "431325504753",
-  appId: "1:431325504753:web:f7289fb88d74b82eb0b550"
+  apiKey: "AIzaSyBb_fb9fqSJ-4RK5jLpPKiP4ZoXVF5PBMs",
+  authDomain: "walif-cooperative-ms.firebaseapp.com",
+  projectId: "walif-cooperative-ms",
+  storageBucket: "walif-cooperative-ms.firebasestorage.app",
+  messagingSenderId: "82841998755",
+  appId: "1:82841998755:web:c0e207fbb4d8e968107616",
+  measurementId: "G-DNZTXKWN6E"
 };
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -212,11 +213,11 @@ const LOGO_HTML = `
 /* ============ i18n ============ */
 const translations = {
   en: {
-    brandTitle:"Geresu Dhuki SACCO", brandSubtitle:"Savings & Credit Cooperative",
+    brandTitle:"Walif Co-operative Management System", brandSubtitle:"Savings & Credit Cooperative",
     secureSystem:"Secure Cooperative System", welcome:"Welcome to", systemName:"Geresu Dhuki",
     description:"A modern digital platform to manage members, savings, shares, loans, branches and reports — efficiently, transparently and securely.",
     secure:"Secure", efficient:"Efficient", analytics:"Analytics", multilingual:"Multilingual",
-    footer:"Geresu Dhuki SACCO · Savings & Credit Management",
+    footer:"Walif Co-operative Management System · Savings & Credit Management",
     loginTitle:"Sign in", loginSubtitle:"Enter your credentials to access your account.",
     username:"Email or Username", usernamePlaceholder:"Enter your email or username",
     password:"Password", passwordPlaceholder:"Enter your password",
@@ -260,11 +261,11 @@ const translations = {
     inactive:"መለያዎ ኢንአክቲቭ/የተሰናከለ ነው። እባክዎ አስተዳዳሪዎን ያግኙ!"
   },
   om: {
-    brandTitle:"Geresu Dhuki SACCO", brandSubtitle:"Waldaa Qusannaa fi Liqii",
+    brandTitle:"Walif Co-operative Management System", brandSubtitle:"Waldaa Qusannaa fi Liqii",
     secureSystem:"Sirna Waldaa Eegamaa", welcome:"Baga Nagaan Gara", systemName:"Geresu Dhuki Dhuftan",
     description:"Miseensota, qusannaa, shaaree, liqii, damee fi gabaasa sirna dijitaalaa ammayyaatiin haala salphaa, iftoominaa fi nageenya qabuun bulchuuf qophaa'e.",
     secure:"Eegamaa", efficient:"Bu'a qabeessa", analytics:"Xiinxala", multilingual:"Afaanota Hedduu",
-    footer:"Geresu Dhuki SACCO · Bulchiinsa Qusannaa fi Liqii",
+    footer:"Walif Co-operative Management System · Bulchiinsa Qusannaa fi Liqii",
     loginTitle:"Seeni", loginSubtitle:"Herrega kee argachuuf odeeffannoo seensaa kee galchi.",
     username:"Imeelii yookaan Maqaa Fayyadamaa", usernamePlaceholder:"Imeelii yookaan maqaa fayyadamaa galchi",
     password:"Jecha Darbii", passwordPlaceholder:"Jecha darbii kee galchi",
@@ -380,7 +381,7 @@ function renderLogin(){
           <div class="brand">
             <div class="brand-logo">${LOGO_HTML}</div>
             <div class="brand-text">
-              <h2 data-i18n="brandTitle">Geresu Dhuki SACCO</h2>
+              <h2 data-i18n="brandTitle">Walif Co-operative Management System</h2>
               <p data-i18n="brandSubtitle">Savings &amp; Credit Cooperative</p>
             </div>
           </div>
@@ -389,7 +390,7 @@ function renderLogin(){
               <span class="status-dot"></span>
               <span data-i18n="secureSystem">Secure Cooperative System</span>
             </div>
-            <h1><span data-i18n="welcome">Welcome to</span><span data-i18n="systemName">Geresu Dhuki</span></h1>
+            <h1><span data-i18n="welcome">Welcome to</span><span data-i18n="systemName">Walif Co-operative Management System</span></h1>
             <p data-i18n="description">A modern digital platform to manage members, savings, shares, loans, branches and reports.</p>
             <div class="features">
               <div class="feature"><span class="feature-icon">🔐</span><span data-i18n="secure">Secure</span></div>
@@ -400,7 +401,7 @@ function renderLogin(){
           </div>
         </div>
         <div class="panel-footer">
-          © ${new Date().getFullYear()} <span data-i18n="footer">Geresu Dhuki SACCO · Savings &amp; Credit Management</span>
+          © ${new Date().getFullYear()} <span data-i18n="footer">Walif Co-operative Management System · Savings &amp; Credit Management</span>
           <br>Designed by : <strong>Abdi Furgasa</strong>
         </div>
       </div>
@@ -675,7 +676,7 @@ function bindLogin(){
   }
 })();
 
-console.log("[sacco] login ready (session-based, email or username, audit-on-login, inactive-block)");
+console.log("[Walif Co-operative Management System] login ready (session-based, email or username, audit-on-login, inactive-block)");
 </script>
 
 </body>

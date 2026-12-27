@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Geresu Dhuki SACCO</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<script>
+(function preTheme(){try{const t=localStorage.getItem("sacco.theme")||"light";if(t==="dark")document.documentElement.classList.add("theme-dark");else if(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("theme-dark");const l=localStorage.getItem("sacco.lang")||"en";document.documentElement.setAttribute("lang",l);if(l==="am")document.documentElement.setAttribute("data-ethiopic","true");}catch(e){}})();
+</script>
+<script type="importmap">
+{ "imports": {
+  "firebase/app":       "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js",
+  "firebase/auth":      "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js",
+  "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"
+}}
+</script>
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#0b5cab;--primary-dark:#073d75;--secondary:#0e7490;
+  --gold:#d4a845;--gold-light:#f0d68a;--gold-dark:#b8922f;
+  --text:#172033;--text-soft:#344054;--muted:#6b7280;--muted-light:#98a2b3;
+  --border:#e5e7eb;--border-soft:#eef1f5;
+  --danger:#dc2626;--success:#067647;--warning:#b8860b;
+  --info:#2196f3;
+  --bg:#f4f7fb;--bg-soft:#fbfcfe;
+  --violet:#5b21b6;--violet-soft:#f0eaff;
+  --teal:#0e7490;
+  --sh-sm:0 1px 2px rgba(20,40,70,.04),0 1px 3px rgba(20,40,70,.06);
+  --sh-md:0 4px 12px rgba(20,40,70,.06),0 2px 4px rgba(20,40,70,.04);
+  --sh-lg:0 12px 32px rgba(20,40,70,.08),0 4px 8px rgba(20,40,70,.04);
+  --r-md:13px;--r-lg:20px;--r-full:999px;
+  --sidebar-w:272px;--topbar-h:76px;
+}
+html.theme-dark,body.theme-dark{
+  --text:#e4e8f0;--text-soft:#c5cdd9;--muted:#94a3b8;--muted-light:#64748b;
+  --border:#1e293b;--border-soft:#1a2433;
+  --bg:#0b1220;--bg-soft:#111a2c;color-scheme:dark;
+}
+html,body{height:100%;}
+body{font-family:"Inter","Noto Sans Ethiopic",system-ui,sans-serif;
+  background:radial-gradient(circle at 10% 20%, rgba(11,92,171,.09), transparent 35%),
+             radial-gradient(circle at 90% 80%, rgba(25,169,116,.09), transparent 35%),var(--bg);
+  color:var(--text);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+body.lang-am{font-family:"Noto Sans Ethiopic","Inter",sans-serif;}
+img,svg{display:block;max-width:100%;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;background:none;border:none;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.02em;font-weight:800;}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+.hidden{display:none !important;}
+#loader{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9999;transition:opacity .3s;pointer-events:none;}
+#loader.hide{opacity:0;pointer-events:none;visibility:hidden;}
+.spin{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spin-sm{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+.app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--topbar-h) 1fr;
+  grid-template-areas:"sidebar topbar" "sidebar main";min-height:100vh;
+  transition:grid-template-columns .25s cubic-bezier(.4,0,.2,1);}
+body.sidebar-collapsed .app{grid-template-columns:88px 1fr;}
+.sidebar{grid-area:sidebar;position:sticky;top:0;height:100vh;width:var(--sidebar-w);
+  background:linear-gradient(145deg,#073d75 0%,#0b5cab 55%,#0e7490 100%);
+  color:#fff;display:flex;flex-direction:column;overflow:hidden;
+  transition:width .25s cubic-bezier(.4,0,.2,1);z-index:30;}
+body.sidebar-collapsed .sidebar{width:88px;}
+html.theme-dark .sidebar{background:linear-gradient(145deg,#0b1220,#0f172a,#111a2c);}
+.sidebar__brand{position:relative;display:flex;align-items:center;gap:14px;
+  padding:22px;border-bottom:1px solid rgba(255,255,255,.10);
+  min-height:var(--topbar-h);flex-shrink:0;}
+.sidebar__logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.97);
+  display:grid;place-items:center;padding:5px;overflow:hidden;flex-shrink:0;}
+.sidebar__logo img,.sidebar__logo svg{width:100%;height:100%;object-fit:contain;border-radius:9px;}
+.sidebar__identity{min-width:0;flex:1;transition:opacity .18s;white-space:nowrap;overflow:hidden;}
+body.sidebar-collapsed .sidebar__identity{opacity:0;pointer-events:none;}
+.sidebar__title{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
+.sidebar__title .sacco-gold{color:#f0d68a;}
+.sidebar__subtitle{font-size:11px;opacity:.72;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar__collapse{position:absolute;right:-13px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;background:#fff;color:var(--primary-dark);
+  border:3px solid var(--bg);display:grid;place-items:center;cursor:pointer;z-index:10;}
+.sidebar__collapse i{font-size:10px;transition:transform .25s;}
+body.sidebar-collapsed .sidebar__collapse i{transform:rotate(180deg);}
+.sidebar__nav{flex:1;padding:20px 14px;overflow-y:auto;overflow-x:hidden;}
+.sidebar__nav::-webkit-scrollbar{width:4px;}
+.sidebar__nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px;}
+.sidebar__section{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);padding:18px 12px 8px;white-space:nowrap;overflow:hidden;transition:all .2s ease;}
+body.sidebar-collapsed .sidebar__section{height:6px;padding:0;opacity:0;margin-top:14px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:13px;padding:11px 13px;border-radius:12px;
+  font-size:14px;font-weight:600;color:rgba(255,255,255,.78);
+  margin-bottom:3px;white-space:nowrap;cursor:pointer;position:relative;transition:.15s;}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff;}
+.nav-item.is-active{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+.nav-item.is-active::before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);
+  width:4px;height:24px;border-radius:0 4px 4px 0;background:#58e6a7;box-shadow:0 0 12px rgba(88,230,167,.6);}
+.nav-item i{width:20px;font-size:15px;text-align:center;flex-shrink:0;}
+.nav-item__label{flex:1;overflow:hidden;text-overflow:ellipsis;}
+body.sidebar-collapsed .nav-item__label{opacity:0;pointer-events:none;}
+body.sidebar-collapsed .nav-item{justify-content:center;padding:12px;}
+body.sidebar-collapsed .nav-item:hover::after{content:attr(data-tooltip);
+  position:absolute;left:calc(100% + 16px);top:50%;transform:translateY(-50%);
+  background:var(--text);color:#fff;padding:7px 12px;border-radius:8px;
+  font-size:12px;font-weight:600;white-space:nowrap;
+  box-shadow:0 10px 24px rgba(20,40,70,.2);z-index:100;pointer-events:none;}
+body.sidebar-collapsed .nav-item.is-active::before{left:0;height:28px;}
+.sidebar__footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.10);flex-shrink:0;}
+.sidebar__logout{display:flex;align-items:center;gap:12px;width:100%;padding:10px 13px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;
+  color:rgba(255,255,255,.9);font-size:13.5px;font-weight:600;transition:.15s;white-space:nowrap;}
+.sidebar__logout i{width:20px;text-align:center;}
+.sidebar__logout:hover{background:rgba(220,60,60,.25);border-color:rgba(220,60,60,.5);color:#ff8a8a;}
+body.sidebar-collapsed .sidebar__logout{justify-content:center;padding:12px;}
+body.sidebar-collapsed .sidebar__logout span{display:none;}
+.topbar{grid-area:topbar;background:rgba(255,255,255,.85);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;padding:0 28px;position:sticky;top:0;z-index:20;}
+html.theme-dark .topbar{background:rgba(15,23,42,.85);border-bottom-color:#1e293b;}
+.topbar__menu{display:none;width:42px;height:42px;border-radius:12px;color:var(--text);
+  align-items:center;justify-content:center;cursor:pointer;}
+.topbar__menu:hover{background:var(--border-soft);}
+.topbar__spacer{flex:1;}
+.topbar__actions{display:flex;align-items:center;gap:8px;}
+.lang-toggle{display:flex;gap:2px;padding:3px;border-radius:var(--r-full);background:#f1f4f8;margin-right:6px;}
+html.theme-dark .lang-toggle{background:#1a2433;}
+.lang-toggle button{padding:6px 12px;border-radius:var(--r-full);font-size:11px;font-weight:800;
+  color:var(--muted);cursor:pointer;transition:.15s;font-family:inherit;letter-spacing:.04em;}
+.lang-toggle button:hover{color:var(--primary);}
+.lang-toggle button.is-active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 4px 10px rgba(11,92,171,.25);}
+.user-btn{display:flex;align-items:center;gap:11px;padding:4px 14px 4px 4px;
+  border-radius:var(--r-full);background:var(--border-soft);cursor:pointer;transition:background .15s;position:relative;}
+.user-btn:hover{background:#e4e9f1;}
+html.theme-dark .user-btn{background:#1a2433;}
+.user-btn__avatar{width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg, var(--primary), var(--secondary));
+  color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;overflow:hidden;position:relative;}
+.user-btn__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.user-btn__name{font-size:13px;font-weight:700;display:block;color:var(--text);white-space:nowrap;}
+.user-btn__role{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;}
+.dropdown__panel{position:absolute;right:0;top:calc(100% + 12px);background:#fff;
+  border:1px solid var(--border);border-radius:16px;
+  box-shadow:0 30px 60px rgba(20,40,70,.12);min-width:260px;padding:8px;z-index:50;}
+html.theme-dark .dropdown__panel{background:#0f172a;border-color:#1e293b;}
+.dropdown__header{padding:12px 14px;border-bottom:1px solid var(--border-soft);margin-bottom:6px;}
+.dropdown__header strong{display:block;font-size:14px;font-weight:700;color:var(--text);}
+.dropdown__header span{font-size:12px;color:var(--muted);}
+.dropdown__item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;
+  border-radius:10px;font-size:14px;font-weight:500;color:var(--text-soft);
+  text-align:left;cursor:pointer;transition:background .15s;}
+.dropdown__item:hover{background:var(--border-soft);color:var(--text);}
+.dropdown__item i{width:17px;font-size:14px;text-align:center;}
+.dropdown__item--danger{color:var(--danger);}
+.main{grid-area:main;padding:28px;overflow-x:hidden;min-width:0;}
+html.theme-dark .main{background:#0b1220;}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap;}
+.page-head__title{font-size:30px;font-weight:800;letter-spacing:-1.2px;margin-bottom:6px;}
+.page-head__sub{font-size:15px;color:var(--muted);}
+.page-head__actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.scope-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--r-full);
+  background:linear-gradient(135deg,#eaf3fc,#fff);border:1px solid #bdd7f2;color:var(--primary-dark);
+  font-size:12.5px;font-weight:700;margin-top:8px;}
+.scope-badge--super{background:linear-gradient(135deg,#f0eaff,#fff);border-color:#ddd2fb;color:#5b21b6;}
+.scope-badge--district{background:linear-gradient(135deg,#fdf5e0,#fff);border-color:#f0dcb0;color:#b8860b;}
+.scope-badge--branch{background:linear-gradient(135deg,#ecfdf3,#fff);border-color:#abefc6;color:#067647;}
+.scope-badge--self{background:linear-gradient(135deg,#f1f5f9,#fff);border-color:#cbd5e1;color:#334155;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:44px;padding:0 18px;border-radius:12px;
+  border:1px solid #d9dee7;background:#fff;color:var(--text-soft);
+  font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:all .15s;}
+.btn:hover{background:var(--bg-soft);border-color:#b9c7d9;}
+.btn i{font-size:14px;}
+.btn--primary{background:linear-gradient(135deg,#0b5cab,#0e7490);border:none;color:#fff;box-shadow:0 10px 22px rgba(11,92,171,.22);}
+.btn--primary:hover{background:linear-gradient(135deg,#073d75,#0b5cab);}
+.btn--success{background:linear-gradient(135deg,#128a5c,#19a974);border:none;color:#fff;box-shadow:0 10px 22px rgba(18,138,92,.2);}
+.btn--gold{background:linear-gradient(135deg,#d4a017,#e8b84b);border:none;color:#fff;box-shadow:0 10px 22px rgba(212,160,23,.22);}
+.btn--sm{height:38px;padding:0 14px;font-size:13px;border-radius:11px;}
+html.theme-dark .btn{background:#1a2433;border-color:#1e293b;color:#e4e8f0;}
+html.theme-dark .btn--primary{background:linear-gradient(135deg,#0b5cab,#0e7490);border:none;color:#fff;}
+html.theme-dark .btn--success{background:linear-gradient(135deg,#128a5c,#19a974);border:none;color:#fff;}
+html.theme-dark .btn--gold{background:linear-gradient(135deg,#d4a017,#e8b84b);border:none;color:#fff;}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;padding:6px;
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  box-shadow:var(--sh-sm);margin-bottom:18px;}
+html.theme-dark .tabs{background:#0f172a;border-color:#1e293b;}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;
+  font-size:13.5px;font-weight:700;color:var(--text-soft);cursor:pointer;transition:all .15s;font-family:inherit;}
+.tab:hover{background:var(--bg-soft);color:var(--text);}
+.tab.is-active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;
+  box-shadow:0 8px 18px rgba(11,92,171,.22);}
+.tab i{font-size:15px;}
+
+.range-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:14px 20px;margin-bottom:20px;box-shadow:var(--sh-sm);position:relative;overflow:hidden;}
+html.theme-dark .range-bar{background:#0f172a;border-color:#1e293b;}
+.range-bar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--primary),var(--secondary));}
+.range-bar__icon{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,#eaf3fc,#d8e8fa);color:var(--primary);display:grid;place-items:center;font-size:17px;}
+.range-bar__title strong{display:block;font-size:13px;font-weight:800;color:var(--text);}
+.range-bar__title span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+.range-bar__fields{display:flex;gap:12px;flex-wrap:wrap;flex:1;}
+.range-bar__group{display:flex;flex-direction:column;gap:5px;min-width:150px;}
+.range-bar__group label{font-size:10.5px;font-weight:800;color:var(--text-soft);text-transform:uppercase;letter-spacing:.05em;}
+.range-bar__select,.range-bar__input{height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:#fff;
+  font-size:13px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;appearance:none;min-width:150px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;}
+.range-bar__input[type="date"]{background-image:none;padding-right:12px;cursor:text;}
+html.theme-dark .range-bar__select,html.theme-dark .range-bar__input{background-color:#1a2433;color:#e4e8f0;border-color:#1e293b;}
+.range-bar__spacer{flex:1;}
+.range-bar__chip{padding:6px 14px;border-radius:var(--r-full);background:linear-gradient(135deg,#eaf3fc,#fff);border:1px solid #bdd7f2;
+  color:var(--primary-dark);font-size:12px;font-weight:800;white-space:nowrap;}
+
+.section-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 12px;display:flex;align-items:center;gap:10px;}
+.section-title::after{content:"";flex:1;height:1px;background:var(--border);}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;}
+.stat{position:relative;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm);overflow:hidden;transition:.2s;}
+html.theme-dark .stat{background:#0f172a;border-color:#1e293b;}
+.stat:hover{box-shadow:var(--sh-lg);transform:translateY(-3px);}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--c1,var(--primary));border-radius:var(--r-lg) var(--r-lg) 0 0;}
+.stat--blue{--c1:linear-gradient(90deg,#0b5cab,#0e7490);--ic:#eaf3fc;--ifc:#0b5cab;}
+.stat--green{--c1:linear-gradient(90deg,#19a974,#34c78e);--ic:#e7f7f0;--ifc:#128a5c;}
+.stat--gold{--c1:linear-gradient(90deg,#d4a017,#e8b84b);--ic:#fdf5e0;--ifc:#b8860b;}
+.stat--red{--c1:linear-gradient(90deg,#dc2626,#e74c5c);--ic:#fef3f2;--ifc:#b42318;}
+.stat--purple{--c1:linear-gradient(90deg,#6d28d9,#a78bfa);--ic:#f0eaff;--ifc:#5b21b6;}
+.stat--teal{--c1:linear-gradient(90deg,#0e7490,#4dd4c4);--ic:#e0f5f7;--ifc:#0e7490;}
+.stat--violet{--c1:linear-gradient(90deg,#7c3aed,#a78bfa);--ic:#f0eaff;--ifc:#6d28d9;}
+.stat--indigo{--c1:linear-gradient(90deg,#3949ab,#5c6bc0);--ic:#e8eaf6;--ifc:#283593;}
+.stat--orange{--c1:linear-gradient(90deg,#e65100,#f57c00);--ic:#fff1e6;--ifc:#bf360c;}
+.stat--pink{--c1:linear-gradient(90deg,#db2777,#f472b6);--ic:#fdeef5;--ifc:#be185d;}
+.stat__head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.stat__label{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.3;}
+.stat__icon{width:40px;height:40px;border-radius:12px;background:var(--ic);color:var(--ifc);display:grid;place-items:center;flex-shrink:0;font-size:17px;}
+.stat__value{font-size:22px;font-weight:800;letter-spacing:-.7px;line-height:1.15;color:var(--text);word-break:break-word;}
+.stat__hint{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.stat__split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border-soft);}
+.stat__split-item{min-width:0;}
+.stat__split-label{font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.stat__split-value{font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-word;}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;margin-bottom:20px;}
+html.theme-dark .card{background:#0f172a;border-color:#1e293b;}
+.card__head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border-soft);gap:16px;flex-wrap:wrap;}
+html.theme-dark .card__head{border-bottom-color:#1e293b;}
+.card__title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:10px;}
+.card__title i{color:var(--primary);}
+.card__sub{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;}
+.card__body{padding:20px;}
+.card__body--flush{padding:0;}
+
+.tbl-wrap{overflow-x:auto;max-width:100%;}
+.tbl{width:100%;border-collapse:collapse;min-width:900px;font-size:12.5px;}
+.tbl thead th{background:#f8fafc;font-size:10.5px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);padding:11px 14px;text-align:left;
+  border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:2;}
+html.theme-dark .tbl thead th{background:#111a2c;}
+.tbl thead th.num{text-align:right;}
+.tbl thead th.center{text-align:center;}
+.tbl tbody td{padding:10px 14px;border-bottom:1px solid var(--border-soft);
+  color:var(--text-soft);vertical-align:middle;}
+html.theme-dark .tbl tbody td{border-bottom-color:#1a2433;}
+.tbl tbody tr:hover td{background:#f8fafc;}
+html.theme-dark .tbl tbody tr:hover td{background:#111a2c;}
+.tbl td.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;}
+.tbl td.center{text-align:center;}
+.tbl .name{font-weight:800;color:var(--text);}
+.tbl .muted{font-size:11px;color:var(--muted);}
+.tbl .total-row td{background:#f0f7f2;font-weight:800;border-top:2px solid #128a5c;border-bottom:2px solid #128a5c;}
+html.theme-dark .tbl .total-row td{background:#0f2419;}
+
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--r-full);
+  font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;}
+.tag--green{background:#ecfdf3;color:#067647;}
+.tag--gold{background:#fdf5e0;color:#b8860b;}
+.tag--red{background:#fef3f2;color:#b42318;}
+.tag--blue{background:#eaf3fc;color:#0b5cab;}
+.tag--gray{background:var(--border-soft);color:var(--text-soft);}
+.tag--violet{background:#f0eaff;color:#5b21b6;}
+.tag--teal{background:#e0f5f7;color:#0e7490;}
+
+.list{list-style:none;}
+.list__item{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--border-soft);}
+html.theme-dark .list__item{border-bottom-color:#1a2433;}
+.list__item:last-child{border-bottom:none;}
+.list__avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#eaf3fc,#bdd7f2);color:var(--primary-dark);display:grid;place-items:center;font-weight:800;font-size:12px;flex-shrink:0;}
+.list__main{flex:1;min-width:0;}
+.list__title{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.list__meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.list-empty{padding:34px 24px;text-align:center;color:var(--muted);font-size:13px;}
+.list-empty i{font-size:34px;color:#cbd5e1;display:block;margin-bottom:8px;}
+
+.chart{height:180px;display:flex;align-items:flex-end;gap:6px;padding:16px 0 28px;position:relative;}
+.chart__group{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%;position:relative;}
+.chart__bar{flex:1;min-height:4px;border-radius:4px 4px 0 0;transition:.15s;}
+.chart__bar--primary{background:linear-gradient(180deg,#4a9de0,#0b5cab);}
+.chart__bar--secondary{background:linear-gradient(180deg,#4dd4c4,#0e7490);}
+.chart__bar--gold{background:linear-gradient(180deg,#f0c96a,#d4a017);}
+.chart__bar--violet{background:linear-gradient(180deg,#a78bfa,#7c3aed);}
+.chart__bar--pink{background:linear-gradient(180deg,#f472b6,#db2777);}
+.chart__label{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap;}
+.chart-empty{display:grid;place-items:center;height:180px;color:var(--muted);font-size:13.5px;}
+.chart__legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:700;}
+.chart__legend span{display:inline-flex;align-items:center;gap:6px;}
+.chart__legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.chart__legend i.lg-primary{background:linear-gradient(180deg,#4a9de0,#0b5cab);}
+.chart__legend i.lg-secondary{background:linear-gradient(180deg,#4dd4c4,#0e7490);}
+.chart__legend i.lg-gold{background:linear-gradient(180deg,#f0c96a,#d4a017);}
+.chart__legend i.lg-violet{background:linear-gradient(180deg,#a78bfa,#7c3aed);}
+
+.toasts{position:fixed;top:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:calc(100vw - 48px);}
+.toast{background:var(--text);color:#fff;padding:13px 18px;border-radius:12px;
+  box-shadow:0 12px 32px rgba(20,40,70,.2);font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;gap:12px;pointer-events:auto;
+  animation:toastIn .22s cubic-bezier(.4,0,.2,1);max-width:400px;}
+@keyframes toastIn{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:translateX(0);}}
+.toast--success{background:#067647;}
+.toast--error{background:#b42318;}
+.toast--warning{background:#b8860b;}
+.toast--info{background:#0b5cab;}
+.toast i{font-size:16px;flex-shrink:0;}
+.overlay-mobile{display:none;position:fixed;inset:0;background:rgba(13,21,32,.45);z-index:25;}
+body.sb-open .overlay-mobile{display:block;}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;}
+
+/* Print host */
+#print-host{display:none;}
+#print-host .report-doc{width:210mm;padding:12mm 14mm 18mm 14mm;box-sizing:border-box;background:#fff;font-family:'Inter',sans-serif;color:#1a2e1f;}
+#print-host .report-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid #2d7a3d;}
+#print-host .report-header .left{display:flex;align-items:center;gap:10px;}
+#print-host .report-header .logo{width:46px;height:46px;border-radius:50%;overflow:hidden;border:1.5px solid #2d7a3d;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+#print-host .report-header .logo img{width:100%;height:100%;object-fit:contain;}
+#print-host .report-header h1{font-size:16px;font-weight:800;color:#2d7a3d;margin:0;}
+#print-host .report-header p{font-size:10px;color:#6c7d70;margin:2px 0 0;}
+#print-host .report-header .right{text-align:right;font-size:10px;color:#4a5b50;line-height:1.4;}
+#print-host .report-summary-print{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 10px;margin-bottom:12px;background:#f0f7f2;border-radius:6px;border-left:4px solid #2d7a3d;}
+#print-host .summary-card-print{background:#fff;border:1px solid #e8ede9;border-radius:6px;padding:6px 10px;}
+#print-host .summary-card-print .label{font-size:9px;color:#6c7d70;font-weight:700;letter-spacing:.4px;text-transform:uppercase;display:block;margin-bottom:1px;}
+#print-host .summary-card-print .value{font-size:12.5px;font-weight:800;color:#1a6e3a;}
+#print-host .table-container-print{border:1px solid #e8ede9;border-radius:6px;overflow:hidden;margin-bottom:12px;}
+#print-host .table-container-print .table-header-print{padding:6px 10px;background:#f0f7f2;border-bottom:1px solid #e8ede9;font-weight:700;font-size:11px;color:#2d7a3d;}
+#print-host .table-container-print table{width:100%;border-collapse:collapse;font-size:9.5px;}
+#print-host .table-container-print thead th{background:#2d7a3d;color:#fff;padding:6px 7px;text-align:left;font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;border:none;}
+#print-host .table-container-print tbody td{padding:5px 7px;border-bottom:1px solid #eef2f0;color:#1a2e1f;vertical-align:top;}
+#print-host .table-container-print tbody tr:nth-child(even){background:#fafbfa;}
+#print-host .report-signatures{display:flex;justify-content:space-between;gap:40px;margin-top:20px;padding-top:6px;}
+#print-host .report-signatures .sig{flex:1;text-align:center;font-size:10px;color:#4a5b50;}
+#print-host .report-signatures .sig-line{border-top:1px solid #1a2e1f;margin-top:30px;padding-top:3px;}
+#print-host .report-footer{margin-top:14px;padding-top:8px;border-top:1px solid #e8ede9;display:flex;justify-content:space-between;font-size:9px;color:#8a9e92;}
+#print-host .report-footer .thanks{color:#2d7a3d;font-weight:700;}
+
+@media print{
+  @page{size:A4 portrait;margin:0;}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:auto !important;height:auto !important;min-width:0 !important;min-height:0 !important;overflow:visible !important;}
+  body > *:not(#print-host){display:none !important;}
+  #print-host{display:block !important;position:static !important;float:none !important;width:210mm !important;padding:0 !important;margin:0 !important;overflow:visible !important;}
+  #print-host, #print-host *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important;}
+  #print-host .report-doc{page-break-inside:auto;}
+  #print-host .report-doc .report-header{page-break-after:avoid;}
+  #print-host .report-doc .report-summary-print{page-break-inside:avoid;page-break-after:avoid;}
+  #print-host .report-doc .table-container-print{page-break-inside:auto;}
+  #print-host .report-doc thead{display:table-header-group;}
+  #print-host .report-doc tfoot{display:table-footer-group;}
+  #print-host .report-doc tbody tr{page-break-inside:avoid;}
+  #print-host .report-doc .report-signatures{page-break-inside:avoid;}
+  #print-host .report-doc .report-footer{page-break-inside:avoid;}
+}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr !important;grid-template-areas:"topbar" "main";}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w) !important;z-index:31;transform:translateX(-100%);transition:transform .28s;}
+  body.sb-open .sidebar{transform:translateX(0);}
+  body.sidebar-collapsed .sidebar{width:var(--sidebar-w) !important;}
+  body.sidebar-collapsed .sidebar__identity{opacity:1;pointer-events:auto;}
+  body.sidebar-collapsed .nav-item__label{opacity:1;pointer-events:auto;}
+  body.sidebar-collapsed .nav-item{justify-content:flex-start;padding:11px 13px;}
+  body.sidebar-collapsed .sidebar__logout{justify-content:flex-start;padding:10px 13px;}
+  body.sidebar-collapsed .sidebar__logout span{display:inline;}
+  .sidebar__collapse{display:none;}
+  .topbar__menu{display:inline-flex;}
+  .user-btn__name,.user-btn__role{display:none;}
+  .user-btn{padding:4px;}
+  .main{padding:16px;}
+  .page-head__title{font-size:22px;}
+  .stats{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:560px){
+  .stats{grid-template-columns:1fr;}
+  .tab span{display:none;}
+  .tab i{font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="spin"></div></div>
+<div class="overlay-mobile" id="overlayMobile"></div>
+<div class="toasts" id="toast-container"></div>
+<div id="app"></div>
+<div id="print-host"></div>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, signOut, onAuthStateChanged } from "firebase/auth";
+import {
+  getFirestore, doc, getDoc, collection, query, where, limit, getDocs
+} from "firebase/firestore";
+
+/* ============================================================
+   FIREBASE
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBeQv8YLNfFFaTEZ6pxXaAy_K8n3u8V5X4",
+  authDomain: "geresu-dhuki-sacco-75329.firebaseapp.com",
+  projectId: "geresu-dhuki-sacco-75329",
+  storageBucket: "geresu-dhuki-sacco-75329.firebasestorage.app",
+  messagingSenderId: "431325504753",
+  appId: "1:431325504753:web:f7289fb88d74b82eb0b550"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+const LOGIN_URL = "../index.html";
+const LOGO_URL  = "../images/logo.png";
+const DEFAULT_SACCO_NAME = 'GERESU DHUKI SACCO';
+
+let S = null;
+
+/* ============================================================
+   SESSION + CACHE
+   ============================================================ */
+const SESSION_KEY = "sacco.session";
+const PROFILE_CACHE_KEY = "sacco.profile";
+const DEFAULT_SESSION_MINUTES = 30;
+let SESSION_MINUTES = null;
+
+function readSession(){ try { const r = sessionStorage.getItem(SESSION_KEY); if (!r) return null; const s = JSON.parse(r); return (s && s.uid) ? s : null; } catch(e){ return null; } }
+function clearSession(){ try { sessionStorage.removeItem(SESSION_KEY); } catch(e){} }
+function isSessionRecordValid(s){ return !!(s && s.uid); }
+function getSessionMs(){
+  const s = readSession();
+  const mins = (SESSION_MINUTES != null && SESSION_MINUTES > 0)
+    ? SESSION_MINUTES
+    : ((s && s.minutes) || DEFAULT_SESSION_MINUTES);
+  return Math.max(1, mins) * 60000;
+}
+function readCachedProfile(){
+  try{
+    const r = sessionStorage.getItem(PROFILE_CACHE_KEY);
+    if (!r) return null;
+    const p = JSON.parse(r);
+    return (p && p.uid) ? p : null;
+  } catch(e){ return null; }
+}
+function writeCachedProfile(){
+  if (!S || !S.uid) return;
+  try {
+    const payload = {
+      uid: S.uid,
+      role: S.role || 'loading',
+      email: S.email || '',
+      name: S.name || 'User',
+      photoURL: S.photoURL || null,
+      districtId: S.districtId || '',
+      districtName: S.districtName || '',
+      branchId: S.branchId || '',
+      branchName: S.branchName || '',
+      customerId: S.customerId || '',
+      customerCode: S.customerCode || ''
+    };
+    sessionStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(payload));
+  } catch(e){}
+}
+function clearCachedProfile(){ try { sessionStorage.removeItem(PROFILE_CACHE_KEY); } catch(e){} }
+function hideLoaderNow(){
+  const el = document.getElementById('loader');
+  if (el) el.classList.add('hide');
+}
+
+/* ============================================================
+   I18N
+   ============================================================ */
+const I18N = {
+  en: {
+    brandSub:'SACCO Management',
+    navSecOverview:'Overview', navSecNetwork:'Network', navSecOperations:'Operations',
+    navSecFinance:'Finance', navSecAdmin:'Administration',
+    dashboard:'Dashboard', districts:'Districts', branches:'Branches', customers:'Customers',
+    savings:'Savings', deposits:'Deposits', loans:'Loans', repayments:'Repayments',
+    withdrawals:'Withdrawals', dividends:'Dividends', shares:'Shares', reports:'Reports',
+    penalties:'Penalties', audit:'Audit Trail', users:'Users', settings:'Settings',
+    role_super_admin:'Super Admin', role_admin:'District Admin', role_manager:'Manager',
+    role_cashier:'Cashier', role_teller:'Cashier', role_accountant:'Cashier',
+    role_auditor:'Auditor', role_member:'Member', role_viewer:'Member',
+    logout:'Sign out', welcomeBack:'Welcome back',
+    pageTitle:'Reports', pageSub:'Daily, weekly, monthly, yearly and custom financial reports',
+    daily:'Daily', weekly:'Weekly', monthly:'Monthly', yearly:'Yearly', custom:'Custom',
+    today:'Today', thisWeek:'This Week', thisMonth:'This Month',
+    customRange:'Custom Range', selectYear:'Select Year',
+    print:'Print', exportCSV:'Export CSV', printOrientation:'Orientation',
+    portrait:'Portrait', landscape:'Landscape',
+    from:'From', to:'To', customer:'Customer (optional)', allCustomers:'All Customers',
+    apply:'Apply', clear:'Clear',
+    scope:'Scope', workingArea:'Working Area',
+    allDistricts:'All districts', allBranches:'All branches',
+    fullSystem:'Full system — all districts', auditorRole:'Auditor — read-only',
+    districtAdmin:'District Admin', branchManager:'Branch Manager', selfAccount:'My account',
+    grossSavings:'Gross Savings', withdrawals:'Withdrawals', netSaving:'Net Saving',
+    leavingWithdrawals:'Leaving Withdrawals', loansIssued:'Loans Issued',
+    repaymentsReceived:'Repayments Received', paidPrincipal:'Paid Principal',
+    paidInterest:'Paid Interest', penaltiesPaid:'Paid Penalties',
+    penaltiesFromSavings:'From Savings', penaltiesExternal:'External',
+    regFee:'Registration Fee', otherIncome:'Other Income',
+    netProfit:'Net Profit', currentBalance:'Total Balance',
+    netProfitAllYears:'Net Profit (All Years)', totalBalanceAllYears:'Total Balance (All Years)',
+    dividendsPaid:'Dividends Paid', dividendsDistributed:'Dividends Distributed',
+    dividendRecords:'Dividend Records', shareValue:'Share Value', netShareValue:'Net Share Value',
+    shareCount:'Shares', shareAmount:'Share Amount',
+    outstandingLoans:'Loans Outstanding', totalCustomers:'Total Customers',
+    totalDistricts:'Districts', totalBranches:'Branches',
+    yearlyBreakdown:'Yearly Breakdown', monthlyTrends:'Monthly Trends',
+    savingsVsLoans:'Savings vs Loans', loansVsRepayments:'Loans vs Repayments',
+    sharesFlow:'Shares Flow', transactions:'Transactions',
+    record:'records', records:'records',
+    year:'Year', capital:'Capital', profit:'Profit', income:'Income',
+    customerName:'Customer', type:'Type', amount:'Amount', status:'Status', date:'Date',
+    transferType:'Transfer Type', ttNumber:'TT Number',
+    recordedBy:'Recorded By', approvedBy:'Approved By', actions:'Actions',
+    pending:'Pending', approved:'Approved', rejected:'Rejected', paid:'Paid',
+    active:'Active', completed:'Completed', overdue:'Overdue', distributed:'Distributed',
+    transactionDetails:'Transaction Details', close:'Close',
+    logoutTitle:'Logout Confirmation', logoutText:'Are you sure you want to sign out?',
+    cancel:'Cancel', view:'View', loading:'Loading…',
+    noData:'No data for the selected period.',
+    noDataYet:'No data yet',
+    nothingToPrint:'Nothing to print.',
+    generateFirst:'Generate a report first.',
+    noDataExport:'No data to export.',
+    csvExported:'CSV exported successfully!',
+    noPermission:'You do not have permission for this action.',
+    preparedBy:'Prepared By (Accountant)', approvedByMgr:'Approved By (Manager)',
+    slogan:'If We Work Together, We Grow Together!',
+    generatedBy:'By', generatedOn:'Generated',
+    accessDenied:'Access denied', accessDeniedText:'You cannot view this page.',
+    backToDashboard:'Back to Dashboard',
+    formulaNS:'Net Saving = Gross − Withdrawals − Pen(from savings) − Leaving',
+    formulaNP:'Net Profit = Interest + Paid Penalties + Reg Fee + Other Income',
+    formulaTB:'Balance = Net Saving + Net Profit + Share Value − Service Withdrawals',
+    formulaDIV:'Total dividends distributed in the period',
+    shareUnit:'sh',
+    financeThisYear:'Financial Summary'
+  },
+  am: {
+    brandSub:'የሳኮ አስተዳደር',
+    navSecOverview:'አጠቃላይ እይታ', navSecNetwork:'ኔትወርክ', navSecOperations:'ክንውኖች',
+    navSecFinance:'ፋይናንስ', navSecAdmin:'አስተዳደር',
+    dashboard:'ዳሽቦርድ', districts:'ወረዳዎች', branches:'ቅርንጫፎች', customers:'ደንበኞች',
+    savings:'ቁጠባ', deposits:'ተቀማጭ', loans:'ብድር', repayments:'ክፍያዎች',
+    withdrawals:'መውጫዎች', dividends:'ክፍፍል', shares:'አክሲዮን', reports:'ሪፖርቶች',
+    penalties:'ቅጣቶች', audit:'የምዝግብ ታሪክ', users:'ተጠቃሚዎች', settings:'ቅንብሮች',
+    role_super_admin:'ዋና አስተዳዳሪ', role_admin:'የወረዳ አስተዳዳሪ', role_manager:'ሥራ አስኪያጅ',
+    role_cashier:'ገንዘብ ተቀባይ', role_teller:'ገንዘብ ተቀባይ', role_accountant:'ገንዘብ ተቀባይ',
+    role_auditor:'ኦዲተር', role_member:'አባል', role_viewer:'አባል',
+    logout:'ውጣ', welcomeBack:'እንኳን ደህና መጡ',
+    pageTitle:'ሪፖርቶች', pageSub:'ዕለታዊ፣ ሳምንታዊ፣ ወርሃዊ፣ ዓመታዊ እና ብጁ የፋይናንስ ሪፖርቶች',
+    daily:'ዕለታዊ', weekly:'ሳምንታዊ', monthly:'ወርሃዊ', yearly:'ዓመታዊ', custom:'ብጁ',
+    today:'ዛሬ', thisWeek:'በዚህ ሳምንት', thisMonth:'በዚህ ወር',
+    customRange:'ብጁ ክልል', selectYear:'ዓመት ይምረጡ',
+    print:'አትም', exportCSV:'CSV ወደ ውጭ ላክ', printOrientation:'አቅጣጫ',
+    portrait:'ቁመታዊ', landscape:'አግድም',
+    from:'ከ', to:'እስከ', customer:'ደንበኛ (አማራጭ)', allCustomers:'ሁሉም ደንበኞች',
+    apply:'ተግብር', clear:'አጽዳ',
+    scope:'ክልል', workingArea:'የሥራ አካባቢ',
+    allDistricts:'ሁሉም ወረዳዎች', allBranches:'ሁሉም ቅርንጫፎች',
+    fullSystem:'ሙሉ ስርዓት — ሁሉም ወረዳዎች', auditorRole:'ኦዲተር — ተነባቢ ብቻ',
+    districtAdmin:'የወረዳ አስተዳዳሪ', branchManager:'የቅርንጫፍ ሥራ አስኪያጅ', selfAccount:'የእኔ ሒሳብ',
+    grossSavings:'ጠቅላላ ቁጠባ', withdrawals:'መውጫዎች', netSaving:'የተጣራ ቁጠባ',
+    leavingWithdrawals:'የመውጣት መውጫዎች', loansIssued:'የተሰጡ ብድሮች',
+    repaymentsReceived:'የተቀበሉ ክፍያዎች', paidPrincipal:'የተከፈለ ዋና ገንዘብ',
+    paidInterest:'የተከፈለ ወለድ', penaltiesPaid:'የተከፈሉ ቅጣቶች',
+    penaltiesFromSavings:'ከቁጠባ', penaltiesExternal:'ከውጭ',
+    regFee:'የምዝገባ ክፍያ', otherIncome:'ሌላ ገቢ',
+    netProfit:'የተጣራ ትርፍ', currentBalance:'ጠቅላላ ቀሪ ሒሳብ',
+    netProfitAllYears:'የተጣራ ትርፍ (ሁሉም ዓመታት)', totalBalanceAllYears:'ጠቅላላ ቀሪ ሒሳብ (ሁሉም ዓመታት)',
+    dividendsPaid:'የተከፈለ ክፍፍል', dividendsDistributed:'የተከፋፈለ ክፍፍል',
+    dividendRecords:'የክፍፍል መዝገቦች', shareValue:'የአክሲዮን ዋጋ', netShareValue:'የተጣራ አክሲዮን ዋጋ',
+    shareCount:'አክሲዮኖች', shareAmount:'የአክሲዮን መጠን',
+    outstandingLoans:'ቀሪ ብድሮች', totalCustomers:'ጠቅላላ ደንበኞች',
+    totalDistricts:'ወረዳዎች', totalBranches:'ቅርንጫፎች',
+    yearlyBreakdown:'ዓመታዊ ክፍፍል', monthlyTrends:'ወርሃዊ አዝማሚያዎች',
+    savingsVsLoans:'ቁጠባ vs ብድር', loansVsRepayments:'ብድር vs ክፍያዎች',
+    sharesFlow:'የአክሲዮን ፍሰት', transactions:'ግብይቶች',
+    record:'መዝገብ', records:'መዝገቦች',
+    year:'ዓመት', capital:'ካፒታል', profit:'ትርፍ', income:'ገቢ',
+    customerName:'ደንበኛ', type:'አይነት', amount:'መጠን', status:'ሁኔታ', date:'ቀን',
+    transferType:'የዝውውር አይነት', ttNumber:'TT ቁጥር',
+    recordedBy:'የተመዘገበው በ', approvedBy:'የጸደቀው በ', actions:'ድርጊቶች',
+    pending:'በመጠባበቅ ላይ', approved:'ጸድቋል', rejected:'ውድቅ', paid:'ተከፍሏል',
+    active:'ንቁ', completed:'ተጠናቋል', overdue:'ጊዜ ያለፈበት', distributed:'ተከፋፍሏል',
+    transactionDetails:'የግብይት ዝርዝሮች', close:'ዝጋ',
+    logoutTitle:'የመውጫ ማረጋገጫ', logoutText:'በእርግጥ መውጣት ይፈልጋሉ?',
+    cancel:'ሰርዝ', view:'ተመልከት', loading:'በመጫን ላይ…',
+    noData:'ለተመረጠው ጊዜ ውሂብ የለም።',
+    noDataYet:'እስካሁን ውሂብ የለም',
+    nothingToPrint:'የሚታተም ነገር የለም።',
+    generateFirst:'መጀመሪያ ሪፖርት ያመንጩ።',
+    noDataExport:'ለመላክ ውሂብ የለም።',
+    csvExported:'CSV በተሳካ ሁኔታ ተልኳል!',
+    noPermission:'ለዚህ ተግባር ፈቃድ የለዎትም።',
+    preparedBy:'ያዘጋጀው (ሂሳብ ባለሙያ)', approvedByMgr:'ያጸደቀው (ሥራ አስኪያጅ)',
+    slogan:'አብረን ከሰራን አብረን እናድጋለን!',
+    generatedBy:'በ', generatedOn:'የተፈጠረው',
+    accessDenied:'መዳረሻ ተከልክሏል', accessDeniedText:'ይህን ገጽ ማየት አይችሉም።',
+    backToDashboard:'ወደ ዳሽቦርድ ተመለስ',
+    formulaNS:'የተጣራ ቁጠባ = ጠቅላላ − መውጫዎች − ቅጣት(ከቁጠባ) − መውጣት',
+    formulaNP:'የተጣራ ትርፍ = ወለድ + የተከፈሉ ቅጣቶች + የምዝገባ ክፍያ + ሌላ ገቢ',
+    formulaTB:'ቀሪ ሒሳብ = የተጣራ ቁጠባ + የተጣራ ትርፍ + የአክሲዮን ዋጋ − የአገልግሎት መውጫዎች',
+    formulaDIV:'በዚህ ጊዜ የተከፋፈለ ጠቅላላ ክፍፍል',
+    shareUnit:'አክሲ',
+    financeThisYear:'የፋይናንስ ማጠቃለያ'
+  },
+  om: {
+    brandSub:'Bulchiinsa SACCO',
+    navSecOverview:'Aguuggama', navSecNetwork:'Networkii', navSecOperations:'Hojimaata',
+    navSecFinance:'Faayinaansii', navSecAdmin:'Bulchiinsa',
+    dashboard:'Daashboordii', districts:'Aanaalee', branches:'Dameewwan', customers:'Maamiltoota',
+    savings:'Qusannaa', deposits:'Kaasaa', loans:'Liqii', repayments:'Kaffaltuu',
+    withdrawals:'Baasii', dividends:'Qooda', shares:'Hirmaata', reports:'Gabaasa',
+    penalties:'Adaba', audit:'Seenaa Galmee', users:'Fayyadamtoota', settings:"Qindaa'ina",
+    role_super_admin:"Bulchaa Ol'aanaa", role_admin:'Bulchaa Aanaa', role_manager:'Bulchaa',
+    role_cashier:'Kashierii', role_teller:'Kashierii', role_accountant:'Kashierii',
+    role_auditor:'Ooditera', role_member:'Miseensa', role_viewer:'Miseensa',
+    logout:"Ba'i", welcomeBack:'Baga nagaan deebite',
+    pageTitle:'Gabaasa', pageSub:"Gabaasa guyyaa, torban, ji'aa, waggaa fi dhuunfaa",
+    daily:'Guyyaa', weekly:'Torban', monthly:"Ji'aa", yearly:'Waggaa', custom:'Dhuunfaa',
+    today:"Har'a", thisWeek:'Torban Kana', thisMonth:"Ji'a Kana",
+    customRange:'Daangaa Dhuunfaa', selectYear:'Waggaa Filadhu',
+    print:'Maxxansi', exportCSV:'CSV Baasi', printOrientation:"Qindaa'ina",
+    portrait:'Dhaabbataa', landscape:'Ciisaa',
+    from:'Irraa', to:'Hanga', customer:'Maamila (Filannoo)', allCustomers:'Maamiltoota Hunda',
+    apply:'Hojiirra oolchi', clear:'Haqi',
+    scope:'Daangaa', workingArea:'Bakka Hojii',
+    allDistricts:'Aanaalee hunda', allBranches:'Dameewwan hunda',
+    fullSystem:'Sirna guutuu — aanaalee hunda', auditorRole:'Ooditera — dubbisuu qofa',
+    districtAdmin:'Bulchaa Aanaa', branchManager:'Bulchaa Damee', selfAccount:'Herrega koo',
+    grossSavings:'Qusannaa Waliigalaa', withdrawals:'Baasii', netSaving:'Qusannaa Qulqulluu',
+    leavingWithdrawals:"Baasii Ba'umsaa", loansIssued:'Liqii Kennaman',
+    repaymentsReceived:'Kaffaltuuwwan Fudhataman', paidPrincipal:"Bu'uura Kaffalame",
+    paidInterest:'Dhala Kaffalame', penaltiesPaid:'Adaba Kaffalame',
+    penaltiesFromSavings:'Qusannaadhaa', penaltiesExternal:'Alaadhaa',
+    regFee:'Kaffaltii Galmee', otherIncome:'Galii Biraa',
+    netProfit:"Bu'aa Qulqulluu", currentBalance:'Haftee Waliigalaa',
+    netProfitAllYears:"Bu'aa Qulqulluu (Waggaa Hunda)", totalBalanceAllYears:'Haftee Waliigalaa (Waggaa Hunda)',
+    dividendsPaid:'Qooda Kaffalame', dividendsDistributed:'Qooda Qoodame',
+    dividendRecords:'Galmee Qoodaa', shareValue:'Gatii Hirmaataa', netShareValue:'Gatii Hirmaataa Qulqulluu',
+    shareCount:'Hirmaata', shareAmount:'Hamma Hirmaataa',
+    outstandingLoans:'Liqii Haftee', totalCustomers:'Maamiltoota Waliigalaa',
+    totalDistricts:'Aanaalee', totalBranches:'Dameewwan',
+    yearlyBreakdown:'Qooda Waggaa', monthlyTrends:"Adeemsa Ji'aa",
+    savingsVsLoans:'Qusannaa vs Liqii', loansVsRepayments:'Liqii vs Kaffaltuu',
+    sharesFlow:"Yaa'ii Hirmaataa", transactions:'Sochiiwwan',
+    record:'galmee', records:'galmeewwan',
+    year:'Waggaa', capital:'Kaapitaala', profit:"Bu'aa", income:'Galii',
+    customerName:'Maamila', type:'Gosa', amount:'Hamma', status:'Haala', date:'Guyyaa',
+    transferType:'Gosa Dabarfannaa', ttNumber:'Lakkoofsa TT',
+    recordedBy:'Kan Galmeesse', approvedBy:'Kan Mirkaneesse', actions:'Gochoota',
+    pending:'Eegaa', approved:"Mirkanaa'e", rejected:'Dide', paid:'Kaffalame',
+    active:"Socho'aa", completed:'Xumurame', overdue:'Yeroon Dabare', distributed:'Qoodame',
+    transactionDetails:'Ibsa Sochii', close:'Cufi',
+    logoutTitle:'Mirkaneessa Baasii', logoutText:"Dhuguma ba'uu barbaadda?",
+    cancel:'Haqi', view:'Ilaali', loading:"Fe'aa jira…",
+    noData:'Yeroo filatameef daataan hin jiru.',
+    noDataYet:'Amma ammaatti daataan hin jiru',
+    nothingToPrint:'Maxxansuuf wanti hin jiru.',
+    generateFirst:'Dursaa gabaasa uumi.',
+    noDataExport:'Baasuuf daataan hin jiru.',
+    csvExported:"CSV milkaa'inaan bahe!",
+    noPermission:'Hayyamni hojii kanaaf hin jiru.',
+    preparedBy:'Kan Qopheesse (Herregaa)', approvedByMgr:'Kan Mirkaneesse (Manaajara)',
+    slogan:'Yoo Waliin Hojjenne, Waliin Guddatna!',
+    generatedBy:'Kan', generatedOn:'Kan Uumame',
+    accessDenied:'Seensaan dhorkame', accessDeniedText:'Fuula kana ilaaluu hin dandeessu.',
+    backToDashboard:"Gara Daashboordii deebi'i",
+    formulaNS:"Qusannaa Qulqulluu = Waliigala − Baasii − Adaba(qusannaadhaa) − Ba'umsa",
+    formulaNP:"Bu'aa Qulqulluu = Dhala + Adaba Kaffalame + Kaffaltii Galmee + Galii Biraa",
+    formulaTB:"Haftee = Qusannaa Qulqulluu + Bu'aa Qulqulluu + Gatii Hirmaataa − Baasii Tajaajilaa",
+    formulaDIV:'Yeroo kana keessatti qooda waliigalaa qoodame',
+    shareUnit:'qoodaa',
+    financeThisYear:'Cuunfaa Faayinaansii'
+  }
+};
+const SUPPORTED_LANGS = ['en','am','om'];
+const LANG_KEY = 'sacco.lang';
+let LANG = 'en';
+const t = (k, v) => {
+  let s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+  if (v) Object.keys(v).forEach(x => { s = s.replace('{'+x+'}', v[x]); });
+  return s;
+};
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const esc = (s) => (s == null ? '' : String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = (n) => (n || '?').split(/\s+/).slice(0,2).map(s => s[0]).join('').toUpperCase();
+const num = (n) => { const v = Number(n); return isFinite(v) ? v : 0; };
+const round2 = (n) => Math.round(num(n) * 100) / 100;
+const money = (n) => {
+  const v = num(n); if (!v) return 'ETB 0';
+  const sign = v < 0 ? '-' : ''; const a = Math.abs(v);
+  if (a >= 1e9) return sign + 'ETB ' + (a/1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return sign + 'ETB ' + (a/1e6).toFixed(2) + 'M';
+  if (a >= 1e3) return sign + 'ETB ' + (a/1e3).toFixed(1) + 'K';
+  return sign + 'ETB ' + a.toLocaleString();
+};
+const moneyFull = (n) => { const v = num(n); return (v<0?'-':'') + 'ETB ' + Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2}); };
+const fmtCount = (n) => num(n).toLocaleString();
+
+const toDateSafe = (v) => {
+  if (!v) return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v.toDate === 'function') { try { return v.toDate(); } catch(e){} }
+  if (typeof v === 'object' && v.seconds != null) return new Date(v.seconds * 1000 + Math.floor((v.nanoseconds || 0) / 1e6));
+  if (typeof v === 'number') { const d = new Date(v); return isNaN(d) ? null : d; }
+  const d = new Date(v); return isNaN(d) ? null : d;
+};
+const isInYear = (dv, y) => { const d = toDateSafe(dv); return !!d && d.getFullYear() === y; };
+const isoDate = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+};
+const getWeekStart = (date) => {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff);
+  d.setHours(0,0,0,0);
+  return d;
+};
+const getWeekEnd = (date) => {
+  const s = getWeekStart(date);
+  s.setDate(s.getDate() + 6);
+  s.setHours(23,59,59,999);
+  return s;
+};
+
+function toast(msg, type = 'success') {
+  const wrap = document.getElementById('toast-container'); if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast toast--' + type;
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+  el.innerHTML = `<i class="fas ${icons[type] || 'fa-info-circle'}"></i><span>${esc(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3800);
+  setTimeout(() => el.remove(), 4200);
+}
+const LOGO_FALLBACK = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0b5cab"/><circle cx="50" cy="47" r="25" fill="none" stroke="#f0c96a" stroke-width="3.5"/><text x="50" y="59" font-family="Georgia,serif" font-size="30" font-weight="900" fill="#f0c96a" text-anchor="middle">G</text></svg>`;
+const LOGO_HTML = `<img src="${LOGO_URL}" alt="SACCO" onerror="this.onerror=null; this.outerHTML=this.dataset.fallback;" data-fallback="${LOGO_FALLBACK.replace(/"/g, '&quot;')}">`;
+function renderBrandTitle(name){
+  const raw = (name && String(name).trim()) ? String(name).trim() : DEFAULT_SACCO_NAME;
+  const words = raw.split(/\s+/);
+  if (words.length < 2) return esc(raw);
+  const tail = words.pop();
+  const head = words.join(' ');
+  return esc(head) + ' <span class="sacco-gold">' + esc(tail) + '</span>';
+}
+
+/* ============================================================
+   CUSTOMER NAME RESOLVER
+   ============================================================ */
+function customerNameOf(tx) {
+  if (!tx) return '—';
+  const snap = tx.customerName || tx.memberName || tx.fullName;
+  if (snap && String(snap).trim()) return String(snap).trim();
+  const keys = [
+    tx.customerId, tx.memberId, tx.customerDocId,
+    tx.customerCode, tx.memberCode, tx.customer_id, tx.member_id
+  ].filter(Boolean);
+  for (const k of keys) {
+    const rec = CUSTOMER_MAP.get(k) || CUSTOMER_MAP.get(String(k));
+    if (rec && rec.name) return rec.name;
+  }
+  return keys[0] ? String(keys[0]) : '—';
+}
+
+/* ============================================================
+   CLASSIFIERS
+   ============================================================ */
+const COUNTED_SHARE_STATUSES = ['approved','completed','done','printed','paid'];
+const REPAYMENT_STATUSES = ['approved','printed','paid','done'];
+const ACTIVE_SERVICE_WITHDRAWAL_STATUSES = ['pending','approved','completed'];
+const SAVINGS_PAYMENT_VALUES = ['savings','saving','from_savings','savings_account','member_savings','account','sacco_savings','from_saving'];
+const PENALTY_FROM_SAVINGS = ['savings','saving','from_savings','savings_account','member_savings','sacco_savings','from_saving'];
+const ALWAYS_COUNTED_DEPOSIT_STATUSES = ['approved','printed','completed','done','paid'];
+const BUY_SHARE_TYPES = ['share_buy','buy','purchase','share_purchase'];
+const SELL_SHARE_TYPES = ['share_sell','sell','share_sale'];
+const IN_SHARE_TYPES = ['share_transfer_in','transfer_in'];
+const OUT_SHARE_TYPES = ['share_transfer_out','transfer_out'];
+
+function isSavingsCounted(tx){ if (!tx) return false; const s = String(tx.status || '').toLowerCase(); if (ALWAYS_COUNTED_DEPOSIT_STATUSES.includes(s)) return true; if (tx.printed === true) return true; return false; }
+function isWithdrawalCounted(tx){ if (!tx) return false; const s = String(tx.status || '').toLowerCase(); return ['approved','completed','done','paid','printed'].includes(s) || tx.printed === true; }
+function isRepaymentCounted(r){ if (!r) return false; const s = String(r.status || '').toLowerCase(); return REPAYMENT_STATUSES.includes(s) || r.printed === true; }
+function isServiceWithdrawalCounted(sw){ if (!sw) return false; const s = String(sw.status || '').toLowerCase(); return ACTIVE_SERVICE_WITHDRAWAL_STATUSES.includes(s) || sw.printed === true; }
+function isPenaltyPaid(p){ if (!p) return false; const s = String(p.status || '').toLowerCase(); return s === 'paid' || s === 'done' || s === 'approved' || s === 'completed'; }
+function isPenaltyPaidFromSavings(p){
+  if (!p) return false;
+  const raw = p.paymentMethod || p.paidFrom || p.paymentSource || p.source || p.method || p.paymentType || '';
+  const m = String(raw).toLowerCase().trim();
+  return !!m && PENALTY_FROM_SAVINGS.includes(m);
+}
+function getSharePaymentMethod(s){ const raw = s.paymentMethod || s.paymentSource || s.paidFrom || s.source || s.fundingSource || s.method || s.paymentType || ''; return String(raw).toLowerCase().trim(); }
+function isSharePaidFromSavings(s){ const m = getSharePaymentMethod(s); if (!m) return true; return SAVINGS_PAYMENT_VALUES.includes(m); }
+function isShareCounted(s){
+  if (!s) return false;
+  const st = String(s.status || '').toLowerCase();
+  if (COUNTED_SHARE_STATUSES.includes(st)) return true;
+  if (s.printed === true) return true;
+  if (!st && (s.amount != null || s.shares != null)) return true;
+  return false;
+}
+function getShareCount(s){
+  if (!s) return 0;
+  const d = num(s.shares) || num(s.shareCount) || num(s.quantity) || num(s.numberOfShares) || num(s.shareQuantity);
+  if (d > 0) return d;
+  const amt = num(s.amount) || num(s.totalAmount) || num(s.value);
+  const price = num(s.pricePerShare) || num(s.sharePrice) || num(s.unitPrice);
+  if (amt > 0 && price > 0) return amt / price;
+  return 0;
+}
+function getShareAmount(s){ return num(s.amount) || num(s.totalAmount) || num(s.value) || num(s.shareValue); }
+function isRegistrationFeeIncome(it){ const x = String(it || '').toLowerCase().trim(); return x.includes('registration') || x === 'reg fee' || x === 'regfee' || x === 'membership fee'; }
+
+function isDividendCounted(d){
+  if (!d) return false;
+  const s = String(d.status || '').toLowerCase();
+  if (s === 'rejected' || s === 'cancelled' || s === 'canceled' || s === 'void') return false;
+  return true;
+}
+function getDividendNet(d){
+  if (!d) return 0;
+  return num(d.netAmount) || num(d.amount) || num(d.grossAmount) || 0;
+}
+
+function calculateInterest(P, rate, months, type){
+  const p = num(P), r = num(rate)/100, n = num(months), mr = r/12;
+  if (type === 'compound') return mr === 0 ? 0 : p * (Math.pow(1+mr, n) - 1);
+  if (type === 'reducing'){
+    if (mr === 0) return 0;
+    const f = Math.pow(1+mr, n);
+    const emi = p*mr*f/(f-1);
+    return (emi*n) - p;
+  }
+  return p * r * (n/12);
+}
+function splitRepayment(amount, loan){
+  if (!loan) return { principal: num(amount), interest: 0 };
+  const period = num(loan.repaymentPeriod);
+  if (period <= 0) return { principal: num(amount), interest: 0 };
+  const totalInterest = calculateInterest(loan.amount, loan.interestRate, period, loan.loanType || 'simple');
+  const monthlyInterest = totalInterest / period;
+  const amt = num(amount);
+  const interest = Math.min(amt, monthlyInterest);
+  const principal = Math.max(0, amt - interest);
+  return { principal: round2(principal), interest: round2(interest) };
+}
+
+/* ============================================================
+   ROLES
+   ============================================================ */
+const ROLE_LABELS = { super_admin:'role_super_admin', admin:'role_admin', manager:'role_manager',
+  cashier:'role_cashier', teller:'role_teller', accountant:'role_accountant',
+  auditor:'role_auditor', member:'role_member', viewer:'role_viewer' };
+const roleLabel = (r) => t(ROLE_LABELS[r]) || (r||'').replace(/_/g,' ');
+const isSuper      = () => S?.role === 'super_admin' || S?.role === 'loading';
+const isDistrict   = () => S?.role === 'admin';
+const isAuditor    = () => S?.role === 'auditor';
+const isBranchRole = () => ['manager','cashier','teller','accountant'].includes(S?.role);
+const isMember     = () => S?.role === 'member';
+
+const ROLE_GROUPS = {
+  viewAll: ['super_admin','admin','manager','accountant','auditor','cashier','teller','viewer','member'],
+  print:   ['super_admin','admin','manager','accountant','auditor'],
+  export:  ['super_admin','admin','manager','accountant','auditor']
+};
+const canView   = () => S?.role === 'loading' || ROLE_GROUPS.viewAll.includes(S?.role);
+const canPrint  = () => S?.role === 'loading' || ROLE_GROUPS.print.includes(S?.role);
+const canExport = () => S?.role === 'loading' || ROLE_GROUPS.export.includes(S?.role);
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const APP = {
+  saccoName: DEFAULT_SACCO_NAME,
+  dataLoaded: false,
+  activeTab: 'daily',
+  customFrom: '',
+  customTo: '',
+  customCustomer: '',
+  currentYear: new Date().getFullYear(),
+  availableYears: [],
+  workarea: { districtId: '', branchId: '' },
+  districts: [], branches: [], customers: [], shareRecords: [],
+  txn: { savings: [], loans: [], repayments: [], profitIncome: [], profitWithdrawal: [],
+    withdrawals: [], leaving: [], penalties: [], serviceWithdrawals: [], dividends: [],
+    shares: [], pendingLoans: [], allTxns: []
+  }
+};
+const CUSTOMER_MAP = new Map();
+const LOANS_BY_ID = new Map();
+
+/* ============================================================
+   SCOPE
+   ============================================================ */
+function scopeConstraints(){
+  if (!S) return [];
+  if (isSuper() || isAuditor()) return [];
+  if (isDistrict()) return [where('districtId','==',S.districtId)];
+  if (isBranchRole()) return [where('branchId','==',S.branchId)];
+  if (isMember()) return [where('customerId','==',S.customerId)];
+  return [];
+}
+async function scopedFetchAll(coll, extra = []){
+  try {
+    const base = collection(db, coll);
+    const cs = [...scopeConstraints(), ...extra];
+    const ref = cs.length ? query(base, ...cs) : base;
+    const snap = await getDocs(ref);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch(e){ console.warn('[fetch]', coll, e.code || e.message); return []; }
+}
+async function fetchAllNoScope(coll, extra = []){
+  try {
+    const base = collection(db, coll);
+    const ref = extra.length ? query(base, ...extra) : base;
+    const snap = await getDocs(ref);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch(e){ console.warn('[fetchAllNoScope]', coll, e.code || e.message); return []; }
+}
+function assignableDistricts(){
+  if (isSuper() || isAuditor()) return APP.districts.slice();
+  if (isDistrict() || isBranchRole()) return APP.districts.filter(d => d.id === S.districtId);
+  return [];
+}
+function assignableBranches(did){
+  if (!did) return [];
+  if (isSuper() || isAuditor()) return APP.branches.filter(b => b.districtId === did);
+  if (isDistrict() || isBranchRole()) return APP.branches.filter(b => b.districtId === did && b.districtId === S.districtId);
+  return [];
+}
+const districtLocked = () => !isSuper() && !isAuditor();
+const branchLocked   = () => isBranchRole();
+function initWorkarea(){
+  if (isSuper() || isAuditor()) APP.workarea = { districtId: '', branchId: '' };
+  else if (isDistrict())        APP.workarea = { districtId: S.districtId || '', branchId: '' };
+  else if (isBranchRole())      APP.workarea = { districtId: S.districtId || '', branchId: S.branchId || '' };
+  else                           APP.workarea = { districtId: '', branchId: '' };
+}
+function customerMatchesDistrict(c, district){
+  if (!c || !district) return false;
+  const keys = [district.id, district.code, district.name].filter(Boolean);
+  if (!keys.length) return false;
+  return keys.includes(c.districtId) || keys.includes(c.districtCode) || keys.includes(c.district);
+}
+function inWorkarea(tx){
+  const { districtId, branchId } = APP.workarea;
+  if (!districtId && !branchId) return true;
+  const district = APP.districts.find(d => d.id === districtId);
+  const c = CUSTOMER_MAP.get(tx.customerId) || CUSTOMER_MAP.get(tx.customerDocId) || CUSTOMER_MAP.get(tx.memberId);
+  if (c){
+    if (districtId){
+      if (district){ if (!customerMatchesDistrict(c.raw || c, district) && c.districtId !== districtId) return false; }
+      else if (c.districtId !== districtId) return false;
+    }
+    if (branchId && c.branchId !== branchId) return false;
+    return true;
+  }
+  if (districtId && tx.districtId && tx.districtId !== districtId) return false;
+  if (branchId   && tx.branchId   && tx.branchId   !== branchId)   return false;
+  return true;
+}
+function filterWorkareaTxns(list){ return list.filter(inWorkarea); }
+function filterWorkareaCustomers(list){
+  const { districtId, branchId } = APP.workarea;
+  if (!districtId && !branchId) return list;
+  const district = APP.districts.find(d => d.id === districtId);
+  return list.filter(c => {
+    if (districtId){
+      if (district){ if (!customerMatchesDistrict(c, district)) return false; }
+      else if (c.districtId !== districtId) return false;
+    }
+    if (branchId && c.branchId !== branchId) return false;
+    return true;
+  });
+}
+
+/* ============================================================
+   RANGE HELPERS
+   ============================================================ */
+function currentRange(){
+  const now = new Date();
+  const tab = APP.activeTab;
+  if (tab === 'daily'){
+    const d = isoDate(now);
+    return { from: d, to: d, label: t('today') };
+  }
+  if (tab === 'weekly'){
+    const from = isoDate(getWeekStart(now));
+    const to = isoDate(getWeekEnd(now));
+    return { from, to, label: t('thisWeek') };
+  }
+  if (tab === 'monthly'){
+    const from = isoDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    const to = isoDate(now);
+    return { from, to, label: t('thisMonth') };
+  }
+  if (tab === 'yearly'){
+    const y = APP.currentYear;
+    const from = isoDate(new Date(y, 0, 1));
+    const to = isoDate(new Date(y, 11, 31));
+    return { from, to, label: `${t('year')} ${y}` };
+  }
+  if (tab === 'custom'){
+    return { from: APP.customFrom || isoDate(new Date(now.getFullYear(), now.getMonth(), 1)),
+             to: APP.customTo || isoDate(now),
+             label: t('customRange') };
+  }
+  return { from: isoDate(now), to: isoDate(now), label: '' };
+}
+function inRange(dateVal, from, to){
+  const d = toDateSafe(dateVal); if (!d) return false;
+  if (from){ const f = new Date(from); if (d < f) return false; }
+  if (to){ const tEnd = new Date(to); tEnd.setHours(23,59,59,999); if (d > tEnd) return false; }
+  return true;
+}
+
+/* ============================================================
+   AGGREGATION
+   ============================================================ */
+function computePeriodAggregates(range){
+  const { from, to } = range;
+  const { districtId, branchId } = APP.workarea;
+  const district = APP.districts.find(d => d.id === districtId);
+
+  const inScopeShare = (s) => {
+    if (districtId){
+      if (s.districtId && s.districtId !== districtId) return false;
+      const cid = s.customerId || s.memberId;
+      if (cid){
+        const c = CUSTOMER_MAP.get(cid);
+        if (c){
+          if (district){ if (!customerMatchesDistrict(c.raw || c, district) && c.districtId !== districtId) return false; }
+          else if (c.districtId !== districtId) return false;
+        }
+      }
+    }
+    if (branchId && s.branchId && s.branchId !== branchId) return false;
+    return true;
+  };
+  const inScopeTx = (tx) => inWorkarea(tx);
+  const inRangeTx = (tx) => inRange(tx.date || tx.createdAt || tx.timestamp, from, to);
+
+  const savingsList = APP.txn.savings.filter(tx => inScopeTx(tx) && inRangeTx(tx) && isSavingsCounted(tx));
+  const grossSavings = savingsList.reduce((s,x) => s + num(x.amount), 0);
+
+  const withdrawalsList = APP.txn.withdrawals.filter(tx => inScopeTx(tx) && inRangeTx(tx) && isWithdrawalCounted(tx));
+  const totalWithdrawals = withdrawalsList.reduce((s,x) => s + num(x.amount), 0);
+
+  const leavingList = APP.txn.leaving.filter(tx => inScopeTx(tx) && inRangeTx(tx) && isWithdrawalCounted(tx));
+  const totalLeaving = leavingList.reduce((s,x) => s + num(x.amount), 0);
+
+  const svcList = APP.txn.serviceWithdrawals.filter(tx => inScopeTx(tx) && inRangeTx(tx) && isServiceWithdrawalCounted(tx));
+  const totalServiceWithdrawals = svcList.reduce((s,x) => s + num(x.amount), 0);
+
+  const penaltiesPaidList = APP.txn.penalties.filter(p => {
+    if (!inScopeTx(p) || !isPenaltyPaid(p)) return false;
+    const when = toDateSafe(p.paidAt || p.approvedAt || p.date || p.createdAt);
+    return !!when && inRange(when, from, to);
+  });
+  const totalPenalties = penaltiesPaidList.reduce((s,p) => s + num(p.amount), 0);
+  const penFromSav = penaltiesPaidList.filter(isPenaltyPaidFromSavings).reduce((s,p) => s + num(p.amount), 0);
+  const penExternal = totalPenalties - penFromSav;
+
+  const netSaving = round2(grossSavings - totalWithdrawals - penFromSav - totalLeaving);
+
+  const repaymentsList = APP.txn.repayments.filter(r => inScopeTx(r) && inRangeTx(r) && isRepaymentCounted(r));
+  const totalRepayments = repaymentsList.reduce((s,x) => s + num(x.amount), 0);
+
+  let paidPrincipal = 0, paidInterest = 0;
+  repaymentsList.forEach(r => {
+    const amt = num(r.amount);
+    if (typeof r.principalPortion === 'number' && typeof r.interestPortion === 'number'){
+      paidPrincipal += num(r.principalPortion);
+      paidInterest  += num(r.interestPortion);
+      return;
+    }
+    const loan = LOANS_BY_ID.get(r.loanId);
+    if (loan){ const sp = splitRepayment(amt, loan); paidPrincipal += sp.principal; paidInterest += sp.interest; }
+    else { paidPrincipal += amt; }
+  });
+  paidPrincipal = round2(paidPrincipal);
+  paidInterest  = round2(paidInterest);
+
+  const loansList = APP.txn.loans.filter(l => inScopeTx(l) && inRangeTx(l));
+  const totalLoansIssued = loansList.reduce((s,l) => s + num(l.amount), 0);
+
+  const dividendsList = APP.txn.dividends.filter(d => inScopeTx(d) && inRangeTx(d) && isDividendCounted(d));
+  const totalDividends = round2(dividendsList.reduce((s,x) => s + getDividendNet(x), 0));
+  const dividendCount = dividendsList.length;
+
+  const allShareList = [...(APP.txn.shares || []), ...(APP.shareRecords || [])];
+  const seen = new Set();
+  const uniqueShares = allShareList.filter(s => {
+    if (!s) return false;
+    const id = s.id || s.docId || '';
+    if (id){ if (seen.has(id)) return false; seen.add(id); }
+    return true;
+  });
+  const sharesInRange = uniqueShares.filter(s => {
+    if (!isShareCounted(s) || !inScopeShare(s)) return false;
+    const when = s.date || s.createdAt || s.approvedAt || s.updatedAt;
+    return inRange(when, from, to);
+  });
+  let shareBuyAmount = 0, shareSellAmount = 0, transferIn = 0, transferOut = 0;
+  let buyCount = 0, sellCount = 0, transferInCount = 0, transferOutCount = 0;
+  sharesInRange.forEach(s => {
+    const ty = String(s.type || '').toLowerCase();
+    const amt = getShareAmount(s);
+    const cnt = getShareCount(s);
+    if (BUY_SHARE_TYPES.includes(ty)) { shareBuyAmount += amt; buyCount += cnt; }
+    else if (SELL_SHARE_TYPES.includes(ty)) { shareSellAmount += amt; sellCount += cnt; }
+    else if (IN_SHARE_TYPES.includes(ty)) { transferIn += amt; transferInCount += cnt; }
+    else if (OUT_SHARE_TYPES.includes(ty)) { transferOut += amt; transferOutCount += cnt; }
+    else { shareBuyAmount += amt; buyCount += cnt; }
+  });
+  const netShareValue = round2(shareBuyAmount - shareSellAmount + transferIn - transferOut);
+  const shareCount = buyCount - sellCount + transferInCount - transferOutCount;
+
+  const incomeList = APP.txn.profitIncome.filter(p => inScopeTx(p) && inRangeTx(p) && isSavingsCounted(p));
+  const regFee = incomeList.filter(p => isRegistrationFeeIncome(p.incomeType)).reduce((s,p) => s + num(p.amount), 0);
+  const otherIncome = incomeList.filter(p => !isRegistrationFeeIncome(p.incomeType)).reduce((s,p) => s + num(p.amount), 0);
+
+  const netProfit = round2(regFee + otherIncome + paidInterest + totalPenalties);
+  const totalBalance = round2(netSaving + netProfit + netShareValue - totalServiceWithdrawals);
+
+  return {
+    savingsList, withdrawalsList, leavingList, svcList, repaymentsList, loansList,
+    dividendsList, dividendCount, sharesInRange, incomeList, penaltiesPaidList,
+    grossSavings: round2(grossSavings),
+    totalWithdrawals: round2(totalWithdrawals),
+    totalLeaving: round2(totalLeaving),
+    totalServiceWithdrawals: round2(totalServiceWithdrawals),
+    totalPenalties: round2(totalPenalties),
+    penFromSav: round2(penFromSav),
+    penExternal: round2(penExternal),
+    netSaving,
+    totalRepayments: round2(totalRepayments),
+    paidPrincipal, paidInterest,
+    totalLoansIssued: round2(totalLoansIssued),
+    totalDividends,
+    shareBuyAmount: round2(shareBuyAmount),
+    shareSellAmount: round2(shareSellAmount),
+    netShareValue, shareCount,
+    buyCount, sellCount, transferInCount, transferOutCount,
+    regFee: round2(regFee),
+    otherIncome: round2(otherIncome),
+    netProfit,
+    totalBalance
+  };
+}
+function buildYearlyBreakdown(from, to){
+  const years = new Set();
+  const scan = (arr) => arr.forEach(x => {
+    const d = toDateSafe(x.date || x.createdAt || x.timestamp || x.approvedAt || x.disbursementDate);
+    if (!d) return;
+    if (d < new Date(from)) return;
+    if (d > new Date(to)) return;
+    years.add(d.getFullYear());
+  });
+  scan(APP.txn.savings); scan(APP.txn.withdrawals); scan(APP.txn.leaving);
+  scan(APP.txn.repayments); scan(APP.txn.loans); scan(APP.txn.penalties);
+  scan(APP.txn.profitIncome); scan(APP.txn.dividends);
+  scan(APP.txn.serviceWithdrawals);
+  [...(APP.txn.shares || []), ...(APP.shareRecords || [])].forEach(s => {
+    const d = toDateSafe(s.date || s.createdAt || s.approvedAt);
+    if (!d) return;
+    if (d < new Date(from)) return;
+    if (d > new Date(to)) return;
+    years.add(d.getFullYear());
+  });
+  const rows = [];
+  Array.from(years).sort((a,b) => b - a).forEach(yr => {
+    const yrFrom = yr === new Date(from).getFullYear() ? from : `${yr}-01-01`;
+    const yrTo   = yr === new Date(to).getFullYear()   ? to   : `${yr}-12-31`;
+    const A = computePeriodAggregates({ from: yrFrom, to: yrTo });
+    rows.push({ year: yr, ...A });
+  });
+  return rows;
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+const NAV = [
+  { section:'navSecOverview', items:[{ key:'dashboard', label:'dashboard', icon:'fa-th-large', href:'dashboard.html', roles:['*'] }]},
+  { section:'navSecNetwork', items:[
+    { key:'districts', label:'districts', icon:'fa-map-marked-alt', href:'districts.html', roles:['super_admin','admin','auditor'] },
+    { key:'branches',  label:'branches',  icon:'fa-code-branch',    href:'branches.html', roles:['super_admin','admin','auditor','manager','cashier','teller','accountant'] }
+  ]},
+  { section:'navSecOperations', items:[
+    { key:'customers', label:'customers', icon:'fa-users',        href:'customers.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor'] },
+    { key:'savings',   label:'savings',   icon:'fa-piggy-bank',   href:'savings.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] },
+    { key:'loans',     label:'loans',     icon:'fa-file-invoice', href:'loans.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] },
+    { key:'shares',    label:'shares',    icon:'fa-chart-pie',    href:'share.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor','member'] }
+  ]},
+  { section:'navSecFinance', items:[
+    { key:'deposits',    label:'deposits',    icon:'fa-hand-holding-usd', href:'deposits.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor'] },
+    { key:'withdrawals', label:'withdrawals', icon:'fa-money-bill-wave',  href:'withdrawals.html', roles:['super_admin','admin','manager','cashier','teller','accountant','auditor'] },
+    { key:'dividends',   label:'dividends',   icon:'fa-gift',             href:'dividends.html', roles:['super_admin','admin','manager','accountant','auditor'] },
+    { key:'penalties',   label:'penalties',   icon:'fa-exclamation-triangle', href:'penalties.html', roles:['super_admin','admin','manager','cashier'] }
+  ]},
+  { section:'navSecAdmin', items:[
+    { key:'reports', label:'reports', icon:'fa-chart-bar',      href:'reports.html', roles:['*'] },
+    { key:'audit',   label:'audit',   icon:'fa-clipboard-list', href:'audit.html', roles:['super_admin','admin','auditor'] },
+    { key:'users',   label:'users',   icon:'fa-user-cog',       href:'users.html', roles:['super_admin','admin'] },
+    { key:'settings',label:'settings',icon:'fa-cog',            href:'settings.html', roles:['*'] }
+  ]}
+];
+const canSeeNav = (item, role) => item.roles.includes('*') || item.roles.includes(role) || role === 'super_admin' || role === 'loading';
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+function renderShell(){
+  const navHtml = NAV.map(g => {
+    const items = g.items.filter(it => canSeeNav(it, S?.role));
+    if (!items.length) return '';
+    return `<div class="sidebar__section">${esc(t(g.section))}</div>` +
+      items.map(it => {
+        const active = it.key === 'reports' ? ' is-active' : '';
+        return `<a class="nav-item${active}" href="${it.href}" data-tooltip="${esc(t(it.label))}">
+          <i class="fas ${it.icon}"></i><span class="nav-item__label">${esc(t(it.label))}</span>
+        </a>`;
+      }).join('');
+  }).join('');
+  const p = S || {};
+  const avatar = p.photoURL ? `<img src="${esc(p.photoURL)}" alt="">` : esc(initials(p.name || 'U'));
+  const rawSacco = (APP.saccoName && String(APP.saccoName).trim()) ? String(APP.saccoName).trim() : DEFAULT_SACCO_NAME;
+  APP.saccoName = rawSacco;
+  document.getElementById('app').innerHTML = `
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+          <div class="sidebar__logo">${LOGO_HTML}</div>
+          <div class="sidebar__identity">
+            <div class="sidebar__title" title="${esc(rawSacco)}">${renderBrandTitle(rawSacco)}</div>
+            <div class="sidebar__subtitle">${esc(t('brandSub'))}</div>
+          </div>
+          <button class="sidebar__collapse" id="sbCollapseBtn" aria-label="Toggle sidebar"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar__nav">${navHtml}</nav>
+        <div class="sidebar__footer">
+          <button class="sidebar__logout" id="sbLogout"><i class="fas fa-sign-out-alt"></i><span>${esc(t('logout'))}</span></button>
+        </div>
+      </aside>
+      <header class="topbar">
+        <button class="topbar__menu" id="btnMenu"><i class="fas fa-bars"></i></button>
+        <div class="topbar__spacer"></div>
+        <div class="topbar__actions">
+          <div class="lang-toggle">
+            <button data-lang="en" class="${LANG==='en'?'is-active':''}">EN</button>
+            <button data-lang="am" class="${LANG==='am'?'is-active':''}">አማ</button>
+            <button data-lang="om" class="${LANG==='om'?'is-active':''}">OM</button>
+          </div>
+          <div class="user-btn" id="userBtn">
+            <div class="user-btn__avatar">${avatar}</div>
+            <div>
+              <span class="user-btn__name">${esc(p.name || 'User')}</span>
+              <span class="user-btn__role">${esc(roleLabel(p.role))}</span>
+            </div>
+            <div class="dropdown__panel hidden" id="userMenu">
+              <div class="dropdown__header">
+                <strong>${esc(p.name || 'User')}</strong>
+                <span>${esc(p.email || '')} · ${esc(roleLabel(p.role))}</span>
+              </div>
+              <button class="dropdown__item dropdown__item--danger" id="menuLogout"><i class="fas fa-sign-out-alt"></i><span>${esc(t('logout'))}</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="main" id="mainContent"></main>
+    </div>`;
+
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.getElementById('sbCollapseBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const c = !document.body.classList.contains('sidebar-collapsed');
+    document.body.classList.toggle('sidebar-collapsed', c);
+    try { localStorage.setItem('sacco.sidebar', c?'collapsed':'expanded'); } catch(e){}
+  });
+  document.getElementById('btnMenu')?.addEventListener('click', () => document.body.classList.toggle('sb-open'));
+  document.getElementById('overlayMobile')?.addEventListener('click', () => document.body.classList.remove('sb-open'));
+  document.getElementById('sbLogout')?.addEventListener('click', doLogout);
+  document.getElementById('menuLogout')?.addEventListener('click', doLogout);
+  const ub = document.getElementById('userBtn');
+  ub?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('userMenu')?.classList.toggle('hidden'); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#userBtn')) document.getElementById('userMenu')?.classList.add('hidden'); });
+  try { if (localStorage.getItem('sacco.sidebar') === 'collapsed') document.body.classList.add('sidebar-collapsed'); } catch(e){}
+}
+function doLogout(){
+  try { sessionStorage.clear(); } catch(e){}
+  clearCachedProfile();
+  signOut(auth).catch(()=>{}).finally(() => window.location.replace(LOGIN_URL));
+}
+function setLang(lang){
+  if (!SUPPORTED_LANGS.includes(lang)) lang = 'en';
+  LANG = lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('lang-am', lang === 'am');
+  renderShell();
+  renderMain();
+}
+
+/* ============================================================
+   MAIN RENDER — instant skeleton, skipReport option
+   ============================================================ */
+function renderMain(opts = {}){
+  const host = document.getElementById('mainContent'); if (!host) return;
+  if (!canView()){
+    host.innerHTML = `
+      <div class="list-empty" style="background:#fff;border:1px solid var(--border);border-radius:20px;padding:80px 24px;">
+        <i class="fas fa-lock"></i>
+        <div style="font-weight:800;font-size:16px;margin-bottom:6px">${esc(t('accessDenied'))}</div>
+        <div style="color:var(--muted);font-size:13.5px;max-width:420px;margin:0 auto">${esc(t('accessDeniedText'))}</div>
+        <div style="margin-top:22px"><a class="btn btn--primary" href="dashboard.html"><i class="fas fa-arrow-left"></i> ${esc(t('backToDashboard'))}</a></div>
+      </div>`;
+    return;
+  }
+
+  const scope = scopeLabel();
+
+  host.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1 class="page-head__title">${esc(t('pageTitle'))}</h1>
+        <p class="page-head__sub">${esc(t('pageSub'))}</p>
+        <div style="margin-top:8px">${scope.badge}</div>
+      </div>
+      <div class="page-head__actions">
+        <div class="range-bar__group" style="min-width:auto;flex-direction:row;align-items:center;gap:8px">
+          <label style="font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">${esc(t('printOrientation'))}</label>
+          <select id="printOrientation" class="range-bar__select" style="height:40px;min-width:130px">
+            <option value="portrait">${esc(t('portrait'))}</option>
+            <option value="landscape">${esc(t('landscape'))}</option>
+          </select>
+        </div>
+        <button class="btn btn--success btn--sm" id="printBtn"><i class="fas fa-print"></i> ${esc(t('print'))}</button>
+        <button class="btn btn--gold btn--sm" id="exportBtn"><i class="fas fa-file-csv"></i> ${esc(t('exportCSV'))}</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab ${APP.activeTab==='daily'?'is-active':''}" data-tab="daily"><i class="fas fa-calendar-day"></i><span>${esc(t('daily'))}</span></button>
+      <button class="tab ${APP.activeTab==='weekly'?'is-active':''}" data-tab="weekly"><i class="fas fa-calendar-week"></i><span>${esc(t('weekly'))}</span></button>
+      <button class="tab ${APP.activeTab==='monthly'?'is-active':''}" data-tab="monthly"><i class="fas fa-calendar-alt"></i><span>${esc(t('monthly'))}</span></button>
+      <button class="tab ${APP.activeTab==='yearly'?'is-active':''}" data-tab="yearly"><i class="fas fa-calendar"></i><span>${esc(t('yearly'))}</span></button>
+      <button class="tab ${APP.activeTab==='custom'?'is-active':''}" data-tab="custom"><i class="fas fa-sliders-h"></i><span>${esc(t('custom'))}</span></button>
+    </div>
+
+    <div id="reportHost">
+      ${APP.dataLoaded ? '' : `<div class="list-empty"><div class="loading-placeholder"><div class="spin-sm" style="margin:0 auto;display:inline-block;"></div> <span style="margin-left:8px;color:var(--muted);font-weight:600">${esc(t('loading'))}</span></div></div>`}
+    </div>
+  `;
+
+  wireMainEvents();
+
+  if (!opts.skipReport && APP.dataLoaded) {
+    renderActiveReport();
+  }
+}
+function scopeLabel(){
+  if (S?.role === 'loading') return { badge:`<span class="scope-badge scope-badge--super"><i class="fas fa-lock"></i> ${esc(t('fullSystem'))}</span>` };
+  if (isSuper())     return { badge:`<span class="scope-badge scope-badge--super"><i class="fas fa-lock"></i> ${esc(t('fullSystem'))}</span>` };
+  if (isAuditor())   return { badge:`<span class="scope-badge scope-badge--super"><i class="fas fa-eye"></i> ${esc(t('auditorRole'))}</span>` };
+  if (isDistrict())  return { badge:`<span class="scope-badge scope-badge--district"><i class="fas fa-map-marked-alt"></i> ${esc(t('districtAdmin'))} · ${esc(S.districtName || '—')}</span>` };
+  if (isBranchRole())return { badge:`<span class="scope-badge scope-badge--branch"><i class="fas fa-code-branch"></i> ${esc(t('branchManager'))} · ${esc(S.branchName || '—')}</span>` };
+  if (isMember())    return { badge:`<span class="scope-badge scope-badge--self"><i class="fas fa-user"></i> ${esc(t('selfAccount'))}</span>` };
+  return { badge:'' };
+}
+function wireMainEvents(){
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      APP.activeTab = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach(el => el.classList.toggle('is-active', el === btn));
+      if (APP.dataLoaded) renderActiveReport();
+    });
+  });
+  document.getElementById('printBtn')?.addEventListener('click', printActive);
+  document.getElementById('exportBtn')?.addEventListener('click', exportActive);
+}
+
+/* ============================================================
+   REPORT RENDER
+   ============================================================ */
+function renderActiveReport(){
+  const host = document.getElementById('reportHost'); if (!host) return;
+  if (!APP.dataLoaded){
+    host.innerHTML = `<div class="list-empty"><div class="spin-sm" style="margin:0 auto;display:inline-block;"></div></div>`;
+    return;
+  }
+  try {
+    const range = currentRange();
+    const aggr = computePeriodAggregates(range);
+    const customers = filterWorkareaCustomers(APP.customers);
+    const yearly = buildYearlyBreakdown(range.from, range.to);
+    const txRows = collectTxRows(range);
+    host.innerHTML = renderReportHTML(range, aggr, customers, yearly, txRows);
+    wireReportEvents();
+    renderReportCharts(range);
+    host._lastReport = { range, aggr, customers, yearly, txRows };
+  } catch(e){
+    console.error('[report]', e);
+    host.innerHTML = `<div class="card"><div class="card__body">
+      <div style="background:#fef3f2;color:#b42318;border:1px solid #fecdca;padding:14px 18px;border-radius:12px;font-size:13.5px">
+        <i class="fas fa-exclamation-circle" style="margin-right:8px"></i>${esc(e.message || 'Render failed.')}
+      </div></div></div>`;
+  }
+}
+function renderReportHTML(range, A, customers, yearly, txRows){
+  const showSh = !isMember();
+  return `
+    <div class="range-bar">
+      <div class="range-bar__icon"><i class="fas fa-calendar-day"></i></div>
+      <div class="range-bar__title">
+        <strong>${esc(range.label)}</strong>
+        <span>${esc(range.from)} → ${esc(range.to)}</span>
+      </div>
+      <div class="range-bar__fields">
+        <div class="range-bar__group">
+          <label>${esc(t('workingArea'))}</label>
+          <select id="waDistrict" class="range-bar__select" ${districtLocked()?'disabled':''}>
+            ${!districtLocked() ? `<option value="">${esc(t('allDistricts'))}</option>` : ''}
+            ${assignableDistricts().map(d => `<option value="${esc(d.id)}" ${d.id===APP.workarea.districtId?'selected':''}>${esc(d.name || d.id)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="range-bar__group">
+          <label>${esc(t('branches'))}</label>
+          <select id="waBranch" class="range-bar__select" ${branchLocked()||!APP.workarea.districtId?'disabled':''}>
+            ${!branchLocked() && APP.workarea.districtId ? `<option value="">${esc(t('allBranches'))}</option>` : ''}
+            ${assignableBranches(APP.workarea.districtId).map(b => `<option value="${esc(b.id)}" ${b.id===APP.workarea.branchId?'selected':''}>${esc(b.name || b.id)}</option>`).join('')}
+          </select>
+        </div>
+        ${APP.activeTab === 'yearly' ? `
+          <div class="range-bar__group">
+            <label>${esc(t('selectYear'))}</label>
+            <select id="yearSelect" class="range-bar__select">
+              ${APP.availableYears.map(y => `<option value="${y}" ${y===APP.currentYear?'selected':''}>${y}</option>`).join('')}
+            </select>
+          </div>` : ''}
+        ${APP.activeTab === 'custom' ? `
+          <div class="range-bar__group">
+            <label>${esc(t('from'))}</label>
+            <input type="date" id="customFrom" class="range-bar__input" value="${esc(APP.customFrom)}">
+          </div>
+          <div class="range-bar__group">
+            <label>${esc(t('to'))}</label>
+            <input type="date" id="customTo" class="range-bar__input" value="${esc(APP.customTo)}">
+          </div>
+          <div class="range-bar__group">
+            <label>${esc(t('customer'))}</label>
+            <select id="customCustomer" class="range-bar__select">
+              <option value="">${esc(t('allCustomers'))}</option>
+              ${customers.slice(0, 500).map(c => {
+                const nm = c.fullName || c.name || c.customerId || c.id;
+                return `<option value="${esc(c.id)}" ${c.id===APP.customCustomer?'selected':''}>${esc(nm)}</option>`;
+              }).join('')}
+            </select>
+          </div>` : ''}
+      </div>
+      <span class="range-bar__chip"><i class="fas fa-users"></i> ${customers.length}</span>
+      ${APP.activeTab === 'custom' ? `<button class="btn btn--primary btn--sm" id="applyCustom"><i class="fas fa-check"></i> ${esc(t('apply'))}</button>` : ''}
+    </div>
+
+    <div class="section-title">${esc(t('financeThisYear'))} — ${esc(range.label)}</div>
+    <section class="stats">
+      <div class="stat stat--green">
+        <div class="stat__head"><div class="stat__label">${esc(t('grossSavings'))}</div>
+          <div class="stat__icon"><i class="fas fa-piggy-bank"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.grossSavings))}</div>
+      </div>
+      <div class="stat stat--red">
+        <div class="stat__head"><div class="stat__label">${esc(t('withdrawals'))}</div>
+          <div class="stat__icon"><i class="fas fa-arrow-up"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.totalWithdrawals))}</div>
+      </div>
+      <div class="stat stat--teal">
+        <div class="stat__head"><div class="stat__label">${esc(t('netSaving'))}</div>
+          <div class="stat__icon"><i class="fas fa-balance-scale"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.netSaving))}</div>
+        <div class="stat__hint">${esc(t('formulaNS'))}</div>
+      </div>
+      <div class="stat stat--blue">
+        <div class="stat__head"><div class="stat__label">${esc(t('loansIssued'))}</div>
+          <div class="stat__icon"><i class="fas fa-wallet"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.totalLoansIssued))}</div>
+      </div>
+      <div class="stat stat--indigo">
+        <div class="stat__head"><div class="stat__label">${esc(t('repaymentsReceived'))}</div>
+          <div class="stat__icon"><i class="fas fa-undo-alt"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.totalRepayments))}</div>
+        <div class="stat__split">
+          <div class="stat__split-item"><div class="stat__split-label">${esc(t('paidPrincipal'))}</div><div class="stat__split-value">${esc(moneyFull(A.paidPrincipal))}</div></div>
+          <div class="stat__split-item"><div class="stat__split-label">${esc(t('paidInterest'))}</div><div class="stat__split-value">${esc(moneyFull(A.paidInterest))}</div></div>
+        </div>
+      </div>
+      ${showSh ? `
+      <div class="stat stat--violet">
+        <div class="stat__head"><div class="stat__label">${esc(t('shareValue'))}</div>
+          <div class="stat__icon"><i class="fas fa-chart-pie"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.netShareValue))}</div>
+        <div class="stat__split">
+          <div class="stat__split-item"><div class="stat__split-label">${esc(t('shareCount'))}</div><div class="stat__split-value">${fmtCount(A.shareCount)} ${esc(t('shareUnit'))}</div></div>
+          <div class="stat__split-item"><div class="stat__split-label">${esc(t('shareAmount'))}</div><div class="stat__split-value">${esc(moneyFull(A.shareBuyAmount))}</div></div>
+        </div>
+      </div>` : ''}
+      <div class="stat stat--orange">
+        <div class="stat__head"><div class="stat__label">${esc(t('penaltiesPaid'))}</div>
+          <div class="stat__icon"><i class="fas fa-exclamation-triangle"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.totalPenalties))}</div>
+        <div class="stat__split">
+          <div class="stat__split-item"><div class="stat__split-label">${esc(t('penaltiesFromSavings'))}</div><div class="stat__split-value">${esc(moneyFull(A.penFromSav))}</div></div>
+          <div class="stat__split-item"><div class="stat__split-label">${esc(t('penaltiesExternal'))}</div><div class="stat__split-value">${esc(moneyFull(A.penExternal))}</div></div>
+        </div>
+      </div>
+
+      <div class="stat stat--pink">
+        <div class="stat__head"><div class="stat__label">${esc(t('dividendsPaid'))}</div>
+          <div class="stat__icon"><i class="fas fa-gift"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.totalDividends))}</div>
+        <div class="stat__hint">${esc(t('formulaDIV'))} · ${A.dividendCount} ${esc(t('record'))}${A.dividendCount === 1 ? '' : 's'}</div>
+      </div>
+
+      <div class="stat stat--gold">
+        <div class="stat__head"><div class="stat__label">${esc(t('netProfit'))}</div>
+          <div class="stat__icon"><i class="fas fa-chart-line"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.netProfit))}</div>
+        <div class="stat__hint">${esc(t('formulaNP'))}</div>
+      </div>
+      <div class="stat stat--purple">
+        <div class="stat__head"><div class="stat__label">${esc(t('currentBalance'))}</div>
+          <div class="stat__icon"><i class="fas fa-dollar-sign"></i></div></div>
+        <div class="stat__value">${esc(moneyFull(A.totalBalance))}</div>
+        <div class="stat__hint">${esc(t('formulaTB'))}</div>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px">
+      <div class="card">
+        <div class="card__head">
+          <div><div class="card__title"><i class="fas fa-chart-bar"></i> ${esc(t('savingsVsLoans'))}</div>
+            <div class="card__sub">${esc(range.label)} · ${esc(t('monthlyTrends'))}</div></div>
+        </div>
+        <div class="card__body">
+          <div class="chart" id="chart-sav"><div class="chart-empty">${esc(t('loading'))}</div></div>
+          <div class="chart__legend"><span><i class="lg-primary"></i> ${esc(t('savings'))}</span><span><i class="lg-secondary"></i> ${esc(t('loans'))}</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__head">
+          <div><div class="card__title"><i class="fas fa-chart-bar"></i> ${esc(t('loansVsRepayments'))}</div>
+            <div class="card__sub">${esc(range.label)} · ${esc(t('monthlyTrends'))}</div></div>
+        </div>
+        <div class="card__body">
+          <div class="chart" id="chart-rp"><div class="chart-empty">${esc(t('loading'))}</div></div>
+          <div class="chart__legend"><span><i class="lg-gold"></i> ${esc(t('loans'))}</span><span><i class="lg-secondary"></i> ${esc(t('repayments'))}</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card__head">
+        <div><div class="card__title"><i class="fas fa-calendar-alt"></i> ${esc(t('yearlyBreakdown'))}</div>
+          <div class="card__sub">${esc(range.from)} → ${esc(range.to)}</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>${esc(t('year'))}</th>
+            <th class="num">${esc(t('grossSavings'))}</th>
+            <th class="num">${esc(t('withdrawals'))}</th>
+            <th class="num">${esc(t('netSaving'))}</th>
+            <th class="num">${esc(t('loansIssued'))}</th>
+            <th class="num">${esc(t('repaymentsReceived'))}</th>
+            ${showSh ? `<th class="num">${esc(t('shareValue'))}</th>` : ''}
+            <th class="num">${esc(t('penaltiesPaid'))}</th>
+            <th class="num">${esc(t('dividendsPaid'))}</th>
+            <th class="num">${esc(t('netProfit'))}</th>
+            <th class="num">${esc(t('currentBalance'))}</th>
+          </tr></thead>
+          <tbody>
+            ${yearly.length ? yearly.map(r => `<tr>
+              <td><strong>${r.year}</strong></td>
+              <td class="num">${esc(moneyFull(r.grossSavings))}</td>
+              <td class="num">${esc(moneyFull(r.totalWithdrawals))}</td>
+              <td class="num">${esc(moneyFull(r.netSaving))}</td>
+              <td class="num">${esc(moneyFull(r.totalLoansIssued))}</td>
+              <td class="num">${esc(moneyFull(r.totalRepayments))}</td>
+              ${showSh ? `<td class="num">${esc(moneyFull(r.netShareValue))}</td>` : ''}
+              <td class="num">${esc(moneyFull(r.totalPenalties))}</td>
+              <td class="num">${esc(moneyFull(r.totalDividends))}</td>
+              <td class="num">${esc(moneyFull(r.netProfit))}</td>
+              <td class="num">${esc(moneyFull(r.totalBalance))}</td>
+            </tr>`).join('') : `<tr><td colspan="${showSh?11:10}" class="center" style="padding:34px;color:var(--muted)">${esc(t('noData'))}</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head">
+        <div><div class="card__title"><i class="fas fa-list"></i> ${esc(t('transactions'))} — ${esc(range.label)}</div>
+          <div class="card__sub">${txRows.length} ${esc(t('records'))}</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th class="center" style="width:44px">#</th>
+            <th>${esc(t('date'))}</th>
+            <th>${esc(t('customerName'))}</th>
+            <th>${esc(t('type'))}</th>
+            <th class="num">${esc(t('amount'))}</th>
+            <th>${esc(t('status'))}</th>
+            <th>${esc(t('recordedBy'))}</th>
+          </tr></thead>
+          <tbody>
+            ${txRows.length ? txRows.slice(0, 300).map((r, i) => `<tr>
+              <td class="center">${i+1}</td>
+              <td>${esc(r.dateLabel)}</td>
+              <td><div class="name">${esc(r.customer)}</div></td>
+              <td>${esc(r.typeLabel)}</td>
+              <td class="num">${esc(moneyFull(r.amount))}</td>
+              <td><span class="tag tag--${r.tag}">${esc(r.statusLabel)}</span></td>
+              <td>${esc(r.by)}</td>
+            </tr>`).join('') : `<tr><td colspan="7" class="center" style="padding:34px;color:var(--muted)">${esc(t('noData'))}</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      ${txRows.length > 300 ? `<div style="padding:12px 20px;text-align:center;font-style:italic;color:var(--muted);font-size:12px">… ${txRows.length - 300} more records</div>` : ''}
+    </div>
+  `;
+}
+function wireReportEvents(){
+  document.getElementById('waDistrict')?.addEventListener('change', (e) => {
+    APP.workarea.districtId = e.target.value;
+    APP.workarea.branchId = '';
+    renderActiveReport();
+  });
+  document.getElementById('waBranch')?.addEventListener('change', (e) => {
+    APP.workarea.branchId = e.target.value;
+    renderActiveReport();
+  });
+  document.getElementById('yearSelect')?.addEventListener('change', (e) => {
+    APP.currentYear = Number(e.target.value);
+    renderActiveReport();
+  });
+  document.getElementById('applyCustom')?.addEventListener('click', () => {
+    APP.customFrom = document.getElementById('customFrom')?.value || '';
+    APP.customTo = document.getElementById('customTo')?.value || '';
+    APP.customCustomer = document.getElementById('customCustomer')?.value || '';
+    renderActiveReport();
+  });
+}
+function renderReportCharts(range){
+  const { from, to } = range;
+  const inRangeTx = (tx) => inRange(tx.date || tx.createdAt || tx.timestamp, from, to);
+  const savingsList = filterWorkareaTxns(APP.txn.savings).filter(inRangeTx).filter(isSavingsCounted);
+  const loansList = filterWorkareaTxns(APP.txn.loans).filter(inRangeTx);
+  const repaymentsList = filterWorkareaTxns(APP.txn.repayments).filter(inRangeTx).filter(isRepaymentCounted);
+
+  const months = monthsInRange(from, to);
+  const bucketize = (list, getAmt) => months.map(m => {
+    const sum = list.filter(tx => {
+      const d = toDateSafe(tx.date || tx.createdAt || tx.timestamp);
+      if (!d) return false;
+      return d.getFullYear() === m.year && d.getMonth() === m.month;
+    }).reduce((s,x) => s + num(getAmt(x)), 0);
+    return sum;
+  });
+  const savM = bucketize(savingsList, x => x.amount);
+  const loanM = bucketize(loansList, x => x.amount);
+  const rpM = bucketize(repaymentsList, x => x.amount);
+
+  drawBars(document.getElementById('chart-sav'), months.map(m => m.label), [
+    { values: savM, cls: 'chart__bar--primary' },
+    { values: loanM, cls: 'chart__bar--secondary' }
+  ]);
+  drawBars(document.getElementById('chart-rp'), months.map(m => m.label), [
+    { values: loanM, cls: 'chart__bar--gold' },
+    { values: rpM, cls: 'chart__bar--secondary' }
+  ]);
+}
+function monthsInRange(from, to){
+  const f = new Date(from);
+  const tEnd = new Date(to);
+  const out = [];
+  const cur = new Date(f.getFullYear(), f.getMonth(), 1);
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  while (cur <= tEnd){
+    out.push({ year: cur.getFullYear(), month: cur.getMonth(), label: MONTHS[cur.getMonth()] });
+    cur.setMonth(cur.getMonth() + 1);
+  }
+  if (!out.length) out.push({ year: f.getFullYear(), month: f.getMonth(), label: MONTHS[f.getMonth()] });
+  return out;
+}
+function drawBars(container, labels, series){
+  if (!container) return;
+  const max = Math.max(...series.flatMap(s => s.values.map(v => Math.abs(v))), 1);
+  const any = series.some(s => s.values.some(v => v > 0));
+  if (!any){ container.innerHTML = `<div class="chart-empty">${esc(t('noDataYet'))}</div>`; return; }
+  let html = '';
+  for (let i = 0; i < labels.length; i++){
+    html += '<div class="chart__group">';
+    for (const s of series){
+      const v = Math.max(0, s.values[i] || 0);
+      const pct = Math.max(2, Math.round((v/max) * 100));
+      html += `<div class="chart__bar ${s.cls}" style="height:${pct}%" title="${esc(money(v))}"></div>`;
+    }
+    html += `<span class="chart__label">${esc(labels[i])}</span></div>`;
+  }
+  container.innerHTML = html;
+}
+
+/* ============================================================
+   TRANSACTION ROWS
+   ============================================================ */
+function collectTxRows(range){
+  const { from, to } = range;
+  const rows = [];
+  const inRangeTx = (tx) => inRange(tx.date || tx.createdAt || tx.timestamp, from, to);
+
+  const push = (tx, typeLabel, statusLabel, tag, amountVal, dateField) => {
+    if (!inWorkarea(tx)) return;
+    const amt = num(amountVal != null ? amountVal : tx.amount);
+    const by = (tx.createdByName || tx.createdBy || tx.createdByEmail || '—').split('@')[0];
+    rows.push({
+      date: toDateSafe(dateField || tx.date || tx.createdAt || tx.timestamp),
+      customer: customerNameOf(tx),
+      typeLabel,
+      amount: amt,
+      statusLabel: statusLabel || tx.status || '—',
+      tag: tag || 'gray',
+      by
+    });
+  };
+
+  APP.txn.savings.filter(tx => inRangeTx(tx) && isSavingsCounted(tx)).forEach(tx => push(tx, t('savings'), tx.status, 'green'));
+  APP.txn.withdrawals.filter(tx => inRangeTx(tx) && isWithdrawalCounted(tx)).forEach(tx => push(tx, t('withdrawals'), tx.status, 'red'));
+  APP.txn.leaving.filter(tx => inRangeTx(tx) && isWithdrawalCounted(tx)).forEach(tx => push(tx, t('leavingWithdrawals'), tx.status, 'red'));
+  APP.txn.serviceWithdrawals.filter(tx => inRangeTx(tx) && isServiceWithdrawalCounted(tx)).forEach(tx => push(tx, 'Service Withdrawal', tx.status, 'orange'));
+  APP.txn.repayments.filter(tx => inRangeTx(tx) && isRepaymentCounted(tx)).forEach(tx => push(tx, t('repaymentsReceived'), tx.status, 'teal'));
+  APP.txn.loans.filter(tx => inRangeTx(tx)).forEach(tx => push(tx, t('loansIssued'), tx.status, 'blue'));
+
+  APP.txn.dividends.filter(tx => inRangeTx(tx) && isDividendCounted(tx)).forEach(tx =>
+    push(tx, t('dividends'), tx.status, 'violet', getDividendNet(tx))
+  );
+
+  APP.txn.penalties.filter(p => isPenaltyPaid(p) && inRange(p.paidAt || p.approvedAt || p.date || p.createdAt, from, to))
+    .forEach(p => push(p, t('penaltiesPaid'), p.status, 'orange', p.amount, p.paidAt || p.approvedAt || p.date));
+  APP.txn.profitIncome.filter(tx => inRangeTx(tx) && isSavingsCounted(tx)).forEach(tx => push(tx, tx.incomeType || t('income'), tx.status, 'gold'));
+
+  const allShareList = [...(APP.txn.shares || []), ...(APP.shareRecords || [])];
+  const seen = new Set();
+  const uniqueShares = allShareList.filter(s => {
+    if (!s) return false;
+    const id = s.id || s.docId || '';
+    if (id){ if (seen.has(id)) return false; seen.add(id); }
+    return true;
+  });
+  uniqueShares.filter(s => isShareCounted(s) && inRange(s.date || s.createdAt || s.approvedAt, from, to))
+    .forEach(s => {
+      const ty = String(s.type || '').toLowerCase();
+      let label = t('shares');
+      if (BUY_SHARE_TYPES.includes(ty)) label = t('shares') + ' · Buy';
+      else if (SELL_SHARE_TYPES.includes(ty)) label = t('shares') + ' · Sell';
+      else if (IN_SHARE_TYPES.includes(ty)) label = t('shares') + ' · In';
+      else if (OUT_SHARE_TYPES.includes(ty)) label = t('shares') + ' · Out';
+      push(s, label, s.status, 'violet', getShareAmount(s), s.date || s.createdAt || s.approvedAt);
+    });
+
+  rows.sort((a,b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+  rows.forEach(r => { r.dateLabel = r.date ? r.date.toLocaleDateString() : '—'; });
+  return rows;
+}
+
+/* ============================================================
+   PRINT / EXPORT
+   ============================================================ */
+function printActive(){
+  if (!canPrint()){ toast(t('noPermission'), 'error'); return; }
+  const host = document.getElementById('reportHost');
+  const report = host?._lastReport;
+  if (!report){ toast(t('generateFirst'), 'warning'); return; }
+
+  const { range, aggr: A, yearly, txRows } = report;
+  const orientation = document.getElementById('printOrientation')?.value || 'portrait';
+  const now = new Date();
+  const scopeText = (() => {
+    if (S?.role === 'loading') return '';
+    if (isSuper()) return t('fullSystem');
+    if (isAuditor()) return t('auditorRole');
+    if (isDistrict()) return `${t('districtAdmin')} · ${S.districtName || ''}`;
+    if (isBranchRole()) return `${t('branchManager')} · ${S.branchName || ''}`;
+    if (isMember()) return `${t('selfAccount')}`;
+    return '';
+  })();
+
+  const summaryHtml = `
+    <div class="summary-card-print"><div class="label">${esc(t('grossSavings'))}</div><div class="value">${esc(moneyFull(A.grossSavings))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('withdrawals'))}</div><div class="value">${esc(moneyFull(A.totalWithdrawals))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('netSaving'))}</div><div class="value">${esc(moneyFull(A.netSaving))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('loansIssued'))}</div><div class="value">${esc(moneyFull(A.totalLoansIssued))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('repaymentsReceived'))}</div><div class="value">${esc(moneyFull(A.totalRepayments))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('penaltiesPaid'))}</div><div class="value">${esc(moneyFull(A.totalPenalties))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('dividendsPaid'))}</div><div class="value">${esc(moneyFull(A.totalDividends))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('netProfit'))}</div><div class="value">${esc(moneyFull(A.netProfit))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('currentBalance'))}</div><div class="value">${esc(moneyFull(A.totalBalance))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('shareValue'))}</div><div class="value">${esc(moneyFull(A.netShareValue))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('paidInterest'))}</div><div class="value">${esc(moneyFull(A.paidInterest))}</div></div>
+    <div class="summary-card-print"><div class="label">${esc(t('regFee'))}</div><div class="value">${esc(moneyFull(A.regFee))}</div></div>
+  `;
+
+  const yearlyRows = yearly.map(r => `<tr>
+    <td>${r.year}</td>
+    <td>${esc(moneyFull(r.grossSavings))}</td>
+    <td>${esc(moneyFull(r.totalWithdrawals))}</td>
+    <td>${esc(moneyFull(r.netSaving))}</td>
+    <td>${esc(moneyFull(r.totalLoansIssued))}</td>
+    <td>${esc(moneyFull(r.totalRepayments))}</td>
+    <td>${esc(moneyFull(r.netShareValue))}</td>
+    <td>${esc(moneyFull(r.totalPenalties))}</td>
+    <td>${esc(moneyFull(r.totalDividends))}</td>
+    <td>${esc(moneyFull(r.netProfit))}</td>
+    <td>${esc(moneyFull(r.totalBalance))}</td>
+  </tr>`).join('');
+
+  const txRowsHtml = txRows.slice(0, 500).map((r, i) => `<tr>
+    <td>${i+1}</td>
+    <td>${esc(r.dateLabel)}</td>
+    <td>${esc(r.customer)}</td>
+    <td>${esc(r.typeLabel)}</td>
+    <td>${esc(moneyFull(r.amount))}</td>
+    <td>${esc(r.statusLabel)}</td>
+    <td>${esc(r.by)}</td>
+  </tr>`).join('');
+
+  const printHost = document.getElementById('print-host');
+  printHost.innerHTML = `
+    <style>@page { size: A4 ${orientation}; margin: 12mm 10mm 14mm 10mm; }</style>
+    <div class="report-doc">
+      <div class="report-header">
+        <div class="left">
+          <div class="logo"><img src="${LOGO_URL}" onerror="this.style.display='none'"></div>
+          <div>
+            <h1>${esc(APP.saccoName.toUpperCase())}</h1>
+            <p>${esc(t('pageTitle'))} · ${esc(range.label)} · ${esc(scopeText)}</p>
+          </div>
+        </div>
+        <div class="right">
+          <div style="font-size:12px;font-weight:800;color:#2d7a3d">${esc(t('reports'))}</div>
+          <div>${esc(range.from)} → ${esc(range.to)}</div>
+          <div>${esc(t('generatedOn'))}: ${esc(now.toLocaleString())}</div>
+          <div>${esc(t('generatedBy'))}: ${esc(S?.name || '—')}</div>
+        </div>
+      </div>
+
+      <div class="report-summary-print">${summaryHtml}</div>
+
+      <div class="table-container-print">
+        <div class="table-header-print">${esc(t('yearlyBreakdown'))}</div>
+        <table>
+          <thead><tr>
+            <th>${esc(t('year'))}</th>
+            <th>${esc(t('grossSavings'))}</th>
+            <th>${esc(t('withdrawals'))}</th>
+            <th>${esc(t('netSaving'))}</th>
+            <th>${esc(t('loansIssued'))}</th>
+            <th>${esc(t('repaymentsReceived'))}</th>
+            <th>${esc(t('shareValue'))}</th>
+            <th>${esc(t('penaltiesPaid'))}</th>
+            <th>${esc(t('dividendsPaid'))}</th>
+            <th>${esc(t('netProfit'))}</th>
+            <th>${esc(t('currentBalance'))}</th>
+          </tr></thead>
+          <tbody>${yearlyRows || `<tr><td colspan="11" style="text-align:center;padding:20px;color:#666">${esc(t('noData'))}</td></tr>`}</tbody>
+        </table>
+      </div>
+
+      <div class="table-container-print">
+        <div class="table-header-print">${esc(t('transactions'))} (${txRows.length} ${esc(t('records'))})</div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>${esc(t('date'))}</th><th>${esc(t('customerName'))}</th>
+            <th>${esc(t('type'))}</th><th>${esc(t('amount'))}</th>
+            <th>${esc(t('status'))}</th><th>${esc(t('recordedBy'))}</th>
+          </tr></thead>
+          <tbody>${txRowsHtml || `<tr><td colspan="7" style="text-align:center;padding:20px;color:#666">${esc(t('noData'))}</td></tr>`}</tbody>
+        </table>
+      </div>
+
+      <div class="report-signatures">
+        <div class="sig"><div class="sig-line">${esc(t('preparedBy'))}</div></div>
+        <div class="sig"><div class="sig-line">${esc(t('approvedByMgr'))}</div></div>
+      </div>
+
+      <div class="report-footer">
+        <div class="thanks">${esc(t('slogan'))}</div>
+        <div>${esc(now.toLocaleDateString())} · ${esc(APP.saccoName)}</div>
+      </div>
+    </div>`;
+
+  setTimeout(() => window.print(), 200);
+}
+function exportActive(){
+  if (!canExport()){ toast(t('noPermission'), 'error'); return; }
+  const host = document.getElementById('reportHost');
+  const report = host?._lastReport;
+  if (!report){ toast(t('noDataExport'), 'warning'); return; }
+  const { range, aggr: A, yearly, txRows } = report;
+
+  const lines = [];
+  lines.push(`"${APP.saccoName} — ${t('reports')}"`);
+  lines.push(`"${t('from')}","${range.from}","${t('to')}","${range.to}"`);
+  lines.push('');
+  lines.push(`"${t('grossSavings')}","${A.grossSavings}"`);
+  lines.push(`"${t('withdrawals')}","${A.totalWithdrawals}"`);
+  lines.push(`"${t('leavingWithdrawals')}","${A.totalLeaving}"`);
+  lines.push(`"${t('netSaving')}","${A.netSaving}"`);
+  lines.push(`"${t('loansIssued')}","${A.totalLoansIssued}"`);
+  lines.push(`"${t('repaymentsReceived')}","${A.totalRepayments}"`);
+  lines.push(`"${t('paidPrincipal')}","${A.paidPrincipal}"`);
+  lines.push(`"${t('paidInterest')}","${A.paidInterest}"`);
+  lines.push(`"${t('shareValue')}","${A.netShareValue}"`);
+  lines.push(`"${t('shareCount')}","${A.shareCount}"`);
+  lines.push(`"${t('penaltiesPaid')}","${A.totalPenalties}"`);
+  lines.push(`"${t('penaltiesFromSavings')}","${A.penFromSav}"`);
+  lines.push(`"${t('penaltiesExternal')}","${A.penExternal}"`);
+  lines.push(`"${t('dividendsPaid')}","${A.totalDividends}"`);
+  lines.push(`"${t('dividendRecords')}","${A.dividendCount}"`);
+  lines.push(`"${t('regFee')}","${A.regFee}"`);
+  lines.push(`"${t('otherIncome')}","${A.otherIncome}"`);
+  lines.push(`"${t('netProfit')}","${A.netProfit}"`);
+  lines.push(`"${t('currentBalance')}","${A.totalBalance}"`);
+  lines.push('');
+  lines.push(`"${t('year')}","${t('grossSavings')}","${t('withdrawals')}","${t('netSaving')}","${t('loansIssued')}","${t('repaymentsReceived')}","${t('shareValue')}","${t('penaltiesPaid')}","${t('dividendsPaid')}","${t('netProfit')}","${t('currentBalance')}"`);
+  yearly.forEach(r => {
+    lines.push([r.year, r.grossSavings, r.totalWithdrawals, r.netSaving, r.totalLoansIssued, r.totalRepayments, r.netShareValue, r.totalPenalties, r.totalDividends, r.netProfit, r.totalBalance].map(v => `"${v}"`).join(','));
+  });
+  lines.push('');
+  lines.push(`"${t('date')}","${t('customerName')}","${t('type')}","${t('amount')}","${t('status')}","${t('recordedBy')}"`);
+  txRows.forEach(r => {
+    lines.push([r.dateLabel, r.customer, r.typeLabel, r.amount, r.statusLabel, r.by].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Report_${APP.activeTab}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(t('csvExported'), 'success');
+}
+
+/* ============================================================
+   LOAD SETTINGS
+   ============================================================ */
+async function loadSettings(){
+  try {
+    const cfg = await getDoc(doc(db, 'settings', 'system'));
+    if (cfg.exists()){
+      const dd = cfg.data();
+      if (dd.saccoName && String(dd.saccoName).trim()) APP.saccoName = String(dd.saccoName).trim();
+
+      let m = DEFAULT_SESSION_MINUTES;
+      if (dd.sessionTimeout != null) m = Number(dd.sessionTimeout);
+      if (!isFinite(m) || m < 1) m = DEFAULT_SESSION_MINUTES;
+      if (m > 1440) m = 1440;
+      SESSION_MINUTES = Math.round(m);
+      try {
+        const s = readSession();
+        if (s){ s.minutes = SESSION_MINUTES; sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+      } catch(e){}
+    } else {
+      SESSION_MINUTES = DEFAULT_SESSION_MINUTES;
+    }
+  } catch(e){
+    if (SESSION_MINUTES == null) SESSION_MINUTES = DEFAULT_SESSION_MINUTES;
+  }
+}
+
+/* ============================================================
+   LOAD ALL DATA
+   ============================================================ */
+async function loadAllData(){
+  const [districts, branches] = await Promise.all([
+    fetchAllNoScope('districts'),
+    fetchAllNoScope('branches')
+  ]);
+  APP.districts = districts;
+  APP.branches = branches;
+
+  const customers = await fetchAllNoScope('customers');
+  APP.customers = customers;
+  CUSTOMER_MAP.clear();
+  customers.forEach(c => {
+    const name = c.fullName || c.name || [c.firstName, c.lastName].filter(Boolean).join(' ') || c.customerName || null;
+    const rec = { name, districtId: c.districtId || c.district || c.districtCode || '', branchId: c.branchId || '', raw: c };
+    if (c.id)           CUSTOMER_MAP.set(c.id, rec);
+    if (c.customerId)   CUSTOMER_MAP.set(c.customerId, rec);
+    if (c.memberId)     CUSTOMER_MAP.set(c.memberId, rec);
+    if (c.memberCode)   CUSTOMER_MAP.set(c.memberCode, rec);
+    if (c.customerCode) CUSTOMER_MAP.set(c.customerCode, rec);
+  });
+
+  const txns = await scopedFetchAll('transactions', [limit(3000)]);
+  APP.txn.allTxns = txns;
+
+  const loansRaw = await scopedFetchAll('loans');
+  const normalizedLoans = loansRaw.map(l => {
+    const principal = num(l.principal) || num(l.amount);
+    const duration  = num(l.duration)  || num(l.repaymentPeriod);
+    const intType   = l.interestType || l.loanType || 'simple';
+    return { ...l, amount: principal, principal, repaymentPeriod: duration, duration,
+      loanType: intType, interestType: intType,
+      date: l.disbursementDate || l.date || l.createdAt,
+      createdAt: l.createdAt || l.disbursementDate || l.date };
+  });
+
+  const shareRecords = await fetchAllNoScope('shares');
+  APP.shareRecords = shareRecords;
+
+  const byType = (names) => txns.filter(t => names.includes(String(t.type || '').toLowerCase()));
+
+  APP.txn.savings           = byType(['savings','saving','deposit']);
+  APP.txn.loans             = [...byType(['loan']), ...normalizedLoans];
+  APP.txn.repayments        = byType(['repayment','loan_repayment']);
+  APP.txn.profitIncome      = byType(['profit_income']);
+  APP.txn.profitWithdrawal  = byType(['profit_withdrawal','dividend']);
+  APP.txn.withdrawals       = byType(['withdrawal','individual_withdrawal']);
+  APP.txn.leaving           = byType(['leaving_withdrawal']);
+  APP.txn.penalties         = byType(['penalty']);
+  APP.txn.serviceWithdrawals= byType(['service_withdrawal']);
+  APP.txn.dividends         = byType(['dividend']);
+  APP.txn.shares            = byType([...BUY_SHARE_TYPES, ...SELL_SHARE_TYPES, ...IN_SHARE_TYPES, ...OUT_SHARE_TYPES]);
+
+  APP.txn.pendingLoans = [
+    ...txns.filter(t => String(t.type || '').toLowerCase() === 'loan' && String(t.status || '').toLowerCase() === 'pending'),
+    ...normalizedLoans.filter(l => String(l.status || '').toLowerCase() === 'pending')
+  ];
+
+  LOANS_BY_ID.clear();
+  APP.txn.loans.forEach(l => LOANS_BY_ID.set(l.id, l));
+
+  const dataYears = new Set();
+  const scan = (arr) => arr.forEach(x => {
+    const d = toDateSafe(x.date || x.createdAt || x.timestamp || x.approvedAt || x.disbursementDate);
+    if (d) dataYears.add(d.getFullYear());
+  });
+  scan(APP.txn.savings); scan(APP.txn.loans); scan(APP.txn.repayments);
+  scan(APP.txn.withdrawals); scan(APP.txn.leaving); scan(APP.txn.penalties);
+  scan(APP.txn.profitIncome); scan(APP.txn.profitWithdrawal); scan(APP.txn.dividends);
+  scan(APP.txn.shares); scan(APP.txn.serviceWithdrawals); scan(APP.shareRecords);
+  const cy = new Date().getFullYear();
+  const yearsWithData = Array.from(dataYears).filter(y => y >= 2020).sort((a,b) => b - a);
+  const merged = new Set(yearsWithData);
+  for (let i = -2; i <= 2; i++) merged.add(cy + i);
+  APP.availableYears = Array.from(merged).sort((a,b) => b - a);
+  APP.currentYear = yearsWithData[0] || cy;
+
+  const now = new Date();
+  APP.customFrom = isoDate(new Date(now.getFullYear(), now.getMonth(), 1));
+  APP.customTo = isoDate(now);
+
+  APP.dataLoaded = true;
+  console.log('[reports] loaded:', {
+    districts: APP.districts.length, branches: APP.branches.length, customers: APP.customers.length,
+    transactions: txns.length, loans: APP.txn.loans.length, shares: APP.shareRecords.length,
+    dividends: APP.txn.dividends.length
+  });
+}
+
+/* ============================================================
+   SESSION WATCHER
+   ============================================================ */
+function startSessionWatcher(){
+  let timer = null, warningTimer = null, warningToast = null, countdownInterval = null;
+
+  function resetTimer(){
+    clearTimeout(timer); clearTimeout(warningTimer); clearInterval(countdownInterval);
+    if (warningToast){ warningToast.remove(); warningToast = null; }
+    const total = getSessionMs();
+    const warnAt = Math.max(30 * 1000, total - 30 * 1000);
+    warningTimer = setTimeout(showWarning, warnAt);
+    timer = setTimeout(forceLogout, total);
+  }
+  function showWarning(){
+    const message = 'Your session will expire in {seconds} seconds. Move your mouse or press a key to stay logged in.';
+    let seconds = 30;
+    warningToast = document.createElement('div');
+    warningToast.style.cssText = `position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#f39c12;color:#fff;padding:16px 24px;border-radius:12px;font-size:15px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.2);z-index:99999;max-width:500px;text-align:center;display:flex;align-items:center;gap:12px;`;
+    warningToast.innerHTML = `<i class="fas fa-clock"></i> <span id="sessionWarningText">${message.replace('{seconds}', seconds)}</span>`;
+    document.body.appendChild(warningToast);
+    countdownInterval = setInterval(() => {
+      seconds--;
+      const el = document.getElementById('sessionWarningText');
+      if (el) el.textContent = message.replace('{seconds}', seconds);
+      if (seconds <= 0) clearInterval(countdownInterval);
+    }, 1000);
+  }
+  function forceLogout(){
+    clearInterval(countdownInterval);
+    if (warningToast) warningToast.remove();
+    clearCachedProfile();
+    if (auth) auth.signOut().then(() => window.location.href = LOGIN_URL).catch(() => window.location.href = LOGIN_URL);
+    else window.location.href = LOGIN_URL;
+  }
+  const events = ['mousemove','click','keydown','scroll','touchstart'];
+  const handleActivity = () => resetTimer();
+  events.forEach(evt => document.addEventListener(evt, handleActivity));
+  resetTimer();
+}
+
+/* ============================================================
+   BOOT — cached render, no spinner, background data load
+   ============================================================ */
+(async function boot(){
+  // 1. Language init
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch(e){}
+  const b = (navigator.language || 'en').slice(0,2);
+  LANG = SUPPORTED_LANGS.includes(saved) ? saved : (SUPPORTED_LANGS.includes(b) ? b : 'en');
+  document.documentElement.lang = LANG;
+  document.body.classList.toggle('lang-am', LANG === 'am');
+
+  // 2. Session check
+  const sess = readSession();
+  const cachedProfile = readCachedProfile();
+  const hasMis = sessionStorage.getItem('loggedIn') === 'true' && sessionStorage.getItem('uid');
+  if (!isSessionRecordValid(sess) && !cachedProfile && !hasMis){
+    try { sessionStorage.setItem('__redirectReason', 'expired'); } catch(e){}
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  // 3. Cached render — paint shell + skeleton immediately
+  let rendered = false;
+  if (cachedProfile && cachedProfile.uid){
+    S = {
+      uid: cachedProfile.uid,
+      role: cachedProfile.role || 'loading',
+      email: cachedProfile.email || '',
+      name: cachedProfile.name || 'User',
+      photoURL: cachedProfile.photoURL || null,
+      districtId: cachedProfile.districtId || '',
+      districtName: cachedProfile.districtName || '',
+      branchId: cachedProfile.branchId || '',
+      branchName: cachedProfile.branchName || '',
+      customerId: cachedProfile.customerId || '',
+      customerCode: cachedProfile.customerCode || ''
+    };
+    initWorkarea();
+    renderShell();
+    renderMain({ skipReport: true });
+    hideLoaderNow();
+    rendered = true;
+  } else if (hasMis){
+    S = {
+      uid: sessionStorage.getItem('uid') || '',
+      role: sessionStorage.getItem('role') || 'loading',
+      email: sessionStorage.getItem('email') || '',
+      name: sessionStorage.getItem('userName') || 'User',
+      photoURL: null,
+      districtId: '', districtName: '', branchId: '', branchName: '',
+      customerId: '', customerCode: ''
+    };
+    initWorkarea();
+    renderShell();
+    renderMain({ skipReport: true });
+    hideLoaderNow();
+    rendered = true;
+  }
+
+  // 4. Auth verify
+  let user;
+  try {
+    user = await new Promise(resolve => {
+      const unsub = onAuthStateChanged(auth, u => { unsub(); resolve(u); });
+    });
+  } catch(e) { user = null; }
+
+  if (!user){
+    try { sessionStorage.setItem('__redirectReason', 'expired'); } catch(e){}
+    clearSession(); clearCachedProfile();
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+  if (sess && user.uid !== sess.uid){
+    try { sessionStorage.setItem('__redirectReason', 'expired'); } catch(e){}
+    clearSession(); clearCachedProfile();
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  // 5. Fresh profile from Firestore
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!snap.exists()) throw new Error('no-user-doc');
+    const d = snap.data();
+    if (d.status === 'inactive') throw new Error('inactive');
+    S = {
+      uid: user.uid, role: d.role || 'viewer', email: user.email || '',
+      name: d.fullName || d.name || user.email?.split('@')[0] || 'User',
+      photoURL: d.photoURL || null,
+      districtId: d.districtId || '', districtName: d.districtName || '',
+      branchId: d.branchId || '', branchName: d.branchName || '',
+      customerId: d.customerId || d.memberId || '',
+      customerCode: d.customerCode || d.memberCode || ''
+    };
+    writeCachedProfile();
+  } catch(e){
+    try { sessionStorage.setItem('__redirectReason', 'expired'); } catch(e2){}
+    clearSession(); clearCachedProfile();
+    try { await signOut(auth); } catch(e2){}
+    window.location.replace(LOGIN_URL);
+    return;
+  }
+
+  // 6. Re-render shell if profile changed
+  const profileChanged = !rendered ||
+    (cachedProfile && (
+      cachedProfile.role !== S.role ||
+      cachedProfile.name !== S.name ||
+      cachedProfile.photoURL !== (S.photoURL || null)
+    ));
+  if (profileChanged || !rendered){
+    initWorkarea();
+    renderShell();
+  }
+
+  // 7. Load settings + all data in parallel
+  await Promise.all([loadSettings(), loadAllData()]);
+
+  // 8. Full re-render with all data
+  initWorkarea();
+  renderShell();
+  renderMain();
+  hideLoaderNow();
+
+  // 9. Start session watcher
+  startSessionWatcher();
+})();
+</script>
+</body>
+</html>

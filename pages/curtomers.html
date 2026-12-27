@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Geresu Dhuki SACCO</title>
-<link rel="icon" type="image/png" href="../images/logo.png">
+<title>Walif Co-operative MS</title>
+<link rel="icon" type="image/jpg" href="../images/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -429,7 +429,7 @@ const auth  = getAuth(fbApp);
 const db    = getFirestore(fbApp);
 
 const LOGIN_URL = "../index.html";
-const LOGO_URL  = "../images/logo.png";
+const LOGO_URL  = "../images/logo.jpg";
 const PROFILE_CACHE_KEY = 'sacco.profile';
 const SESSION_MINUTES_CACHE_KEY = 'sacco.session.minutes';
 const CUSTOMERS_CACHE_KEY = 'sacco.customers.cache';
@@ -567,7 +567,7 @@ const REGION_LIST = Object.keys(REGION_DATA);
 const zonesOf  = (region) => (REGION_DATA[region]?.zones)  || [];
 const citiesOf = (region) => (REGION_DATA[region]?.cities) || [];
 
-const DEFAULT_SACCO_NAME = 'Geresu Dhuki SACCO';
+const DEFAULT_SACCO_NAME = 'Walif Co-operative MS';
 const APP = {
   user: null, profile: null,
   saccoName: DEFAULT_SACCO_NAME, shortName: 'GDS', currency: 'ETB',

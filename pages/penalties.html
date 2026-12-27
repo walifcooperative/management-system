@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Geresu Dhuki SACCO</title>
-<link rel="icon" type="image/png" href="../images/logo.png">
+<title>Walif Co-operative MS</title>
+<link rel="icon" type="image/jpg" href="../images/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -625,7 +625,7 @@ const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
 const LOGIN_URL = "../index.html";
-const LOGO_URL = "../images/logo.png";
+const LOGO_URL = "../images/logo.JPg";
 const LOGO_FALLBACK = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#0b5cab"/><text x="50" y="62" font-family="Georgia,serif" font-size="34" font-weight="900" fill="#f0c96a" text-anchor="middle">G</text></svg>`;
 const LOGO_HTML = `<img src="${LOGO_URL}" alt="SACCO" onerror="this.onerror=null;this.outerHTML=this.dataset.fb;" data-fb="${LOGO_FALLBACK.replace(/"/g,'&quot;')}">`;
 

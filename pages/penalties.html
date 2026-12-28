@@ -625,7 +625,7 @@ const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
 const LOGIN_URL = "../index.html";
-const LOGO_URL = "../images/logo.JPg";
+const LOGO_URL = "../images/logo.jpg";
 const LOGO_FALLBACK = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#0b5cab"/><text x="50" y="62" font-family="Georgia,serif" font-size="34" font-weight="900" fill="#f0c96a" text-anchor="middle">G</text></svg>`;
 const LOGO_HTML = `<img src="${LOGO_URL}" alt="SACCO" onerror="this.onerror=null;this.outerHTML=this.dataset.fb;" data-fb="${LOGO_FALLBACK.replace(/"/g,'&quot;')}">`;
 
